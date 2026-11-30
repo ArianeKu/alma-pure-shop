@@ -6,7 +6,7 @@
   <title>Produkt – Alma Pure (Demo-Shop)</title>
   <meta name="description" content="Produktdetails bei Alma Pure, einem fiktiven Demo-Shop: Beschreibung, Inhaltsstoffe und Anwendung.">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" type="image/svg+xml" href="images/alma-pure-symbol.svg">
+  <link rel="icon" type="image/svg+xml" href="bilder/alma-pure-symbol.svg">
 </head>
 
 <body>
@@ -21,7 +21,7 @@
     <header>
       <div class="header-inner">
         <a class="logo" href="index.html">
-          <img src="images/alma-pure-symbol.svg" alt="" width="40" height="40">
+          <img src="bilder/alma-pure-symbol.svg" alt="" width="40" height="40">
           <span>Alma Pure</span>
         </a>
         <!-- Button nur auf dem Handy sichtbar (siehe css/style.css, Abschnitt 17, und js/app.js) -->
@@ -79,6 +79,7 @@
           <ul>
             <li><a href="impressum.html">Impressum</a></li>
             <li><a href="datenschutz.html">Datenschutz</a></li>
+            <li><a href="bildnachweis.html">Bildnachweis</a></li>
           </ul>
         </nav>
       </div>
@@ -146,7 +147,10 @@
       }
 
       bereich.innerHTML = `
-        <div class="produkt-bild"><img src="${produkt.bild}" alt="${produkt.alt}" width="1200" height="1200"></div>
+        <div class="produkt-bild">
+          <img src="${produkt.bild}" alt="${produkt.alt}" width="1200" height="1200">
+          <span class="ki-etikett">KI-generiert</span>
+        </div>
         <div class="produkt-info">
           <span class="kategorie">${produkt.kategorie}</span>
           <h1>${produkt.name}</h1>

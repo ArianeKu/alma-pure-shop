@@ -148,7 +148,7 @@ html { scroll-padding-top: 8rem; }
 .section-kopf { text-align: center; max-width: 36rem; margin: 0 auto 3rem; }
 .karten-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.75rem; }
 .karte { background: var(--creme); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-.karte-bild { aspect-ratio: 1 / 1; background: var(--salbei-hell); display: flex; align-items: center; justify-content: center; color: var(--salbei-dunkel); font-size: 1rem; text-align: center; padding: 1rem; }
+.karte-bild { position: relative; aspect-ratio: 1 / 1; background: var(--salbei-hell); display: flex; align-items: center; justify-content: center; color: var(--salbei-dunkel); font-size: 1rem; text-align: center; padding: 1rem; }
 .karte-text { padding: 1.25rem; display: flex; flex-direction: column; flex: 1; }
 .kategorie { font-size: 1rem; color: var(--salbei-dunkel); letter-spacing: .05em; text-transform: uppercase; }
 .preis { font-weight: bold; margin: .4rem 0 1rem; }
@@ -197,6 +197,9 @@ footer.seitenfuss ul li::before { content: ""; position: absolute; left: 0; top:
 
 /* Schmale Textspalte: angenehm zu lesen */
 .textspalte { max-width: 44rem; margin: 0 auto; }
+/* Listen in der Textspalte (z. B. Bildnachweis): Einzug und Abstand zur nächsten Überschrift */
+.textspalte ul { margin: .5rem 0 2.5rem 1.25rem; }
+.textspalte li { margin-bottom: .4rem; }
 
 /* Die drei Grundsätze als Karten */
 .grundsaetze-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
@@ -223,7 +226,7 @@ footer.seitenfuss ul li::before { content: ""; position: absolute; left: 0; top:
 /* ===== 11. NEU: Produktseite ===== */
 .zurueck { display: inline-block; margin-bottom: 1.5rem; }
 .produkt-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
-.produkt-bild { aspect-ratio: 1 / 1; background: var(--salbei-hell); border-radius: 12px; display: flex; align-items: center;
+.produkt-bild { position: relative; aspect-ratio: 1 / 1; background: var(--salbei-hell); border-radius: 12px; display: flex; align-items: center;
   justify-content: center; color: var(--salbei-dunkel); text-align: center; padding: 1rem; }
 /* Großer Bildschirm: Das Bild bleibt links stehen, während der Text rechts weiterscrollt.
    "top" = Abstand nach oben, damit das Bild unter dem festen Kopfbereich bleibt.
@@ -353,6 +356,22 @@ button.button { font-family: inherit; cursor: pointer; }
 /* ===== Produktbilder: Foto füllt die quadratische Fläche ===== */
 .karte-bild:has(img), .produkt-bild:has(img) { padding: 0; overflow: hidden; }
 .karte-bild img, .produkt-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* KI-Kennzeichnung: kleines Etikett unten links im Produktbild.
+   Pflicht nach KI-Verordnung, wenn ein KI-Bild wie ein echtes Foto wirkt.
+   Dunkles Salbei mit weißer Schrift = guter Kontrast; Schrift 16 px. */
+.ki-etikett {
+  position: absolute;
+  left: .6rem;
+  bottom: .6rem;
+  background: var(--salbei-dunkel);
+  color: var(--weiss);
+  font-size: 1rem;
+  line-height: 1.3;
+  padding: .2rem .6rem;
+  border-radius: 6px;
+  pointer-events: none;      /* Klicks gehen durch, das Etikett stört nicht */
+}
 
 /* ===== 17. NEU: Menü-Button für das Handy =====
    Auf großen Bildschirmen gibt es keinen Button, die Navigation ist immer sichtbar.

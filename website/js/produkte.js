@@ -8,8 +8,8 @@
 const produkte = [
   {
     id: 1,
-    bild: "images/produkte/01-reinigungsoel.jpg",
-    alt: "Glasflasche mit Holz-Pipette: Sanftes Reinigungsöl, 100 ml, auf hellem Marmor mit Eukalyptus",
+    bild: "bilder/produkte/reinigungsoel.webp",
+    alt: "Sanftes Reinigungsöl, 100 ml, in Glasflasche mit Holzpipette",
     name: "Sanftes Reinigungsöl",
     kategorie: "Gesicht",
     groesse: "100 ml",
@@ -29,8 +29,8 @@ const produkte = [
   },
   {
     id: 2,
-    bild: "images/produkte/02-tagescreme-morgenlicht.jpg",
-    alt: "Glastiegel mit Holzdeckel: Tagescreme „Morgenlicht“, 50 ml, auf hellem Marmor mit Eukalyptus",
+    bild: "bilder/produkte/tagescreme-morgenlicht.webp",
+    alt: "Tagescreme „Morgenlicht“, 50 ml, im Glastiegel mit Holzdeckel",
     name: "Tagescreme „Morgenlicht“",
     kategorie: "Gesicht",
     groesse: "50 ml",
@@ -51,8 +51,8 @@ const produkte = [
   },
   {
     id: 3,
-    bild: "images/produkte/03-nachtcreme-ruhe.jpg",
-    alt: "Glastiegel mit salbeigrünem Deckel: Nachtcreme „Ruhe“, 50 ml, auf hellem Marmor mit Eukalyptus",
+    bild: "bilder/produkte/nachtcreme-ruhe.webp",
+    alt: "Nachtcreme „Ruhe“, 50 ml, im Glastiegel mit salbeigrünem Deckel",
     name: "Nachtcreme „Ruhe“",
     kategorie: "Gesicht",
     groesse: "50 ml",
@@ -73,8 +73,8 @@ const produkte = [
   },
   {
     id: 4,
-    bild: "images/produkte/04-serum-feuchtigkeitsquelle.jpg",
-    alt: "Kleine Glasflasche mit goldener Pipette: Serum „Feuchtigkeitsquelle“, 30 ml, auf hellem Marmor",
+    bild: "bilder/produkte/serum-feuchtigkeitsquelle.webp",
+    alt: "Serum „Feuchtigkeitsquelle“, 30 ml, in kleiner Glasflasche mit goldener Pipette",
     name: "Serum „Feuchtigkeitsquelle“",
     kategorie: "Gesicht",
     groesse: "30 ml",
@@ -95,8 +95,8 @@ const produkte = [
   },
   {
     id: 5,
-    bild: "images/produkte/05-augenpflege-klarblick.jpg",
-    alt: "Cremefarbene Tube mit salbeigrüner Kappe: Augenpflege „Klarblick“, 15 ml, auf hellem Marmor",
+    bild: "bilder/produkte/augenpflege-klarblick.webp",
+    alt: "Augenpflege „Klarblick“, 15 ml, in cremefarbener Tube mit salbeigrüner Kappe",
     name: "Augenpflege „Klarblick“",
     kategorie: "Augen",
     groesse: "15 ml",
@@ -117,8 +117,8 @@ const produkte = [
   },
   {
     id: 6,
-    bild: "images/produkte/06-koerperoel-sanft.jpg",
-    alt: "Glasflasche mit Pumpspender: Körperöl „Sanft“, 100 ml, auf hellem Marmor mit Eukalyptus",
+    bild: "bilder/produkte/koerperoel-sanft.webp",
+    alt: "Körperöl „Sanft“, 100 ml, in Glasflasche mit Pumpspender",
     name: "Körperöl „Sanft“",
     kategorie: "Körper",
     groesse: "100 ml",
@@ -138,8 +138,8 @@ const produkte = [
   },
   {
     id: 7,
-    bild: "images/produkte/07-set-basis-routine.jpg",
-    alt: "Set „Basis-Routine“: Reinigungsöl, Tagescreme und Nachtcreme mit Set-Karte auf hellem Marmor",
+    bild: "bilder/produkte/set-basis-routine.webp",
+    alt: "Set „Basis-Routine“: Reinigungsöl, Tagescreme und Nachtcreme mit Set-Karte",
     name: "Set „Basis-Routine“",
     kategorie: "Sets",
     groesse: "3 Produkte",
@@ -174,8 +174,12 @@ function findeProdukt(id) {
   return produkte.find(function (p) { return p.id === Number(id); });
 }
 
-// Hilfsfunktion: baut aus EINEM Produkt den HTML-Text einer Produktkarte
-function erzeugeKarte(p) {
+// Hilfsfunktion: baut aus EINEM Produkt den HTML-Text einer Produktkarte.
+// sofortLaden = true: Bild lädt gleich (für Karten, die beim Öffnen schon sichtbar sind).
+// Sonst lädt der Browser das Bild erst, wenn man in seine Nähe scrollt (loading="lazy").
+function erzeugeKarte(p, sofortLaden) {
+  const ladeArt = sofortLaden ? "eager" : "lazy";
+
   // Beim Set zeigen wir den alten Preis durchgestrichen, bei den anderen Größe und Grundpreis
   let preisText;
   if (p.altPreis) {
@@ -187,7 +191,10 @@ function erzeugeKarte(p) {
 
   return `
     <article class="karte">
-      <div class="karte-bild"><img src="${p.bild}" alt="${p.alt}" width="1200" height="1200" loading="lazy"></div>
+      <div class="karte-bild">
+        <img src="${p.bild}" alt="${p.alt}" width="1200" height="1200" loading="${ladeArt}">
+        <span class="ki-etikett">KI-generiert</span>
+      </div>
       <div class="karte-text">
         <span class="kategorie">${p.kategorie}</span>
         <h3>${p.name}</h3>
@@ -201,9 +208,14 @@ function erzeugeKarte(p) {
     </article>`;
 }
 
-// Hilfsfunktion: füllt einen Bereich der Seite (per id) mit Karten für die übergebenen Produkte
-function zeigeKarten(containerId, liste) {
+// Hilfsfunktion: füllt einen Bereich der Seite (per id) mit Karten für die übergebenen Produkte.
+// anzahlSofort (freiwillig): so viele Karten am Anfang laden ihr Bild sofort, der Rest verzögert.
+// Ohne Angabe laden alle Bilder verzögert (z. B. Bestseller weiter unten auf der Startseite).
+function zeigeKarten(containerId, liste, anzahlSofort) {
   const container = document.getElementById(containerId);
   if (!container) return;   // Seite hat diesen Bereich nicht: nichts tun
-  container.innerHTML = liste.map(erzeugeKarte).join("");
+  const sofort = anzahlSofort || 0;
+  container.innerHTML = liste.map(function (p, nummer) {
+    return erzeugeKarte(p, nummer < sofort);
+  }).join("");
 }

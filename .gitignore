@@ -7,8 +7,12 @@
 .env.*
 !.env.example
 
-# Kopien der Produktbilder (die verwendeten liegen in website/images/produkte/)
+# Kopien der Produktbilder (die verwendeten liegen in website/bilder/produkte/)
 Claude outputs/
+
+# Original-Bilder (groß, evtl. mit Kameradaten) und gespeicherte Lizenz-Nachweise.
+# Daraus entstehen die fertigen Bilder in website/bilder/.
+bilder-original/
 
 # Lokale Einstellungen von Claude Code (können persönliche Angaben enthalten)
 .claude/settings.local.json

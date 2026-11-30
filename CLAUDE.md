@@ -7,13 +7,15 @@
 - Bei Fehlern: erst die Ursache einfach erklären, dann die Lösung zeigen.
 - Aktuelle Struktur (alles im Ordner website/):
   - Seiten: index.html (Startseite), produkte.html, produkt.html, warenkorb.html, philosophie.html
+  - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter),
+    bildnachweis.html (Herkunft und Lizenz aller Bilder)
   - css/style.css (das gesamte CSS für alle Seiten)
   - js/app.js (Menü-Button fürs Handy, Bestseller auf der Startseite; auf allen Seiten als letztes Skript)
   - js/produkte.js (Produktdaten und Produktkarten), js/warenkorb.js (Warenkorb-Logik)
-  - images/ (Bilder, Quellen in images/QUELLEN.md), fonts/ (lokale Schriften, Quellen in fonts/QUELLEN.txt)
-  - Noch offen: impressum.html und datenschutz.html (in der Fußzeile schon verlinkt).
+  - bilder/ (fertige Bilder, Produktbilder in bilder/produkte/), fonts/ (lokale Schriften, Quellen in fonts/QUELLEN.txt)
   - Sicherung des ursprünglichen Entwurfs: sicherung/index_entwurf.html (nicht verändern).
-  - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln).
+  - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln),
+    bildliste.md (interne Bildliste), bilder-original/ (Originale und Lizenz-PDFs, NICHT im Repository).
 - Gestaltung: ruhig, hell, erwachsen, viel Weißraum. Farben: Creme #faf6f0,
   Salbei #6b7f5e, helles Salbei #e9efe3, Text dunkelgrau #3a3a3a.
   Schrift: Überschriften Georgia (Serifenschrift), Fließtext Arial.
@@ -31,10 +33,29 @@
 - Keine Wirk- oder Heilversprechen: "spendet Feuchtigkeit" und "pflegt" sind in Ordnung,
   "reduziert Falten" oder "heilt" nicht. "schadstofffrei" nur vorsichtig verwenden,
   besser konkret: "ohne Mikroplastik, Parabene und synthetische Duftstoffe".
-- Bilder: nur eigene, KI-generierte oder frei lizenzierte Bilder (z. B. Unsplash, Pexels).
-  Keine Bilder von echten Shops kopieren. Quelle notieren.
-- Pflichtseiten: Impressum und Datenschutz als Platzhalterseiten anlegen, mit dem Hinweis,
-  dass sie in einem echten Shop vollständig sein müssten.
+- Bilder (Regeln nach Handout „Bilder auf Websites“, Tag 46):
+  - Herkunft: nur eigene Bilder, KI-Bilder mit geprüften Anbieter-Bedingungen oder frei
+    lizenzierte Bilder (Unsplash, Pexels, Pixabay, CC0, CC BY). Nie CC-Lizenzen mit NC.
+    Keine Bilder von echten Shops, Herstellern, Google-Suche oder Social Media.
+    Keine erkennbaren Personen, fremden Marken oder Kunstwerke. Keine fremden Fotos als KI-Vorlage.
+  - Nachweis: jedes Bild in bildliste.md (Datei, Seite, Quelle, Urheber, Lizenz, Bedingungen,
+    Änderungen, Alternativtext, Abrufdatum; bei KI zusätzlich Anbieter, Tarif, Datum, Bedingungen)
+    UND auf bildnachweis.html. Bei CC BY ist der Nachweis im Shop Pflicht.
+  - Ablauf: Original nach bilder-original/, daraus fertiges Bild nach website/bilder/.
+  - Format: Fotos als WebP, Logos/Icons als SVG. Etwa doppelte Anzeigebreite
+    (Produkte 1200 × 1200, Format 1 : 1), höchstens 300 KB pro Bild.
+  - Dateiname: kurz, beschreibend, klein, Wörter mit Bindestrich, ohne Umlaute und Leerzeichen.
+  - Kamera- und Standortdaten (EXIF) entfernen; Herkunftsdaten von KI-Bildern nicht absichtlich entfernen.
+  - Alternativtext: knapp, Wichtigstes zuerst (bei Produkten der Name), Bedeutung statt
+    Aufzählung, ohne „Bild von“, keine Suchwort-Listen. Reine Schmuckbilder: alt="".
+  - Im HTML immer width und height angeben (Seite springt nicht).
+    loading="lazy" nur für Bilder unterhalb des ersten sichtbaren Bereichs.
+  - KI-Bilder, die wie echte Fotos wirken, sichtbar direkt am Bild kennzeichnen
+    (Etikett „KI-generiert“, CSS-Klasse ki-etikett).
+  - Bilder immer aus dem eigenen Projekt laden, nie von fremden Servern einbinden.
+- Pflichtseiten: Impressum und Datenschutz sind Platzhalterseiten mit dem Hinweis,
+  dass sie in einem echten Shop vollständig sein müssten. Neue Seiten bekommen dieselbe
+  Fußzeile mit Impressum, Datenschutz und Bildnachweis.
 - Texte auf der Website: ruhig, respektvoll, erwachsen, Ansprache mit "Sie".
   Keine Jugendsprache, keine Angstmache vor dem Älterwerden.
   Markenversprechen: "Pflege, die Haut ab 40 versteht. Klare Inhaltsstoffe."
