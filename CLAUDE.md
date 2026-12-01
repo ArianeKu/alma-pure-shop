@@ -15,7 +15,8 @@
   - bilder/ (fertige Bilder, Produktbilder in bilder/produkte/), fonts/ (lokale Schriften, Quellen in fonts/QUELLEN.txt)
   - Sicherung des ursprünglichen Entwurfs: sicherung/index_entwurf.html (nicht verändern).
   - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln),
-    bildliste.md (interne Bildliste), bilder-original/ (Originale und Lizenz-PDFs, NICHT im Repository).
+    bildliste.md (interne Bildliste), bilder-original/ (Originale und Lizenz-PDFs, NICHT im Repository),
+    handbuch/ (Schritt-für-Schritt-Handbuch zum Projekt; nach größeren Änderungen das passende Kapitel ergänzen).
 - Gestaltung: ruhig, hell, erwachsen, viel Weißraum. Farben: Creme #faf6f0,
   Salbei #6b7f5e, helles Salbei #e9efe3, Text dunkelgrau #3a3a3a.
   Schrift: Überschriften Georgia (Serifenschrift), Fließtext Arial.
