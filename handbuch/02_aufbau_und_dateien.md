@@ -12,6 +12,7 @@ alma_pure_shop/
 │   ├── produkt.html        Produktseite (eine für alle Produkte)
 │   ├── warenkorb.html      Warenkorb
 │   ├── kasse.html          Kasse: Kundenangaben und Demo-Bestellung
+│   ├── kontakt.html        Kontaktformular
 │   ├── philosophie.html    Unsere Philosophie
 │   ├── impressum.html      Platzhalter
 │   ├── datenschutz.html    Platzhalter

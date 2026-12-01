@@ -171,6 +171,7 @@
             <li><a href="produkte.html">Produkte</a></li>
             <li><a href="philosophie.html">Philosophie</a></li>
             <li><a href="warenkorb.html">Warenkorb</a></li>
+            <li><a href="kontakt.html">Kontakt</a></li>
           </ul>
         </nav>
         <nav aria-label="Rechtliches">
@@ -280,36 +281,8 @@
     }
 
     // ---------- 4. Abschicken ----------
-    // Hinweis unten am Button: wie viele Felder noch fehlen (bei 0 verschwindet er)
-    function zeigeMeldung(anzahl) {
-      let text = "";
-      if (anzahl === 1) text = "Bitte prüfen Sie Ihre Angaben: Ein Feld ist noch nicht richtig ausgefüllt.";
-      if (anzahl > 1)   text = "Bitte prüfen Sie Ihre Angaben: " + anzahl + " Felder sind noch nicht richtig ausgefüllt.";
-      // Nur ändern, wenn sich etwas ändert: sonst liest das Vorleseprogramm bei jedem Tastendruck vor
-      if (meldung.textContent !== text) meldung.textContent = text;
-    }
-
-    formular.addEventListener("submit", function (ereignis) {
-      ereignis.preventDefault();   // Seite nicht neu laden, nichts verschicken
-
-      const fehlerFelder = pruefeAlle(regeln);
-      zeigeMeldung(fehlerFelder.length);
-      if (fehlerFelder.length > 0) {
-        fokusAufFehler(fehlerFelder[0]);
-        return;
-      }
-      zeigeBestaetigung();
-    });
-
-    // Felder mit Fehlermeldung beim Verbessern sofort neu prüfen
-    pruefeBeimTippen(formular, regeln);
-
-    // Danach die Zahl unten am Button anpassen (nur wenn dort schon ein Hinweis steht)
-    function meldungAktualisieren() {
-      if (meldung.textContent) zeigeMeldung(formular.querySelectorAll('[aria-invalid="true"]').length);
-    }
-    formular.addEventListener("input", meldungAktualisieren);
-    formular.addEventListener("change", meldungAktualisieren);
+    // Prüfen, Fehler zeigen, bei Erfolg Bestätigung: alles in js/formular.js
+    richteFormularEin(formular, regeln, meldung, zeigeBestaetigung);
 
     // ---------- 5. Beispieldaten (erfunden) zum schnellen Ausprobieren ----------
     // example.com ist eine Adresse, die es für Beispiele gibt: Sie gehört niemandem.
@@ -326,7 +299,7 @@
       regeln.forEach(function (regel) {
         if (document.getElementById(regel.id).getAttribute("aria-invalid") === "true") pruefeFeld(regel);
       });
-      zeigeMeldung(0);
+      zeigeZusammenfassung(meldung, 0);
     });
 
     // ---------- Start ----------

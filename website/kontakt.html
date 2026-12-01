@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kontakt – Alma Pure (Demo-Shop)</title>
+  <meta name="description" content="Kontaktformular von Alma Pure, einem fiktiven Demo-Shop. Nachrichten werden nicht verschickt.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="bilder/alma-pure-symbol.svg">
+</head>
+
+<body>
+  <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+  <div class="kopfbereich">
+  <div class="demo-hinweis">
+      Demo-Shop: Alma Pure ist ein fiktives Übungsprojekt. Es gibt keine echten Bestellungen oder Zahlungen.
+    </div>
+
+    <!-- KOPFZEILE (gleich wie auf der Startseite) -->
+    <header>
+      <div class="header-inner">
+        <a class="logo" href="index.html">
+          <img src="bilder/alma-pure-symbol.svg" alt="" width="40" height="40">
+          <span>Alma Pure</span>
+        </a>
+        <!-- Button nur auf dem Handy sichtbar (siehe css/style.css, Abschnitt 17, und js/app.js) -->
+        <!-- Warenkorb mit Zähler: nur auf dem Handy, immer sichtbar neben dem Menü-Button -->
+        <a class="warenkorb-link warenkorb-mobil" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel"><span class="warenkorb-zahl">0</span></a>
+        <button type="button" class="menue-button" aria-expanded="false" aria-controls="hauptmenue">Menü</button>
+        <nav id="hauptmenue" aria-label="Hauptmenü">
+          <ul>
+            <li><a href="index.html">Start</a></li>
+            <li><a href="produkte.html">Produkte</a></li>
+            <li><a href="philosophie.html">Unsere Philosophie</a></li>
+            <li><a class="warenkorb-link" href="warenkorb.html">Warenkorb (0)</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  </div>
+
+  <main id="inhalt">
+
+    <!-- SEITENKOPF -->
+    <section class="seiten-kopf" aria-labelledby="seitentitel">
+      <div class="container">
+        <span class="ueberzeile">Kontakt</span>
+        <h1 id="seitentitel">Schreiben Sie uns</h1>
+        <p class="einleitung">Sie haben eine Frage zu einem Produkt oder zu Ihrer Bestellung? In diesem Demo-Shop wird Ihre Nachricht nicht verschickt und nicht gespeichert.</p>
+      </div>
+    </section>
+
+    <section aria-label="Kontaktformular">
+      <div class="container textspalte" id="kontakt-inhalt">
+
+        <noscript><p>Bitte aktivieren Sie JavaScript, um das Kontaktformular zu nutzen.</p></noscript>
+
+        <!-- novalidate: Wir prüfen selbst (siehe Skript unten), mit Meldungen direkt am Feld -->
+        <form class="formular" id="kontakt-formular" novalidate>
+
+          <div class="formular-hinweis">
+            <p><strong>Bitte keine echten Daten eingeben.</strong> Dies ist ein Übungsprojekt. Nutzen Sie erfundene Angaben, zum Beispiel „Erika Musterfrau“.</p>
+            <button type="button" class="button hell" id="beispieldaten">Beispieldaten einfügen</button>
+          </div>
+
+          <p class="wk-hinweis pflicht-hinweis">Alle Felder ohne den Zusatz „freiwillig“ müssen ausgefüllt werden.</p>
+
+          <fieldset>
+            <legend>Ihre Angaben</legend>
+
+            <div class="feld-reihe">
+              <div class="feld">
+                <label for="vorname">Vorname</label>
+                <input type="text" id="vorname" name="vorname" autocomplete="given-name" required>
+              </div>
+              <div class="feld">
+                <label for="nachname">Nachname</label>
+                <input type="text" id="nachname" name="nachname" autocomplete="family-name" required>
+              </div>
+            </div>
+
+            <div class="feld">
+              <label for="email">E-Mail-Adresse</label>
+              <span class="feld-hinweis" id="email-hinweis">Damit wir Ihnen antworten können, z. B. name@example.com</span>
+              <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-hinweis" required>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Ihre Nachricht</legend>
+
+            <div class="feld">
+              <label for="thema">Worum geht es?</label>
+              <select id="thema" name="thema" required>
+                <option value="">Bitte wählen</option>
+                <option>Frage zu einem Produkt</option>
+                <option>Frage zu meiner Bestellung</option>
+                <option>Lieferung und Rücksendung</option>
+                <option>Lob oder Kritik</option>
+                <option>Sonstiges</option>
+              </select>
+            </div>
+
+            <div class="feld">
+              <label for="bestellnummer">Bestellnummer (freiwillig)</label>
+              <span class="feld-hinweis" id="bestellnummer-hinweis">Falls es um eine Bestellung geht, z. B. DEMO-1234</span>
+              <input type="text" id="bestellnummer" name="bestellnummer" aria-describedby="bestellnummer-hinweis">
+            </div>
+
+            <div class="feld">
+              <label for="nachricht">Nachricht</label>
+              <span class="feld-hinweis" id="nachricht-hinweis">Höchstens 2000 Zeichen.</span>
+              <textarea id="nachricht" name="nachricht" rows="7" maxlength="2000" aria-describedby="nachricht-hinweis" required></textarea>
+            </div>
+          </fieldset>
+
+          <div class="kasse-abschluss">
+            <p class="wk-hinweis">Wie wir mit Ihren Angaben umgehen, lesen Sie in den <a href="datenschutz.html" target="_blank">Datenschutzhinweisen (öffnet in neuem Tab)</a>.</p>
+            <button type="submit" class="button button-gross">Nachricht senden (Demo)</button>
+            <!-- Hier erscheint nach dem Klick ein Hinweis, falls noch etwas fehlt (wird vorgelesen) -->
+            <p class="fehler-text" id="formular-meldung" role="alert"></p>
+          </div>
+        </form>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FUSSZEILE (gleich wie auf der Startseite) -->
+  <footer class="seitenfuss">
+    <div class="container">
+      <div class="fuss-grid">
+        <div>
+          <p class="logo" style="font-size:1.4rem; margin-bottom:.5rem;">Alma Pure</p>
+          <p>Pflege, die Haut ab 40 versteht. Klare Inhaltsstoffe.</p>
+        </div>
+        <nav aria-label="Shop">
+          <ul>
+            <li><a href="produkte.html">Produkte</a></li>
+            <li><a href="philosophie.html">Philosophie</a></li>
+            <li><a href="warenkorb.html">Warenkorb</a></li>
+            <li><a href="kontakt.html" aria-current="page">Kontakt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Rechtliches">
+          <ul>
+            <li><a href="impressum.html">Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+            <li><a href="bildnachweis.html">Bildnachweis</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="fuss-demo">Dies ist ein Demo-Shop zu Lernzwecken. Alle Produkte, Preise, Namen und Bewertungen sind erfunden. Es werden keine echten Bestellungen oder Zahlungen verarbeitet.</p>
+    </div>
+  </footer>
+
+  <script src="js/warenkorb.js"></script>
+  <script src="js/formular.js"></script>
+  <script>
+    const bereich = document.getElementById("kontakt-inhalt");
+    const formular = document.getElementById("kontakt-formular");
+    const meldung = document.getElementById("formular-meldung");
+
+    // ---------- 1. Regeln: Was muss in welchem Feld stehen? ----------
+    // Jede Regel gibt eine freundliche Fehlermeldung zurück oder "" (= in Ordnung).
+    const regeln = [
+      { id: "vorname",  pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Vornamen ein."; } },
+      { id: "nachname", pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Nachnamen ein."; } },
+      { id: "email", pruefe: function (wert) {
+          if (!wert) return "Bitte geben Sie Ihre E-Mail-Adresse ein.";
+          if (!istEmail(wert)) return "Bitte prüfen Sie die E-Mail-Adresse, z. B. name@example.com.";
+          return "";
+        } },
+      { id: "thema", pruefe: function (wert) { return wert ? "" : "Bitte wählen Sie ein Thema."; } },
+      { id: "bestellnummer", pruefe: function (wert) {
+          // Freiwillig: leer ist in Ordnung. Ausgefüllt muss sie aussehen wie DEMO-1234.
+          if (!wert) return "";
+          if (!/^DEMO-\d{4}$/i.test(wert)) return "Eine Bestellnummer sieht so aus: DEMO-1234.";
+          return "";
+        } },
+      { id: "nachricht", pruefe: function (wert) {
+          if (!wert) return "Bitte schreiben Sie uns Ihre Nachricht.";
+          if (wert.length < 10) return "Bitte schreiben Sie etwas ausführlicher (mindestens 10 Zeichen).";
+          return "";
+        } }
+    ];
+
+    // ---------- 2. Bestätigung nach dem Absenden ----------
+    // Es wird nichts gesendet. Wir zeigen die Nachricht nur noch einmal an.
+    function zeigeBestaetigung() {
+      // schuetzeText: Eingaben werden als reiner Text angezeigt, nie als Code
+      const name = schuetzeText(wertVon(formular.vorname) + " " + wertVon(formular.nachname));
+      const bestellnummer = wertVon(formular.bestellnummer).toUpperCase();
+
+      bereich.innerHTML = `
+        <div class="wk-leer wk-bestaetigung">
+          <h2 id="bestaetigung-titel" tabindex="-1">Vielen Dank für Ihre Nachricht</h2>
+          <p>Guten Tag, ${name}. So hätten wir Ihre Nachricht erhalten:</p>
+          <div class="bestaetigung-adresse">
+            <h3>${schuetzeText(wertVon(formular.thema))}</h3>
+            ${bestellnummer ? "<p>Bestellnummer: " + schuetzeText(bestellnummer) + "</p>" : ""}
+            <p class="nachricht-text">${schuetzeText(wertVon(formular.nachricht))}</p>
+            <p>Antwort an: ${schuetzeText(wertVon(formular.email))}</p>
+          </div>
+          <p>Dies ist ein Demo-Shop: Ihre Nachricht wurde nicht verschickt und nicht gespeichert. Sie erhalten keine Antwort.</p>
+          <a class="button" href="produkte.html">Zu den Produkten</a>
+        </div>`;
+
+      // Fokus auf die Überschrift: Screenreader lesen die Bestätigung sofort vor
+      document.getElementById("bestaetigung-titel").focus();
+    }
+
+    // ---------- 3. Abschicken ----------
+    // Prüfen, Fehler zeigen, bei Erfolg Bestätigung: alles in js/formular.js
+    richteFormularEin(formular, regeln, meldung, zeigeBestaetigung);
+
+    // ---------- 4. Beispieldaten (erfunden) zum schnellen Ausprobieren ----------
+    document.getElementById("beispieldaten").addEventListener("click", function () {
+      formular.vorname.value = "Erika";
+      formular.nachname.value = "Musterfrau";
+      formular.email.value = "erika.musterfrau@example.com";
+      formular.thema.value = "Frage zu einem Produkt";
+      formular.nachricht.value = "Guten Tag, ist die Tagescreme „Morgenlicht“ auch für sehr trockene Haut geeignet? Vielen Dank für Ihre Hilfe.";
+      // Eventuell angezeigte Fehlermeldungen neu prüfen (verschwinden dann)
+      regeln.forEach(function (regel) {
+        if (document.getElementById(regel.id).getAttribute("aria-invalid") === "true") pruefeFeld(regel);
+      });
+      zeigeZusammenfassung(meldung, 0);
+    });
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>

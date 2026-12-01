@@ -479,7 +479,7 @@ button.button { font-family: inherit; cursor: pointer; }
   .mini-leiste { transition: none; }
 }
 
-/* ===== 20. NEU: Formulare (Kasse, später auch Kontakt) ===== */
+/* ===== 20. NEU: Formulare (Kasse und Kontakt) ===== */
 /* Kasse: links das Formular, rechts die Bestellübersicht.
    Im HTML steht die Übersicht zuerst, damit sie auf dem Handy oben erscheint. */
 .kasse-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
@@ -507,11 +507,11 @@ button.button { font-family: inherit; cursor: pointer; }
 .feld:last-child { margin-bottom: 0; }
 .feld label { display: block; font-weight: bold; margin-bottom: .3rem; }
 .feld-hinweis { display: block; font-size: 1rem; margin-bottom: .4rem; }
-.feld input:not([type="radio"]), .feld select {
+.feld input:not([type="radio"]), .feld select, .feld textarea {
   width: 100%; font: inherit; color: var(--text); background: var(--weiss);
   padding: .7rem .85rem; border: 2px solid #767676; border-radius: 8px;   /* grauer Rand: genug Kontrast */
 }
-.feld input:focus-visible, .feld select:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 2px; }
+.feld input:focus-visible, .feld select:focus-visible, .feld textarea:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 2px; }
 
 /* Zwei Felder nebeneinander (Vorname/Nachname, PLZ/Ort) */
 .feld-reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
@@ -524,7 +524,9 @@ button.button { font-family: inherit; cursor: pointer; }
 
 /* Fehler: dunkles Rot (gut lesbar auf Weiß und Creme), Feld rot umrandet */
 /* "input[...]" statt nur "[...]": sonst gewinnt die Regel für den grauen Rand weiter oben */
-.feld input[aria-invalid="true"], .feld select[aria-invalid="true"] { border-color: #b3261e; }
+.feld input[aria-invalid="true"], .feld select[aria-invalid="true"], .feld textarea[aria-invalid="true"] { border-color: #b3261e; }
+/* Nachrichtenfeld: nur in der Höhe verstellbar, damit es nicht über den Rand ragt */
+.feld textarea { resize: vertical; min-height: 10rem; }
 .fehler-text { color: #b3261e; font-weight: bold; font-size: 1rem; margin: .4rem 0 0; }
 .fehler-text:empty { display: none; }
 
@@ -535,6 +537,8 @@ button.button { font-family: inherit; cursor: pointer; }
 .bestaetigung-adresse { background: var(--weiss); border-radius: 12px; padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
 .bestaetigung-adresse h3 { font-size: 1.2rem; }
 .bestaetigung-adresse p:last-child { margin-bottom: 0; }
+/* Kontakt-Bestätigung: Nachricht linksbündig, Zeilenumbrüche bleiben erhalten */
+.nachricht-text { white-space: pre-wrap; text-align: left; overflow-wrap: anywhere; }
 .wk-bestaetigung h2:focus { outline: none; }
 
 @media (max-width: 800px) {

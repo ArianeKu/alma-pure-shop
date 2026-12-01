@@ -24,7 +24,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 3 | [Startseite und Gestaltung](03_startseite_und_gestaltung.md) | Farben, Schriften, Handy-Ansicht, Menü-Button, Barrierefreiheit |
 | 4 | [Produktdaten und Produktkarten](04_produktdaten_und_karten.md) | `produkte.js`, Karten erzeugen, Filter, Grundpreis |
 | 5 | [Die Produktseite](05_produktseite.md) | Eine Seite für alle Produkte, mitlaufendes Bild, Handy-Leiste |
-| 6 | [Der Warenkorb](06_warenkorb.md) | Speichern im Browser, Mengen, Versand, Demo-Bestellung |
+| 6 | [Warenkorb, Kasse und Kontakt](06_warenkorb.md) | Speichern im Browser, Mengen, Versand, Kasse, Kontaktformular |
 | 7 | [Rechtliches und Texte](07_rechtliches_und_texte.md) | Demo-Hinweis, Impressum, Datenschutz, keine Heilversprechen |
 | 8 | [Bilder im Shop (Tag 46)](08_bilder.md) | Rechte, WebP, Alt-Texte, verzögertes Laden, KI-Kennzeichnung, Bildnachweis |
 | 9 | [Sichern und veröffentlichen](09_git_und_github_pages.md) | Git, GitHub, GitHub Pages |

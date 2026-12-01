@@ -1,6 +1,6 @@
 # 7. Rechtliches und Texte
 
-[← Der Warenkorb](06_warenkorb.md) · [Übersicht](README.md) · [Weiter: Bilder im Shop →](08_bilder.md)
+[← Warenkorb, Kasse und Kontakt](06_warenkorb.md) · [Übersicht](README.md) · [Weiter: Bilder im Shop →](08_bilder.md)
 
 > Dieses Kapitel beschreibt, was im Übungsprojekt umgesetzt ist. Es ist keine Rechtsberatung.
 
@@ -62,4 +62,4 @@ Inhaltsstoffliste.
   oder auf GitHub, sondern in eine `.env`-Datei. Diese steht in `.gitignore` und wird nie gesichert.
   (Der Shop braucht bisher keine Schlüssel.)
 
-[← Der Warenkorb](06_warenkorb.md) · [Übersicht](README.md) · [Weiter: Bilder im Shop →](08_bilder.md)
+[← Warenkorb, Kasse und Kontakt](06_warenkorb.md) · [Übersicht](README.md) · [Weiter: Bilder im Shop →](08_bilder.md)

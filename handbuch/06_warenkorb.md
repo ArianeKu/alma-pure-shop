@@ -1,4 +1,4 @@
-# 6. Der Warenkorb
+# 6. Warenkorb, Kasse und Kontakt
 
 [← Die Produktseite](05_produktseite.md) · [Übersicht](README.md) · [Weiter: Rechtliches und Texte →](07_rechtliches_und_texte.md)
 
@@ -103,6 +103,8 @@ weil dort kein Server läuft. Beim Neuladen sind die Angaben weg.
 | `zeigeFehler` / `entferneFehler` | Fehlermeldung am Feld zeigen oder wegnehmen |
 | `pruefeFeld(regel)` / `pruefeAlle(regeln)` | ein Feld / alle Felder nach ihren Regeln prüfen |
 | `pruefeBeimTippen(formular, regeln)` | Felder mit Fehler beim Verbessern sofort neu prüfen |
+| `zeigeZusammenfassung(meldung, anzahl)` | Hinweis am Button: „2 Felder sind noch nicht richtig ausgefüllt“ |
+| `richteFormularEin(formular, regeln, meldung, beiErfolg)` | alles zusammen: beim Abschicken prüfen, Fehler zeigen, bei Erfolg `beiErfolg` aufrufen |
 
 **Barrierefreiheit:** Jedes Feld hat eine sichtbare Beschriftung (`<label>`). Hinweise und
 Fehlermeldungen sind über `aria-describedby` mit dem Feld verbunden. Vorleseprogramme lesen sie also mit vor.
@@ -114,6 +116,32 @@ Die Zusammenfassung unten am Button hat `role="alert"` und wird sofort vorgelese
 **Rechtlicher Hinweis für echte Shops:** Der Bestell-Button müsste „Zahlungspflichtig bestellen“
 heißen (§ 312j BGB). Für die Datenverarbeitung bei einer Bestellung braucht man kein
 Einwilligungs-Häkchen, ein Hinweis auf die Datenschutzerklärung genügt.
+
+## Das Kontaktformular (`kontakt.html`)
+
+Erreichbar über den Link **„Kontakt“** in der Fußzeile jeder Seite. Es funktioniert genau wie die Kasse
+und benutzt dieselben Hilfen aus `js/formular.js`. Jede Seite schreibt nur noch ihre **Regeln** und ihre
+**Bestätigung** selbst, der Rest ist eine Zeile:
+
+```js
+richteFormularEin(formular, regeln, meldung, zeigeBestaetigung);
+```
+
+| Feld | Regel |
+|---|---|
+| Vorname, Nachname | darf nicht leer sein |
+| E-Mail-Adresse | nicht leer, mit @ und Punkt |
+| Thema (Auswahlliste) | eines auswählen |
+| Bestellnummer (**freiwillig**) | leer ist in Ordnung; sonst wie `DEMO-1234` |
+| Nachricht | mindestens 10, höchstens 2000 Zeichen |
+
+Nach dem Absenden zeigt die Seite die Nachricht noch einmal an (mit allen Zeilenumbrüchen)
+und sagt deutlich: nicht verschickt, nicht gespeichert, keine Antwort.
+
+**Für später (echte Kundendatenbank):** Kontaktanfragen dürfen nur zum Beantworten genutzt werden
+(Zweckbindung, DSGVO). Eine Kundendatenbank entsteht aus Bestellungen oder Kundenkonten, nicht aus
+dem Kontaktformular. Dafür bräuchte der Shop einen Server oder Datenbank-Dienst. Dessen Zugangsschlüssel
+gehören in eine `.env`-Datei, die in `.gitignore` steht, nie in den Code.
 
 ## Der Zähler in der Kopfzeile
 

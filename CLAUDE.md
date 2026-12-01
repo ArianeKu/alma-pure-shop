@@ -7,7 +7,8 @@
 - Bei Fehlern: erst die Ursache einfach erklären, dann die Lösung zeigen.
 - Aktuelle Struktur (alles im Ordner website/):
   - Seiten: index.html (Startseite), produkte.html, produkt.html, warenkorb.html,
-    kasse.html (Kundenangaben und Demo-Bestellung), philosophie.html
+    kasse.html (Kundenangaben und Demo-Bestellung), kontakt.html (Kontaktformular, im Fuß verlinkt),
+    philosophie.html
   - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter),
     bildnachweis.html (Herkunft und Lizenz aller Bilder)
   - css/style.css (das gesamte CSS für alle Seiten)

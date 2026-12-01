@@ -101,3 +101,39 @@ function fokusAufFehler(feld) {
   const ziel = feld.tagName === "FIELDSET" ? feld.querySelector("input") : feld;
   ziel.focus();
 }
+
+// Hinweis unten am Button: wie viele Felder noch fehlen (bei 0 verschwindet er).
+function zeigeZusammenfassung(meldung, anzahl) {
+  let text = "";
+  if (anzahl === 1) text = "Bitte prüfen Sie Ihre Angaben: Ein Feld ist noch nicht richtig ausgefüllt.";
+  if (anzahl > 1)   text = "Bitte prüfen Sie Ihre Angaben: " + anzahl + " Felder sind noch nicht richtig ausgefüllt.";
+  // Nur ändern, wenn sich etwas ändert: sonst liest das Vorleseprogramm bei jedem Tastendruck vor
+  if (meldung.textContent !== text) meldung.textContent = text;
+}
+
+// Richtet ein ganzes Formular ein. Beim Abschicken:
+//   - Seite NICHT neu laden und nichts verschicken (preventDefault)
+//   - alle Felder prüfen; bei Fehlern Hinweis zeigen und zum ersten Fehler springen
+//   - ist alles richtig: die Funktion "beiErfolg" aufrufen (z. B. Bestätigung zeigen)
+function richteFormularEin(formular, regeln, meldung, beiErfolg) {
+  formular.addEventListener("submit", function (ereignis) {
+    ereignis.preventDefault();
+    const fehlerFelder = pruefeAlle(regeln);
+    zeigeZusammenfassung(meldung, fehlerFelder.length);
+    if (fehlerFelder.length > 0) {
+      fokusAufFehler(fehlerFelder[0]);
+      return;
+    }
+    beiErfolg();
+  });
+
+  // Felder mit Fehlermeldung beim Verbessern sofort neu prüfen …
+  pruefeBeimTippen(formular, regeln);
+
+  // … und danach die Zahl unten am Button anpassen (nur wenn dort schon ein Hinweis steht)
+  function nachzaehlen() {
+    if (meldung.textContent) zeigeZusammenfassung(meldung, formular.querySelectorAll('[aria-invalid="true"]').length);
+  }
+  formular.addEventListener("input", nachzaehlen);
+  formular.addEventListener("change", nachzaehlen);
+}
