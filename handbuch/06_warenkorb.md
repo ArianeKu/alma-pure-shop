@@ -59,12 +59,61 @@ Großbuchstaben bedeuten: Das sind feste Einstellungen. Will man die Versandgren
 - **Mit Produkten:** je Produkt eine Zeile mit Name, Preis, Mengen-Buttons **−** und **+**, Summe, „Entfernen“.
   - Bei Menge 1 ist **−** gesperrt, bei 10 ist **+** gesperrt (`disabled`).
 - **Rechnung:** Zwischensumme + Versand = Gesamtsumme, dazu „Noch … bis zur kostenlosen Lieferung“.
-- **Demo-Bestellung:** Der Button zeigt eine Bestätigung mit erfundener Nummer (z. B. „DEMO-4821“)
-  und leert den Warenkorb. Es wird **nichts** gesendet, bezahlt oder verschickt.
+- **Zur Kasse:** Der Button führt zur Kassenseite `kasse.html` (siehe unten).
 
 Für die Tastatur ist mitgedacht: Nach einem Klick wird der Bereich neu aufgebaut. Damit der Fokus
-nicht „verloren geht“, springt er zurück auf den passenden Mengen-Button. Nach der Bestellung springt er
-auf die Überschrift der Bestätigung, damit Vorleseprogramme sie sofort vorlesen.
+nicht „verloren geht“, springt er zurück auf den passenden Mengen-Button.
+
+## Die Kasse (`kasse.html`)
+
+Ohne Name und Adresse kann man keine Bestellung ausliefern. Deshalb fragt die Kasse die Kundenangaben ab.
+
+**Aufbau:** links das Formular, rechts die Bestellübersicht (Artikel, Versand, Gesamtsumme).
+Auf dem Handy steht die Übersicht oben, das Formular darunter.
+
+| Bereich | Felder |
+|---|---|
+| Ihre Kontaktdaten | Vorname, Nachname, E-Mail-Adresse, Geburtsdatum (**freiwillig**) |
+| Lieferadresse | Straße und Hausnummer, Postleitzahl, Ort, Land (nur Deutschland) |
+| Zahlungsart | Rechnung oder Vorkasse (nur zur Anschauung) |
+
+**Warum nur diese Felder?** Datensparsamkeit (DSGVO): Man fragt nur ab, was für die Lieferung
+nötig ist. Das Geburtsdatum ist deshalb freiwillig, die Bestellung klappt auch ohne.
+Für Hautpflege ist gesetzlich keine Altersprüfung vorgeschrieben.
+
+**Was passiert beim Abschicken?**
+
+1. `preventDefault()` verhindert, dass der Browser die Seite neu lädt oder etwas verschickt.
+2. Jedes Feld wird nach seiner **Regel** geprüft (z. B. PLZ = genau 5 Ziffern, E-Mail mit @ und Punkt).
+3. Fehlt etwas, erscheint eine **freundliche Meldung direkt am Feld**, das Feld wird rot umrandet,
+   und der Fokus springt in das erste fehlerhafte Feld. Sobald man es verbessert, verschwindet die Meldung.
+4. Ist alles richtig, erscheint die **Bestätigung** mit Bestellnummer, Lieferadresse und Zahlungsart.
+   Der Warenkorb wird geleert.
+
+Es wird **nichts verschickt und nichts gespeichert**. GitHub Pages kann gar keine Formulare annehmen,
+weil dort kein Server läuft. Beim Neuladen sind die Angaben weg.
+
+**Hilfen in `js/formular.js`** (das Kontaktformular kann sie später mitbenutzen):
+
+| Funktion | Was sie macht |
+|---|---|
+| `schuetzeText(text)` | macht Eingaben „harmlos“: Aus `<script>` wird reiner Text, kein Code |
+| `istEmail(text)` | einfache Prüfung: etwas @ etwas . etwas |
+| `wertVon(feld)` | liest den Inhalt eines Feldes (bei Zahlungsart: den angekreuzten Knopf) |
+| `zeigeFehler` / `entferneFehler` | Fehlermeldung am Feld zeigen oder wegnehmen |
+| `pruefeFeld(regel)` / `pruefeAlle(regeln)` | ein Feld / alle Felder nach ihren Regeln prüfen |
+| `pruefeBeimTippen(formular, regeln)` | Felder mit Fehler beim Verbessern sofort neu prüfen |
+
+**Barrierefreiheit:** Jedes Feld hat eine sichtbare Beschriftung (`<label>`). Hinweise und
+Fehlermeldungen sind über `aria-describedby` mit dem Feld verbunden. Vorleseprogramme lesen sie also mit vor.
+Die Zusammenfassung unten am Button hat `role="alert"` und wird sofort vorgelesen.
+
+**Zum Ausprobieren:** Der Button „Beispieldaten einfügen“ füllt erfundene Angaben ein
+(Erika Musterfrau, `example.com`: eine Adresse, die es nur für Beispiele gibt).
+
+**Rechtlicher Hinweis für echte Shops:** Der Bestell-Button müsste „Zahlungspflichtig bestellen“
+heißen (§ 312j BGB). Für die Datenverarbeitung bei einer Bestellung braucht man kein
+Einwilligungs-Häkchen, ein Hinweis auf die Datenschutzerklärung genügt.
 
 ## Der Zähler in der Kopfzeile
 

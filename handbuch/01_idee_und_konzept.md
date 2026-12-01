@@ -33,7 +33,8 @@ Das ausführliche Konzept steht in `Konzept_Alma_Pure_1.md` im Projektordner.
 | Startseite | `index.html` | Marke vorstellen, Bestseller zeigen |
 | Produktübersicht | `produkte.html` | alle Produkte, Filter nach Kategorie |
 | Produktseite | `produkt.html` | Details, Inhaltsstoffe, Warenkorb-Button |
-| Warenkorb | `warenkorb.html` | Menge ändern, Summe, Demo-Bestellung |
+| Warenkorb | `warenkorb.html` | Menge ändern, Summe, weiter zur Kasse |
+| Kasse | `kasse.html` | Kundenangaben, Zahlungsart, Demo-Bestellung |
 | Unsere Philosophie | `philosophie.html` | Grundsätze und „Ohne-Liste“ |
 | Impressum, Datenschutz | `impressum.html`, `datenschutz.html` | Platzhalter |
 | Bildnachweis | `bildnachweis.html` | Herkunft und Lizenz aller Bilder |

@@ -11,6 +11,7 @@ alma_pure_shop/
 │   ├── produkte.html       Produktübersicht
 │   ├── produkt.html        Produktseite (eine für alle Produkte)
 │   ├── warenkorb.html      Warenkorb
+│   ├── kasse.html          Kasse: Kundenangaben und Demo-Bestellung
 │   ├── philosophie.html    Unsere Philosophie
 │   ├── impressum.html      Platzhalter
 │   ├── datenschutz.html    Platzhalter
@@ -18,6 +19,7 @@ alma_pure_shop/
 │   ├── css/style.css       das gesamte Aussehen aller Seiten
 │   ├── js/produkte.js      Produktdaten und Produktkarten
 │   ├── js/warenkorb.js     Warenkorb-Logik
+│   ├── js/formular.js      Hilfen für Formulare (Eingaben prüfen, Fehlermeldungen)
 │   ├── js/app.js           Menü-Button, Bestseller, Klick auf „In den Warenkorb“
 │   ├── bilder/             fertige Bilder (WebP, SVG)
 │   └── fonts/              lokale Ersatzschriften

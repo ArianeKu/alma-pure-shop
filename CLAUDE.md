@@ -6,12 +6,14 @@
 - Arbeite in kleinen Schritten. Ändere nichts an Dateien, die nichts mit der Aufgabe zu tun haben.
 - Bei Fehlern: erst die Ursache einfach erklären, dann die Lösung zeigen.
 - Aktuelle Struktur (alles im Ordner website/):
-  - Seiten: index.html (Startseite), produkte.html, produkt.html, warenkorb.html, philosophie.html
+  - Seiten: index.html (Startseite), produkte.html, produkt.html, warenkorb.html,
+    kasse.html (Kundenangaben und Demo-Bestellung), philosophie.html
   - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter),
     bildnachweis.html (Herkunft und Lizenz aller Bilder)
   - css/style.css (das gesamte CSS für alle Seiten)
   - js/app.js (Menü-Button fürs Handy, Bestseller auf der Startseite; auf allen Seiten als letztes Skript)
-  - js/produkte.js (Produktdaten und Produktkarten), js/warenkorb.js (Warenkorb-Logik)
+  - js/produkte.js (Produktdaten und Produktkarten), js/warenkorb.js (Warenkorb-Logik),
+    js/formular.js (Hilfen für Formulare: Eingaben prüfen, Fehlermeldungen; nichts wird verschickt)
   - bilder/ (fertige Bilder, Produktbilder in bilder/produkte/), fonts/ (lokale Schriften, Quellen in fonts/QUELLEN.txt)
   - Sicherung des ursprünglichen Entwurfs: sicherung/index_entwurf.html (nicht verändern).
   - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln),

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kasse – Alma Pure (Demo-Shop)</title>
+  <meta name="description" content="Kasse von Alma Pure, einem fiktiven Demo-Shop. Es gibt keine echten Bestellungen oder Zahlungen.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="bilder/alma-pure-symbol.svg">
+</head>
+
+<body>
+  <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+  <div class="kopfbereich">
+  <div class="demo-hinweis">
+      Demo-Shop: Alma Pure ist ein fiktives Übungsprojekt. Es gibt keine echten Bestellungen oder Zahlungen.
+    </div>
+
+    <!-- KOPFZEILE (gleich wie auf der Startseite) -->
+    <header>
+      <div class="header-inner">
+        <a class="logo" href="index.html">
+          <img src="bilder/alma-pure-symbol.svg" alt="" width="40" height="40">
+          <span>Alma Pure</span>
+        </a>
+        <!-- Button nur auf dem Handy sichtbar (siehe css/style.css, Abschnitt 17, und js/app.js) -->
+        <!-- Warenkorb mit Zähler: nur auf dem Handy, immer sichtbar neben dem Menü-Button -->
+        <a class="warenkorb-link warenkorb-mobil" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel"><span class="warenkorb-zahl">0</span></a>
+        <button type="button" class="menue-button" aria-expanded="false" aria-controls="hauptmenue">Menü</button>
+        <nav id="hauptmenue" aria-label="Hauptmenü">
+          <ul>
+            <li><a href="index.html">Start</a></li>
+            <li><a href="produkte.html">Produkte</a></li>
+            <li><a href="philosophie.html">Unsere Philosophie</a></li>
+            <li><a class="warenkorb-link" href="warenkorb.html">Warenkorb (0)</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  </div>
+
+  <main id="inhalt">
+
+    <!-- SEITENKOPF -->
+    <section class="seiten-kopf" aria-labelledby="seitentitel">
+      <div class="container">
+        <span class="ueberzeile">Kasse</span>
+        <h1 id="seitentitel" tabindex="-1">Ihre Angaben</h1>
+        <p class="einleitung">Damit wir wissen, wohin Ihre Bestellung gehen soll. In diesem Demo-Shop wird nichts bestellt, nichts bezahlt und nichts gespeichert.</p>
+      </div>
+    </section>
+
+    <section aria-label="Bestellung abschließen">
+      <div class="container" id="kasse-inhalt">
+
+        <noscript><p>Bitte aktivieren Sie JavaScript, um die Kasse zu nutzen.</p></noscript>
+
+        <div class="kasse-layout">
+
+          <!-- BESTELLÜBERSICHT: JavaScript füllt die Liste und die Summen -->
+          <aside class="kasse-uebersicht" aria-labelledby="uebersicht-titel">
+            <h2 id="uebersicht-titel">Ihre Bestellung</h2>
+            <ul class="kasse-liste" id="kasse-liste"></ul>
+            <div id="kasse-summen"></div>
+            <p class="wk-hinweis"><a href="warenkorb.html">Warenkorb ändern</a></p>
+          </aside>
+
+          <!-- FORMULAR
+               novalidate: Wir prüfen selbst (siehe Skript unten), damit die Meldungen
+               auf Deutsch, freundlich und direkt am Feld erscheinen. -->
+          <form class="formular" id="kasse-formular" novalidate>
+
+            <div class="formular-hinweis">
+              <p><strong>Bitte keine echten Daten eingeben.</strong> Dies ist ein Übungsprojekt. Nutzen Sie erfundene Angaben, zum Beispiel „Erika Musterfrau“.</p>
+              <button type="button" class="button hell" id="beispieldaten">Beispieldaten einfügen</button>
+            </div>
+
+            <p class="wk-hinweis pflicht-hinweis">Alle Felder ohne den Zusatz „freiwillig“ müssen ausgefüllt werden. Sie bestellen als Gast, ein Kundenkonto gibt es in diesem Demo-Shop noch nicht.</p>
+
+            <fieldset>
+              <legend>Ihre Kontaktdaten</legend>
+
+              <div class="feld-reihe">
+                <div class="feld">
+                  <label for="vorname">Vorname</label>
+                  <input type="text" id="vorname" name="vorname" autocomplete="given-name" required>
+                </div>
+                <div class="feld">
+                  <label for="nachname">Nachname</label>
+                  <input type="text" id="nachname" name="nachname" autocomplete="family-name" required>
+                </div>
+              </div>
+
+              <div class="feld">
+                <label for="email">E-Mail-Adresse</label>
+                <span class="feld-hinweis" id="email-hinweis">Für die Bestellbestätigung, z. B. name@example.com</span>
+                <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-hinweis" required>
+              </div>
+
+              <div class="feld">
+                <label for="geburtsdatum">Geburtsdatum (freiwillig)</label>
+                <span class="feld-hinweis" id="geburtsdatum-hinweis">Sie können das Feld leer lassen. Ihre Bestellung funktioniert auch ohne diese Angabe.</span>
+                <input type="date" id="geburtsdatum" name="geburtsdatum" autocomplete="bday" min="1900-01-01" aria-describedby="geburtsdatum-hinweis">
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Lieferadresse</legend>
+
+              <div class="feld">
+                <label for="strasse">Straße und Hausnummer</label>
+                <input type="text" id="strasse" name="strasse" autocomplete="street-address" required>
+              </div>
+
+              <div class="feld-reihe feld-reihe-plz">
+                <div class="feld">
+                  <label for="plz">Postleitzahl</label>
+                  <input type="text" id="plz" name="plz" autocomplete="postal-code" inputmode="numeric" maxlength="5" required>
+                </div>
+                <div class="feld">
+                  <label for="ort">Ort</label>
+                  <input type="text" id="ort" name="ort" autocomplete="address-level2" required>
+                </div>
+              </div>
+
+              <div class="feld">
+                <label for="land">Land</label>
+                <span class="feld-hinweis" id="land-hinweis">Wir liefern nur innerhalb Deutschlands.</span>
+                <select id="land" name="land" autocomplete="country-name" aria-describedby="land-hinweis">
+                  <option>Deutschland</option>
+                </select>
+              </div>
+            </fieldset>
+
+            <!-- Die Gruppe hat die Klasse "feld", damit die Fehlermeldung hier erscheint -->
+            <fieldset class="feld" id="zahlung-gruppe">
+              <legend>Zahlungsart</legend>
+              <p class="feld-hinweis">In der Demo wird nichts bezahlt. Die Auswahl dient nur zur Anschauung.</p>
+              <label class="auswahl"><input type="radio" name="zahlung" value="Rechnung"> Rechnung</label>
+              <label class="auswahl"><input type="radio" name="zahlung" value="Vorkasse (Überweisung)"> Vorkasse (Überweisung)</label>
+            </fieldset>
+
+            <div class="kasse-abschluss">
+              <p class="wk-hinweis">Wie wir mit Ihren Angaben umgehen, lesen Sie in den <a href="datenschutz.html" target="_blank">Datenschutzhinweisen (öffnet in neuem Tab)</a>.</p>
+              <!-- In einem echten Shop muss der Button eindeutig "zahlungspflichtig bestellen" heißen
+                   (Pflicht nach § 312j BGB). Hier ist es nur eine Demo. -->
+              <button type="submit" class="button button-gross">Demo-Bestellung abschicken</button>
+              <p class="wk-hinweis">In einem echten Shop stünde hier „Zahlungspflichtig bestellen“.</p>
+              <!-- Hier erscheint nach dem Klick ein Hinweis, falls noch etwas fehlt (wird vorgelesen) -->
+              <p class="fehler-text" id="formular-meldung" role="alert"></p>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FUSSZEILE (gleich wie auf der Startseite) -->
+  <footer class="seitenfuss">
+    <div class="container">
+      <div class="fuss-grid">
+        <div>
+          <p class="logo" style="font-size:1.4rem; margin-bottom:.5rem;">Alma Pure</p>
+          <p>Pflege, die Haut ab 40 versteht. Klare Inhaltsstoffe.</p>
+        </div>
+        <nav aria-label="Shop">
+          <ul>
+            <li><a href="produkte.html">Produkte</a></li>
+            <li><a href="philosophie.html">Philosophie</a></li>
+            <li><a href="warenkorb.html">Warenkorb</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Rechtliches">
+          <ul>
+            <li><a href="impressum.html">Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+            <li><a href="bildnachweis.html">Bildnachweis</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="fuss-demo">Dies ist ein Demo-Shop zu Lernzwecken. Alle Produkte, Preise, Namen und Bewertungen sind erfunden. Es werden keine echten Bestellungen oder Zahlungen verarbeitet.</p>
+    </div>
+  </footer>
+
+  <script src="js/produkte.js"></script>
+  <script src="js/warenkorb.js"></script>
+  <script src="js/formular.js"></script>
+  <script>
+    const bereich = document.getElementById("kasse-inhalt");
+    const formular = document.getElementById("kasse-formular");
+    const meldung = document.getElementById("formular-meldung");
+
+    // Nur Einträge, deren Produkt es in produkte.js wirklich gibt
+    const eintraege = ladeWarenkorb().filter(function (e) { return findeProdukt(e.id); });
+
+    // ---------- 1. Bestellübersicht ----------
+    function zeigeUebersicht() {
+      document.getElementById("kasse-liste").innerHTML = eintraege.map(function (e) {
+        const p = findeProdukt(e.id);
+        return `<li><span>${e.menge} × ${p.name}</span> <span>${formatPreis(p.preis * e.menge)}</span></li>`;
+      }).join("");
+
+      const warenwert = berechneSumme();
+      const versand = berechneVersand(warenwert);
+      document.getElementById("kasse-summen").innerHTML = `
+        <p class="wk-rechnung-zeile"><span>Zwischensumme</span> <span>${formatPreis(warenwert)}</span></p>
+        <p class="wk-rechnung-zeile"><span>Versand</span> <span>${versand > 0 ? formatPreis(versand) : "kostenlos"}</span></p>
+        <p class="wk-gesamt-zeile"><span>Gesamtsumme</span> <strong>${formatPreis(warenwert + versand)}</strong></p>
+        <p class="wk-hinweis">inkl. MwSt.</p>`;
+    }
+
+    // ---------- 2. Regeln: Was muss in welchem Feld stehen? ----------
+    // Jede Regel gibt eine freundliche Fehlermeldung zurück oder "" (= in Ordnung).
+    const heute = new Date().toISOString().slice(0, 10);   // z. B. "2026-12-01"
+    document.getElementById("geburtsdatum").max = heute;    // Kalender bietet keine Zukunft an
+
+    const regeln = [
+      { id: "vorname",  pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Vornamen ein."; } },
+      { id: "nachname", pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Nachnamen ein."; } },
+      { id: "email", pruefe: function (wert) {
+          if (!wert) return "Bitte geben Sie Ihre E-Mail-Adresse ein.";
+          if (!istEmail(wert)) return "Bitte prüfen Sie die E-Mail-Adresse, z. B. name@example.com.";
+          return "";
+        } },
+      { id: "geburtsdatum", pruefe: function (wert, feld) {
+          // Freiwillig: leer ist in Ordnung. Nur ein halb ausgefülltes oder unmögliches Datum melden.
+          if (feld.validity.badInput) return "Bitte geben Sie ein vollständiges Datum ein oder lassen Sie das Feld leer.";
+          if (!wert) return "";
+          if (wert > heute) return "Das Geburtsdatum darf nicht in der Zukunft liegen.";
+          if (wert < "1900-01-01") return "Bitte prüfen Sie das Jahr.";
+          return "";
+        } },
+      { id: "strasse", pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Straße und Hausnummer ein."; } },
+      { id: "plz", pruefe: function (wert) {
+          if (!wert) return "Bitte geben Sie die Postleitzahl ein.";
+          if (!/^\d{5}$/.test(wert)) return "Eine Postleitzahl in Deutschland hat genau 5 Ziffern.";
+          return "";
+        } },
+      { id: "ort", pruefe: function (wert) { return wert ? "" : "Bitte geben Sie den Ort ein."; } },
+      { id: "zahlung-gruppe", pruefe: function (wert) { return wert ? "" : "Bitte wählen Sie eine Zahlungsart."; } }
+    ];
+
+    // ---------- 3. Bestätigung nach dem Abschicken ----------
+    // Es wird nichts gesendet. Wir zeigen die Angaben nur an und leeren den Warenkorb.
+    function zeigeBestaetigung() {
+      // schuetzeText: Eingaben werden als reiner Text angezeigt, nie als Code
+      const name = schuetzeText(wertVon(formular.vorname) + " " + wertVon(formular.nachname));
+      const geburtsdatum = wertVon(formular.geburtsdatum);
+      const anzahl = anzahlImWarenkorb();
+      const warenwert = berechneSumme();
+      const gesamt = warenwert + berechneVersand(warenwert);
+      const nummer = "DEMO-" + Math.floor(1000 + Math.random() * 9000);   // erfundene Bestellnummer
+
+      leereWarenkorb();
+
+      bereich.innerHTML = `
+        <div class="wk-leer wk-bestaetigung">
+          <h2 id="bestaetigung-titel" tabindex="-1">Vielen Dank für Ihre Demo-Bestellung</h2>
+          <p>Ihre Bestellnummer: <strong>${nummer}</strong></p>
+          <p>${anzahl} Artikel, Gesamtsumme ${formatPreis(gesamt)} inkl. MwSt. und Versand.<br>
+            Zahlungsart: ${schuetzeText(wertVon(document.getElementById("zahlung-gruppe")))}</p>
+          <div class="bestaetigung-adresse">
+            <h3>Lieferadresse</h3>
+            <p>${name}<br>
+              ${schuetzeText(wertVon(formular.strasse))}<br>
+              ${schuetzeText(wertVon(formular.plz))} ${schuetzeText(wertVon(formular.ort))}<br>
+              ${schuetzeText(formular.land.value)}</p>
+            <p>E-Mail: ${schuetzeText(wertVon(formular.email))}
+              ${geburtsdatum ? "<br>Geburtsdatum: " + geburtsdatum.split("-").reverse().join(".") : ""}</p>
+          </div>
+          <p>Dies ist ein Demo-Shop: Es wurde nichts bestellt, nichts bezahlt und nichts verschickt. Sie erhalten keine E-Mail, und Ihre Angaben wurden nicht gespeichert.</p>
+          <a class="button" href="produkte.html">Weiter stöbern</a>
+        </div>`;
+
+      // Fokus auf die Überschrift: Screenreader lesen die Bestätigung sofort vor
+      document.getElementById("bestaetigung-titel").focus();
+    }
+
+    // ---------- 4. Abschicken ----------
+    // Hinweis unten am Button: wie viele Felder noch fehlen (bei 0 verschwindet er)
+    function zeigeMeldung(anzahl) {
+      let text = "";
+      if (anzahl === 1) text = "Bitte prüfen Sie Ihre Angaben: Ein Feld ist noch nicht richtig ausgefüllt.";
+      if (anzahl > 1)   text = "Bitte prüfen Sie Ihre Angaben: " + anzahl + " Felder sind noch nicht richtig ausgefüllt.";
+      // Nur ändern, wenn sich etwas ändert: sonst liest das Vorleseprogramm bei jedem Tastendruck vor
+      if (meldung.textContent !== text) meldung.textContent = text;
+    }
+
+    formular.addEventListener("submit", function (ereignis) {
+      ereignis.preventDefault();   // Seite nicht neu laden, nichts verschicken
+
+      const fehlerFelder = pruefeAlle(regeln);
+      zeigeMeldung(fehlerFelder.length);
+      if (fehlerFelder.length > 0) {
+        fokusAufFehler(fehlerFelder[0]);
+        return;
+      }
+      zeigeBestaetigung();
+    });
+
+    // Felder mit Fehlermeldung beim Verbessern sofort neu prüfen
+    pruefeBeimTippen(formular, regeln);
+
+    // Danach die Zahl unten am Button anpassen (nur wenn dort schon ein Hinweis steht)
+    function meldungAktualisieren() {
+      if (meldung.textContent) zeigeMeldung(formular.querySelectorAll('[aria-invalid="true"]').length);
+    }
+    formular.addEventListener("input", meldungAktualisieren);
+    formular.addEventListener("change", meldungAktualisieren);
+
+    // ---------- 5. Beispieldaten (erfunden) zum schnellen Ausprobieren ----------
+    // example.com ist eine Adresse, die es für Beispiele gibt: Sie gehört niemandem.
+    document.getElementById("beispieldaten").addEventListener("click", function () {
+      formular.vorname.value = "Erika";
+      formular.nachname.value = "Musterfrau";
+      formular.email.value = "erika.musterfrau@example.com";
+      formular.geburtsdatum.value = "1978-05-14";
+      formular.strasse.value = "Musterstraße 12";
+      formular.plz.value = "12345";
+      formular.ort.value = "Musterstadt";
+      formular.querySelector('input[value="Rechnung"]').checked = true;
+      // Eventuell angezeigte Fehlermeldungen neu prüfen (verschwinden dann)
+      regeln.forEach(function (regel) {
+        if (document.getElementById(regel.id).getAttribute("aria-invalid") === "true") pruefeFeld(regel);
+      });
+      zeigeMeldung(0);
+    });
+
+    // ---------- Start ----------
+    // Leerer Warenkorb: Statt des Formulars einen freundlichen Hinweis zeigen.
+    if (eintraege.length === 0) {
+      bereich.innerHTML = `
+        <div class="wk-leer">
+          <h2>Ihr Warenkorb ist leer</h2>
+          <p>Legen Sie zuerst Produkte in den Warenkorb, dann können Sie hier Ihre Angaben machen.</p>
+          <a class="button" href="produkte.html">Zu den Produkten</a>
+        </div>`;
+    } else {
+      zeigeUebersicht();
+    }
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>

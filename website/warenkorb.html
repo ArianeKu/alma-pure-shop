@@ -146,32 +146,9 @@
           <p class="wk-versand-hinweis">${versandHinweis}</p>
           <p class="wk-gesamt-zeile"><span>Gesamtsumme</span> <strong>${formatPreis(gesamt)}</strong></p>
           <p class="wk-hinweis">inkl. MwSt. Demo-Shop: Es wird nichts bestellt und nichts bezahlt.</p>
-          <button type="button" class="button" id="zur-kasse">Demo-Bestellung abschicken</button>
+          <!-- Weiter zur Kasse: Dort folgen Name, Adresse und Zahlungsart (kasse.html) -->
+          <a class="button" href="kasse.html">Zur Kasse</a>
         </div>`;
-    }
-
-    // Demo-Bestellung: Bestätigung zeigen und den Warenkorb leeren.
-    // Es wird nichts gesendet, nichts bezahlt und keine E-Mail verschickt.
-    function zeigeBestaetigung() {
-      const anzahl = anzahlImWarenkorb();
-      const warenwert = berechneSumme();
-      const gesamt = warenwert + berechneVersand(warenwert);
-      // Erfundene Bestellnummer, z. B. DEMO-4821 (Zufallszahl zwischen 1000 und 9999)
-      const nummer = "DEMO-" + Math.floor(1000 + Math.random() * 9000);
-
-      leereWarenkorb();
-
-      bereich.innerHTML = `
-        <div class="wk-leer wk-bestaetigung">
-          <h2 id="bestaetigung-titel" tabindex="-1">Vielen Dank für Ihre Demo-Bestellung</h2>
-          <p>Ihre Bestellnummer: <strong>${nummer}</strong></p>
-          <p>${anzahl} Artikel, Gesamtsumme ${formatPreis(gesamt)} inkl. MwSt. und Versand.</p>
-          <p>Dies ist ein Demo-Shop: Es wurde nichts bestellt, nichts bezahlt und nichts verschickt. Sie erhalten keine E-Mail.</p>
-          <a class="button" href="produkte.html">Weiter stöbern</a>
-        </div>`;
-
-      // Fokus auf die Überschrift: Screenreader lesen die Bestätigung sofort vor
-      document.getElementById("bestaetigung-titel").focus();
     }
 
     // Ein einziger Klick-Lauscher für alle Buttons im Bereich ("Event Delegation").
@@ -179,11 +156,6 @@
     bereich.addEventListener("click", function (ereignis) {
       const button = ereignis.target.closest("button");
       if (!button) return;
-
-      if (button.id === "zur-kasse") {
-        zeigeBestaetigung();
-        return;
-      }
 
       const aktion = button.dataset.aktion;
       const id = Number(button.dataset.id);
