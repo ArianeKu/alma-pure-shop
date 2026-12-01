@@ -19,7 +19,11 @@
   - Sicherung des ursprünglichen Entwurfs: sicherung/index_entwurf.html (nicht verändern).
   - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln),
     bildliste.md (interne Bildliste), bilder-original/ (Originale und Lizenz-PDFs, NICHT im Repository),
-    handbuch/ (Schritt-für-Schritt-Handbuch zum Projekt; nach größeren Änderungen das passende Kapitel ergänzen).
+    handbuch/ (Schritt-für-Schritt-Handbuch zum Projekt; nach größeren Änderungen das passende Kapitel ergänzen),
+    datenmodell.md (Bauplan der Datenbank: Tabellen, Schlüssel, ER-Diagramm, offene Fragen).
+- Datenmodell: Änderungen am Datenmodell (Tabellen, Spalten, Regeln, Beziehungen) immer
+  zuerst in datenmodell.md eintragen und mit mir abstimmen, erst danach in der Datenbank
+  oder im Code umsetzen.
 - Gestaltung: ruhig, hell, erwachsen, viel Weißraum. Farben: Creme #faf6f0,
   Salbei #6b7f5e, helles Salbei #e9efe3, Text dunkelgrau #3a3a3a.
   Schrift: Überschriften Georgia (Serifenschrift), Fließtext Arial.
