@@ -1,6 +1,6 @@
 # 10. Spickzettel, Probleme und Präsentation
 
-[← Sichern und veröffentlichen](09_git_und_github_pages.md) · [Übersicht](README.md)
+[← Sichern und veröffentlichen](09_git_und_github_pages.md) · [Übersicht](README.md) · [Weiter: Das Datenmodell →](11_datenmodell.md)
 
 ## Befehle auf einen Blick (PowerShell)
 
@@ -61,6 +61,12 @@
 | **Push** | Schnappschüsse auf GitHub hochladen |
 | **Repository** | das Projekt mit allen Schnappschüssen (lokal und auf GitHub) |
 | **Workflow** | automatischer Ablauf auf GitHub, hier: Website veröffentlichen |
+| **Datenbank** | zentraler Speicher für Daten, die alle Seiten und Besucher gemeinsam brauchen |
+| **Primärschlüssel** | eindeutige Kennung jeder Zeile, z. B. die Bestellnummer |
+| **Fremdschlüssel** | Verweis auf eine Zeile in einer anderen Tabelle, z. B. `kunden_id` in der Bestellung |
+| **Normalisierung** | Daten so verteilen, dass jede Information nur an einer Stelle steht |
+| **ER-Diagramm** | gezeichneter Bauplan der Datenbank: Kästen (Tabellen) und Linien (Beziehungen) |
+| **Kaskade** | Löschen wird weitergegeben, z. B. Bestellung weg → Positionen weg |
 
 ## Fragen zum Üben für die Präsentation
 
@@ -79,5 +85,9 @@ genannten Kapiteln.
 10. Warum darf auf der Seite nicht „reduziert Falten“ stehen? → [Kapitel 7](07_rechtliches_und_texte.md)
 11. Warum ist `bilder-original/` nicht auf GitHub, und wo gehören Passwörter hin? → [Kapitel 9](09_git_und_github_pages.md)
 12. Was passiert nach `git push` automatisch? → [Kapitel 9](09_git_und_github_pages.md)
+13. Warum braucht der Shop eine Tabelle `bestellpositionen`? → [Kapitel 11](11_datenmodell.md)
+14. Warum steht der Preis in `produkte` **und** in `bestellpositionen`? → [Kapitel 11](11_datenmodell.md)
+15. Was passiert, wenn ein Produkt gelöscht werden soll, das schon bestellt wurde? → [Kapitel 11](11_datenmodell.md)
+16. Lies die Linie `kunden ||--o{ bestellungen` in beide Richtungen. → [Kapitel 11](11_datenmodell.md)
 
-[← Sichern und veröffentlichen](09_git_und_github_pages.md) · [Übersicht](README.md)
+[← Sichern und veröffentlichen](09_git_und_github_pages.md) · [Übersicht](README.md) · [Weiter: Das Datenmodell →](11_datenmodell.md)

@@ -20,7 +20,9 @@
   - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln),
     bildliste.md (interne Bildliste), bilder-original/ (Originale und Lizenz-PDFs, NICHT im Repository),
     handbuch/ (Schritt-für-Schritt-Handbuch zum Projekt; nach größeren Änderungen das passende Kapitel ergänzen),
-    datenmodell.md (Bauplan der Datenbank: Tabellen, Schlüssel, ER-Diagramm, offene Fragen).
+    datenmodell.md (Bauplan der Datenbank: Tabellen, Schlüssel, ER-Diagramm, offene Fragen),
+    dokumentation/datenmodell.html (Übersichtsseite zum Datenmodell fürs Onboarding; nicht Teil
+    der Website; bei Änderungen an datenmodell.md nachziehen).
 - Datenmodell: Änderungen am Datenmodell (Tabellen, Spalten, Regeln, Beziehungen) immer
   zuerst in datenmodell.md eintragen und mit mir abstimmen, erst danach in der Datenbank
   oder im Code umsetzen.

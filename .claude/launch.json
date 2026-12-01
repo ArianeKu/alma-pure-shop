@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8000", "--directory", "website"],
       "port": 8000
+    },
+    {
+      "name": "dokumentation",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8001", "--directory", "dokumentation"],
+      "port": 8001
     }
   ]
 }

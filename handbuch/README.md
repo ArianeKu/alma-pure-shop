@@ -29,12 +29,14 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 8 | [Bilder im Shop (Tag 46)](08_bilder.md) | Rechte, WebP, Alt-Texte, verzögertes Laden, KI-Kennzeichnung, Bildnachweis |
 | 9 | [Sichern und veröffentlichen](09_git_und_github_pages.md) | Git, GitHub, GitHub Pages |
 | 10 | [Spickzettel, Probleme und Präsentation](10_spickzettel_und_praesentation.md) | Befehle, typische Fehler, Begriffe, Fragen zum Üben |
+| 11 | [Das Datenmodell (Tag 47)](11_datenmodell.md) | Tabellen, Schlüssel, Normalisierung, ER-Diagramm, Löschregeln |
 
 ## Ablauf auf einen Blick
 
 ```
 Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersicht → Produktseite
    → Warenkorb → Impressum/Datenschutz → GitHub Pages → Bilder optimieren + Bildnachweis
+   → Datenmodell (Bauplan für die Datenbank)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)
@@ -48,6 +50,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 26.11.2026 | Fußzeile mit besserem Kontrast; Impressum und Datenschutz; GitHub Pages |
 | 26.11.2026 | Produktseite: Bild bleibt stehen, kleine Leiste auf dem Handy |
 | 30.11.2026 | Bilder: WebP, Bildliste, Bildnachweis und KI-Kennzeichnung |
+| 01.12.2026 | Datenmodell mit ER-Diagramm (`datenmodell.md`) |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

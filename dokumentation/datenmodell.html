@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenmodell Alma Pure</title>
+  <meta name="description" content="Übersicht über das Datenmodell des fiktiven Demo-Shops Alma Pure: ER-Diagramm, Tabellen und Regeln. Alle Daten sind erfunden.">
+  <!--
+    Interne Übersichtsseite für Onboarding, externe Entwickler und Partner.
+    Maßgeblich ist immer ../datenmodell.md. Ändert sich dort etwas, wird diese Seite nachgezogen.
+    Alles ist in dieser einen Datei: kein CSS oder JavaScript von fremden Servern,
+    das Diagramm ist direkt als SVG-Grafik gezeichnet.
+  -->
+  <style>
+    :root {
+      --creme: #faf6f0;
+      --salbei: #6b7f5e;
+      --salbei-dunkel: #556b48;   /* dunkler, damit weiße Schrift gut lesbar ist */
+      --salbei-hell: #e9efe3;
+      --text: #3a3a3a;
+      --linie: #d9dfd2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--creme);
+      color: var(--text);
+      font-family: Arial, "Arimo", sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      font-family: Georgia, "Gelasio", serif;
+      font-weight: normal;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    h1 { font-size: 2.1rem; margin: 0 0 0.5rem; }
+    h2 { font-size: 1.6rem; margin: 3rem 0 1rem; }
+    h3 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.95em;
+      background: var(--salbei-hell);
+      padding: 0.05em 0.3em;
+      border-radius: 3px;
+    }
+    a { color: var(--salbei-dunkel); }
+
+    .seite { max-width: 1120px; margin: 0 auto; padding: 2rem 16px 4rem; }
+    .demo-hinweis {
+      background: var(--salbei-hell);
+      border-left: 4px solid var(--salbei);
+      padding: 0.75rem 1rem;
+      margin: 1.25rem 0;
+    }
+    .einleitung { max-width: 46rem; }
+
+    /* Diagramm: auf schmalen Bildschirmen seitlich verschiebbar statt winzig */
+    .diagramm-rahmen {
+      background: #fff;
+      border: 1px solid var(--linie);
+      border-radius: 6px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+    .diagramm-rahmen svg { display: block; width: 100%; min-width: 900px; height: auto; }
+    .tipp { font-size: 1rem; color: #555; margin-top: 0.5rem; }
+
+    /* Farben und Schrift innerhalb der SVG-Grafik */
+    svg .box { fill: #fff; stroke: var(--salbei-dunkel); stroke-width: 1.5; }
+    svg .kopf { fill: var(--salbei-dunkel); }
+    svg .streifen { fill: var(--salbei-hell); }
+    svg .titel { fill: #fff; font-family: Georgia, "Gelasio", serif; font-size: 19px; }
+    svg .spalte { fill: var(--text); font-family: Arial, "Arimo", sans-serif; font-size: 16px; }
+    svg .schluessel { fill: var(--salbei-dunkel); font-family: Arial, "Arimo", sans-serif; font-size: 14px; font-weight: bold; }
+    svg .weitere { fill: #666; font-style: italic; }
+    svg .beziehung { fill: none; stroke: var(--text); stroke-width: 1.6; }
+    svg .beschriftung { fill: var(--text); font-family: Arial, "Arimo", sans-serif; font-size: 16px; }
+    svg .ende { fill: none; stroke: var(--text); stroke-width: 1.6; }
+    svg .ende-kreis { fill: #fff; stroke: var(--text); stroke-width: 1.6; }
+
+    /* Legende */
+    .legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+    .legende li {
+      background: #fff; border: 1px solid var(--linie); border-radius: 6px;
+      padding: 0.75rem 1rem; display: flex; align-items: center; gap: 1rem;
+    }
+    .legende svg { flex: 0 0 auto; width: 110px; height: 40px; }
+    .legende strong { display: block; }
+
+    /* Tabellen */
+    .tabelle-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--linie); vertical-align: top; }
+    th { background: var(--salbei-hell); font-weight: bold; }
+
+    .karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+    .karte { background: #fff; border: 1px solid var(--linie); border-radius: 6px; padding: 1.25rem; }
+    .karte h3 code { background: none; padding: 0; font-size: 1.1em; }
+    .karte .zweck { margin: 0 0 0.75rem; }
+    details { margin-top: 0.75rem; }
+    summary { cursor: pointer; color: var(--salbei-dunkel); font-weight: bold; }
+    summary:focus-visible, a:focus-visible { outline: 3px solid var(--salbei); outline-offset: 2px; }
+    details table { margin-top: 0.5rem; font-size: 1rem; }
+
+    .fuss { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--linie); font-size: 1rem; color: #555; }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.7rem; }
+      h2 { font-size: 1.4rem; }
+      .karten { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<main class="seite">
+
+  <header>
+    <h1>Datenmodell Alma Pure</h1>
+    <p class="einleitung">
+      Diese Seite zeigt auf einen Blick, wie die Daten des Shops in der Datenbank aufgebaut sind:
+      welche Tabellen es gibt, was sie speichern und wie sie zusammenhängen.
+      Sie ist für neue Teammitglieder, externe Entwicklerinnen und Entwickler sowie Partner gedacht.
+    </p>
+    <p class="demo-hinweis">
+      <strong>Demo-Shop:</strong> Alma Pure ist ein erfundener Übungsshop. Es gibt keine echten Bestellungen,
+      und alle Personen in den Beispielen sind erfunden.
+      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 01.12.2026.
+    </p>
+  </header>
+
+  <!-- ===================== ER-DIAGRAMM ===================== -->
+  <section aria-labelledby="h-diagramm">
+    <h2 id="h-diagramm">Das ER-Diagramm</h2>
+    <p class="einleitung">
+      Jeder Kasten ist eine Tabelle, jede Linie eine Beziehung. Die Zeichen an den Linienenden sagen,
+      <em>wie viele</em> Zeilen auf jeder Seite beteiligt sind (Legende darunter).
+      <strong>PK</strong> = Primärschlüssel (eindeutige Kennung), <strong>FK</strong> = Fremdschlüssel (Verweis auf eine andere Tabelle).
+    </p>
+
+    <div class="diagramm-rahmen">
+      <svg viewBox="0 0 1080 600" role="img" aria-labelledby="diagramm-titel diagramm-text">
+        <title id="diagramm-titel">ER-Diagramm des Datenmodells von Alma Pure</title>
+        <desc id="diagramm-text">
+          Fünf Tabellen: kunden, bestellungen, bestellpositionen, produkte und set_inhalte.
+          Ein Kunde gibt keine oder viele Bestellungen auf; jede Bestellung gehört zu genau einem Kunden.
+          Eine Bestellung enthält eine oder viele Bestellpositionen; jede Position gehört zu genau einer Bestellung.
+          Ein Produkt steckt in keiner oder vielen Bestellpositionen; jede Position nennt genau ein Produkt.
+          Über set_inhalte ist ein Set-Produkt mit den Produkten verbunden, die es enthält.
+        </desc>
+
+        <defs>
+          <!-- Linienenden in Krähenfuß-Notation. Gezeichnet für eine Linie, die von links kommt;
+               der Kasten liegt rechts bei x = 30. orient="auto-start-reverse" dreht sie passend. -->
+          <marker id="genau-eins" viewBox="0 0 30 20" refX="30" refY="10" markerWidth="30" markerHeight="20"
+                  markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path class="ende" d="M17 3 V17 M23 3 V17"/>
+          </marker>
+          <marker id="eins-oder-viele" viewBox="0 0 30 20" refX="30" refY="10" markerWidth="30" markerHeight="20"
+                  markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path class="ende" d="M13 3 V17 M18 10 L30 2 M18 10 L30 18 M18 10 H30"/>
+          </marker>
+          <marker id="keins-oder-viele" viewBox="0 0 30 20" refX="30" refY="10" markerWidth="30" markerHeight="20"
+                  markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path class="ende" d="M18 10 L30 2 M18 10 L30 18 M18 10 H30"/>
+            <circle class="ende-kreis" cx="10" cy="10" r="5"/>
+          </marker>
+          <marker id="keins-oder-eins" viewBox="0 0 30 20" refX="30" refY="10" markerWidth="30" markerHeight="20"
+                  markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path class="ende" d="M23 3 V17"/>
+            <circle class="ende-kreis" cx="12" cy="10" r="5"/>
+          </marker>
+        </defs>
+
+        <!-- Linien zuerst, damit die Kästen darüber liegen -->
+        <!-- kunden – bestellungen: genau eins / keins oder viele -->
+        <path class="beziehung" d="M260 110 H360" marker-start="url(#genau-eins)" marker-end="url(#keins-oder-viele)"/>
+        <text class="beschriftung" x="310" y="100" text-anchor="middle">gibt auf</text>
+
+        <!-- bestellungen – bestellpositionen: genau eins / eins oder viele -->
+        <path class="beziehung" d="M505 296 V420" marker-start="url(#genau-eins)" marker-end="url(#eins-oder-viele)"/>
+        <text class="beschriftung" x="515" y="363">enthält</text>
+
+        <!-- produkte – bestellpositionen: genau eins / keins oder viele -->
+        <path class="beziehung" d="M780 270 V496 H650" marker-start="url(#genau-eins)" marker-end="url(#keins-oder-viele)"/>
+        <text class="beschriftung" x="715" y="486" text-anchor="middle">steckt in</text>
+
+        <!-- produkte – set_inhalte (das Set selbst): genau eins / keins oder viele -->
+        <path class="beziehung" d="M840 270 V440" marker-start="url(#genau-eins)" marker-end="url(#keins-oder-viele)"/>
+        <text class="beschriftung" x="848" y="345">ist Set mit</text>
+
+        <!-- produkte – set_inhalte (enthaltenes Produkt): genau eins / keins oder viele -->
+        <path class="beziehung" d="M950 270 V440" marker-start="url(#genau-eins)" marker-end="url(#keins-oder-viele)"/>
+        <text class="beschriftung" x="958" y="385">steckt in Set</text>
+
+        <!-- Tabelle kunden -->
+        <g transform="translate(20 40)">
+          <rect class="box" width="240" height="256"/>
+          <rect class="kopf" width="240" height="40"/>
+          <text class="titel" x="12" y="27">kunden</text>
+          <rect class="streifen" x="1" y="66" width="238" height="26"/>
+          <rect class="streifen" x="1" y="118" width="238" height="26"/>
+          <rect class="streifen" x="1" y="170" width="238" height="26"/>
+          <rect class="streifen" x="1" y="222" width="238" height="26"/>
+          <text class="spalte" x="12" y="62">id</text><text class="schluessel" x="228" y="62" text-anchor="end">PK</text>
+          <text class="spalte" x="12" y="88">vorname</text>
+          <text class="spalte" x="12" y="114">nachname</text>
+          <text class="spalte" x="12" y="140">strasse</text>
+          <text class="spalte" x="12" y="166">hausnummer</text>
+          <text class="spalte" x="12" y="192">plz</text>
+          <text class="spalte" x="12" y="218">ort</text>
+          <text class="spalte" x="12" y="244">erstellt_am</text>
+        </g>
+
+        <!-- Tabelle bestellungen -->
+        <g transform="translate(360 40)">
+          <rect class="box" width="290" height="256"/>
+          <rect class="kopf" width="290" height="40"/>
+          <text class="titel" x="12" y="27">bestellungen</text>
+          <rect class="streifen" x="1" y="66" width="288" height="26"/>
+          <rect class="streifen" x="1" y="118" width="288" height="26"/>
+          <rect class="streifen" x="1" y="170" width="288" height="26"/>
+          <rect class="streifen" x="1" y="222" width="288" height="26"/>
+          <text class="spalte" x="12" y="62">id (ab 1001)</text><text class="schluessel" x="278" y="62" text-anchor="end">PK</text>
+          <text class="spalte" x="12" y="88">kunden_id</text><text class="schluessel" x="278" y="88" text-anchor="end">FK</text>
+          <text class="spalte" x="12" y="114">bestellt_am</text>
+          <text class="spalte" x="12" y="140">status</text>
+          <text class="spalte" x="12" y="166">zahlungsart</text>
+          <text class="spalte" x="12" y="192">liefer_… (6 Spalten)</text>
+          <text class="spalte" x="12" y="218">versand_cent</text>
+          <text class="spalte" x="12" y="244">gesamt_cent</text>
+        </g>
+
+        <!-- Tabelle produkte -->
+        <g transform="translate(760 40)">
+          <rect class="box" width="260" height="230"/>
+          <rect class="kopf" width="260" height="40"/>
+          <text class="titel" x="12" y="27">produkte</text>
+          <rect class="streifen" x="1" y="66" width="258" height="26"/>
+          <rect class="streifen" x="1" y="118" width="258" height="26"/>
+          <rect class="streifen" x="1" y="170" width="258" height="26"/>
+          <text class="spalte" x="12" y="62">id</text><text class="schluessel" x="248" y="62" text-anchor="end">PK</text>
+          <text class="spalte" x="12" y="88">name</text>
+          <text class="spalte" x="12" y="114">kategorie</text>
+          <text class="spalte" x="12" y="140">inhalt_ml</text>
+          <text class="spalte" x="12" y="166">preis_cent</text>
+          <text class="spalte" x="12" y="192">aktiv</text>
+          <text class="spalte weitere" x="12" y="218">… 9 weitere Spalten</text>
+        </g>
+
+        <!-- Tabelle bestellpositionen -->
+        <g transform="translate(360 420)">
+          <rect class="box" width="290" height="152"/>
+          <rect class="kopf" width="290" height="40"/>
+          <text class="titel" x="12" y="27">bestellpositionen</text>
+          <rect class="streifen" x="1" y="66" width="288" height="26"/>
+          <rect class="streifen" x="1" y="118" width="288" height="26"/>
+          <text class="spalte" x="12" y="62">bestellung_id</text><text class="schluessel" x="278" y="62" text-anchor="end">PK, FK</text>
+          <text class="spalte" x="12" y="88">produkt_id</text><text class="schluessel" x="278" y="88" text-anchor="end">PK, FK</text>
+          <text class="spalte" x="12" y="114">menge</text>
+          <text class="spalte" x="12" y="140">einzelpreis_cent</text>
+        </g>
+
+        <!-- Tabelle set_inhalte -->
+        <g transform="translate(800 440)">
+          <rect class="box" width="220" height="100"/>
+          <rect class="kopf" width="220" height="40"/>
+          <text class="titel" x="12" y="27">set_inhalte</text>
+          <rect class="streifen" x="1" y="66" width="218" height="26"/>
+          <text class="spalte" x="12" y="62">set_id</text><text class="schluessel" x="208" y="62" text-anchor="end">PK, FK</text>
+          <text class="spalte" x="12" y="88">produkt_id</text><text class="schluessel" x="208" y="88" text-anchor="end">PK, FK</text>
+        </g>
+      </svg>
+    </div>
+    <p class="tipp">Auf dem Handy lässt sich das Diagramm seitlich verschieben.</p>
+  </section>
+
+  <!-- ===================== LEGENDE ===================== -->
+  <section aria-labelledby="h-legende">
+    <h2 id="h-legende">Legende der Linienenden</h2>
+    <p class="einleitung">
+      Direkt am Kasten steht das <strong>Höchstens</strong> (eins oder viele), davor das <strong>Mindestens</strong> (keins oder eins).
+    </p>
+    <ul class="legende">
+      <li>
+        <svg viewBox="0 0 110 40" aria-hidden="true">
+          <path class="beziehung" d="M5 20 H80" marker-end="url(#genau-eins)"/>
+          <rect class="box" x="80" y="5" width="25" height="30"/>
+        </svg>
+        <span><strong>genau eins</strong>zwei Striche</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 110 40" aria-hidden="true">
+          <path class="beziehung" d="M5 20 H80" marker-end="url(#keins-oder-eins)"/>
+          <rect class="box" x="80" y="5" width="25" height="30"/>
+        </svg>
+        <span><strong>keins oder eins</strong>Kreis und Strich</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 110 40" aria-hidden="true">
+          <path class="beziehung" d="M5 20 H80" marker-end="url(#eins-oder-viele)"/>
+          <rect class="box" x="80" y="5" width="25" height="30"/>
+        </svg>
+        <span><strong>eins oder viele</strong>Strich und Krähenfuß</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 110 40" aria-hidden="true">
+          <path class="beziehung" d="M5 20 H80" marker-end="url(#keins-oder-viele)"/>
+          <rect class="box" x="80" y="5" width="25" height="30"/>
+        </svg>
+        <span><strong>keins oder viele</strong>Kreis und Krähenfuß</span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ===================== LINIEN LESEN ===================== -->
+  <section aria-labelledby="h-lesen">
+    <h2 id="h-lesen">Die Linien in beide Richtungen gelesen</h2>
+    <div class="tabelle-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Linie</th><th scope="col">In die eine Richtung</th><th scope="col">In die andere Richtung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>kunden – bestellungen</td><td>Ein Kunde gibt <strong>keine oder viele</strong> Bestellungen auf.</td><td>Jede Bestellung gehört zu <strong>genau einem</strong> Kunden.</td></tr>
+          <tr><td>bestellungen – bestellpositionen</td><td>Eine Bestellung hat <strong>eine oder viele</strong> Positionen.</td><td>Jede Position gehört zu <strong>genau einer</strong> Bestellung.</td></tr>
+          <tr><td>produkte – bestellpositionen</td><td>Ein Produkt steckt in <strong>keiner oder vielen</strong> Positionen.</td><td>Jede Position nennt <strong>genau ein</strong> Produkt.</td></tr>
+          <tr><td>produkte – set_inhalte („ist Set mit“)</td><td>Ein Produkt hat <strong>keine oder viele</strong> Set-Einträge (nur Sets haben welche).</td><td>Jeder Set-Eintrag gehört zu <strong>genau einem</strong> Set.</td></tr>
+          <tr><td>produkte – set_inhalte („steckt in Set“)</td><td>Ein Produkt steckt in <strong>keinem oder vielen</strong> Sets.</td><td>Jeder Set-Eintrag nennt <strong>genau ein</strong> enthaltenes Produkt.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== TABELLEN ===================== -->
+  <section aria-labelledby="h-tabellen">
+    <h2 id="h-tabellen">Die Tabellen</h2>
+    <div class="karten">
+
+      <article class="karte">
+        <h3><code>produkte</code></h3>
+        <p class="zweck">Alle Produkte des Shops, auch das Set. Die <code>id</code> ist dieselbe Nummer wie in <code>js/produkte.js</code>.
+          Produkte werden nicht gelöscht, sondern mit <code>aktiv = falsch</code> aus dem Shop genommen.</p>
+        <details>
+          <summary>Alle Spalten anzeigen</summary>
+          <div class="tabelle-wrap"><table>
+            <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>integer</td><td>Primärschlüssel</td><td>2</td></tr>
+              <tr><td>name</td><td>text</td><td>Pflicht</td><td>Tagescreme „Morgenlicht“</td></tr>
+              <tr><td>kategorie</td><td>text</td><td>gesicht, augen, koerper, sets</td><td>gesicht</td></tr>
+              <tr><td>inhalt_ml</td><td>integer</td><td>größer als 0; beim Set leer</td><td>50</td></tr>
+              <tr><td>preis_cent</td><td>integer</td><td>Pflicht, mindestens 0</td><td>4490</td></tr>
+              <tr><td>hauttyp</td><td>text</td><td>nur Anzeige</td><td>normale bis trockene Haut</td></tr>
+              <tr><td>duftfrei, vegan</td><td>boolean</td><td>Standard: falsch</td><td>wahr</td></tr>
+              <tr><td>kurztext</td><td>text</td><td>Pflicht</td><td>Leichte Pflege für den Tag.</td></tr>
+              <tr><td>beschreibung, anwendung</td><td>text</td><td>–</td><td>Morgens auftragen …</td></tr>
+              <tr><td>bild_pfad, bild_alt</td><td>text</td><td>Pflicht</td><td>bilder/produkte/tagescreme-morgenlicht.webp</td></tr>
+              <tr><td>aktiv</td><td>boolean</td><td>Standard: wahr</td><td>wahr</td></tr>
+              <tr><td>erstellt_am</td><td>timestamptz</td><td>Standard: jetzt</td><td>automatisch</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </article>
+
+      <article class="karte">
+        <h3><code>set_inhalte</code></h3>
+        <p class="zweck">Zwischentabelle: welche Produkte in einem Set stecken. Beispiel: Set 7 „Basis-Routine“ enthält die Produkte 1, 2 und 3.
+          Der alte Set-Preis wird nicht gespeichert, sondern aus den Einzelpreisen berechnet.</p>
+        <details>
+          <summary>Alle Spalten anzeigen</summary>
+          <div class="tabelle-wrap"><table>
+            <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
+            <tbody>
+              <tr><td>set_id</td><td>integer</td><td>Primärschlüssel (mit produkt_id); verweist auf produkte; Set gelöscht → Einträge mitgelöscht</td><td>7</td></tr>
+              <tr><td>produkt_id</td><td>integer</td><td>Primärschlüssel (mit set_id); verweist auf produkte; Löschen verhindert</td><td>1</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </article>
+
+      <article class="karte">
+        <h3><code>kunden</code></h3>
+        <p class="zweck">Name und Adresse der Kundinnen und Kunden, nur was für die Lieferung nötig ist.
+          E-Mail und Passwort verwaltet der Login-Dienst (Passwort nur als Hashwert), nicht diese Tabelle.</p>
+        <details>
+          <summary>Alle Spalten anzeigen</summary>
+          <div class="tabelle-wrap"><table>
+            <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>uuid</td><td>Primärschlüssel; gleiche ID wie das Login-Konto</td><td>3f8c…0f47</td></tr>
+              <tr><td>vorname, nachname</td><td>text</td><td>Pflicht</td><td>Erika, Beispiel</td></tr>
+              <tr><td>strasse, hausnummer</td><td>text</td><td>Pflicht</td><td>Musterweg, 3a</td></tr>
+              <tr><td>plz</td><td>text</td><td>genau 5 Ziffern</td><td>01099</td></tr>
+              <tr><td>ort</td><td>text</td><td>Pflicht</td><td>Dresden</td></tr>
+              <tr><td>erstellt_am</td><td>timestamptz</td><td>Standard: jetzt</td><td>automatisch</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </article>
+
+      <article class="karte">
+        <h3><code>bestellungen</code></h3>
+        <p class="zweck">Eine Zeile pro Bestellung: wer, wann, Zahlungsart, Status. Wie ein Beleg hält sie fest, was beim Kauf galt:
+          Lieferadresse, Versand und Gesamtsumme.</p>
+        <details>
+          <summary>Alle Spalten anzeigen</summary>
+          <div class="tabelle-wrap"><table>
+            <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>bigint</td><td>Primärschlüssel, fortlaufend ab 1001</td><td>1001</td></tr>
+              <tr><td>kunden_id</td><td>uuid</td><td>verweist auf kunden; Pflicht; Löschen des Kunden verhindert</td><td>3f8c…0f47</td></tr>
+              <tr><td>bestellt_am</td><td>timestamptz</td><td>Standard: jetzt</td><td>28.11.2026, 10:15</td></tr>
+              <tr><td>status</td><td>text</td><td>eingegangen, versendet, storniert</td><td>eingegangen</td></tr>
+              <tr><td>zahlungsart</td><td>text</td><td>rechnung, vorkasse</td><td>rechnung</td></tr>
+              <tr><td>liefer_vorname … liefer_ort</td><td>text</td><td>Pflicht; Kopie der Adresse beim Kauf</td><td>Erika … Dresden</td></tr>
+              <tr><td>versand_cent</td><td>integer</td><td>4,90 € oder 0 € ab 79 € Warenwert</td><td>0</td></tr>
+              <tr><td>gesamt_cent</td><td>integer</td><td>Warenwert plus Versand</td><td>8780</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </article>
+
+      <article class="karte">
+        <h3><code>bestellpositionen</code></h3>
+        <p class="zweck">Zwischentabelle zwischen Bestellungen und Produkten: eine Zeile pro Produkt in einer Bestellung,
+          mit Menge und dem Preis zum Zeitpunkt des Kaufs.</p>
+        <details>
+          <summary>Alle Spalten anzeigen</summary>
+          <div class="tabelle-wrap"><table>
+            <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
+            <tbody>
+              <tr><td>bestellung_id</td><td>bigint</td><td>Primärschlüssel (mit produkt_id); verweist auf bestellungen; mitgelöscht</td><td>1001</td></tr>
+              <tr><td>produkt_id</td><td>integer</td><td>Primärschlüssel (mit bestellung_id); verweist auf produkte; Löschen verhindert</td><td>2</td></tr>
+              <tr><td>menge</td><td>integer</td><td>1 bis 10</td><td>1</td></tr>
+              <tr><td>einzelpreis_cent</td><td>integer</td><td>Preis beim Kauf, aus produkte übernommen</td><td>4490</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== REGELN ===================== -->
+  <section aria-labelledby="h-regeln">
+    <h2 id="h-regeln">Grundregeln auf einen Blick</h2>
+    <div class="tabelle-wrap">
+      <table>
+        <thead><tr><th scope="col">Regel</th><th scope="col">Warum</th></tr></thead>
+        <tbody>
+          <tr><td>Geld in Cent als ganze Zahl (<code>4490</code> statt <code>44.90</code>)</td><td>keine Rundungsfehler</td></tr>
+          <tr><td>Zeit mit Zeitzone (<code>timestamptz</code>)</td><td>Der Zeitpunkt stimmt auch über die Sommerzeit hinweg.</td></tr>
+          <tr><td>Postleitzahl als Text</td><td><code>01099</code> behält die führende Null.</td></tr>
+          <tr><td>Preis, Versand, Summe und Lieferadresse werden beim Kauf festgehalten</td><td>Alte Bestellungen bleiben richtig, auch wenn sich Preise, Regeln oder Adressen ändern.</td></tr>
+          <tr><td>Produkte und Kunden mit Bestellungen werden nicht gelöscht</td><td>Sonst würden alte Bestellungen unvollständig.</td></tr>
+          <tr><td>Keine Passwörter, kein Geburtsdatum, keine Zahlungsdaten</td><td>Datenminimierung und Sicherheit</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="fuss">
+    <p>Interne Dokumentation zum Demo-Shop Alma Pure (Übungsprojekt, keine echten Bestellungen).
+      Quelle und maßgebliche Fassung: <code>datenmodell.md</code> im Projektordner.</p>
+  </footer>
+
+</main>
+</body>
+</html>
