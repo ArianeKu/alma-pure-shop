@@ -152,4 +152,4 @@ Seite. Schützen können deshalb nur **Regeln in der Datenbank** (wer darf was l
 **Geheime** Schlüssel dagegen gehören nie in den Code oder auf GitHub, sondern in eine `.env`-Datei,
 die in `.gitignore` steht.
 
-[← Spickzettel und Präsentation](10_spickzettel_und_praesentation.md) · [Übersicht](README.md)
+[← Spickzettel und Präsentation](10_spickzettel_und_praesentation.md) · [Übersicht](README.md) · [Weiter: Die Datenbank in Supabase →](12_supabase_sql.md)

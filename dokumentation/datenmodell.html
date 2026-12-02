@@ -126,7 +126,8 @@
     <p class="demo-hinweis">
       <strong>Demo-Shop:</strong> Alma Pure ist ein erfundener Übungsshop. Es gibt keine echten Bestellungen,
       und alle Personen in den Beispielen sind erfunden.
-      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 01.12.2026.
+      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 02.12.2026.
+      Umgesetzt für Supabase in <code>supabase/schema.sql</code>, Produktdaten in <code>supabase/seed.sql</code>.
     </p>
   </header>
 
@@ -140,14 +141,15 @@
     </p>
 
     <div class="diagramm-rahmen">
-      <svg viewBox="0 0 1080 600" role="img" aria-labelledby="diagramm-titel diagramm-text">
+      <svg viewBox="0 0 1080 790" role="img" aria-labelledby="diagramm-titel diagramm-text">
         <title id="diagramm-titel">ER-Diagramm des Datenmodells von Alma Pure</title>
         <desc id="diagramm-text">
-          Fünf Tabellen: kunden, bestellungen, bestellpositionen, produkte und set_inhalte.
-          Ein Kunde gibt keine oder viele Bestellungen auf; jede Bestellung gehört zu genau einem Kunden.
+          Sechs Tabellen: profiles, bestellungen, bestellpositionen, produkte, set_inhalte und produkt_inhaltsstoffe.
+          Ein Profil gibt keine oder viele Bestellungen auf; jede Bestellung gehört zu genau einem Profil.
           Eine Bestellung enthält eine oder viele Bestellpositionen; jede Position gehört zu genau einer Bestellung.
           Ein Produkt steckt in keiner oder vielen Bestellpositionen; jede Position nennt genau ein Produkt.
           Über set_inhalte ist ein Set-Produkt mit den Produkten verbunden, die es enthält.
+          Ein Produkt hat keine oder viele Einträge in produkt_inhaltsstoffe; jeder Eintrag gehört zu genau einem Produkt.
         </desc>
 
         <defs>
@@ -174,7 +176,7 @@
         </defs>
 
         <!-- Linien zuerst, damit die Kästen darüber liegen -->
-        <!-- kunden – bestellungen: genau eins / keins oder viele -->
+        <!-- profiles – bestellungen: genau eins / keins oder viele -->
         <path class="beziehung" d="M260 110 H360" marker-start="url(#genau-eins)" marker-end="url(#keins-oder-viele)"/>
         <text class="beschriftung" x="310" y="100" text-anchor="middle">gibt auf</text>
 
@@ -194,23 +196,29 @@
         <path class="beziehung" d="M950 270 V440" marker-start="url(#genau-eins)" marker-end="url(#keins-oder-viele)"/>
         <text class="beschriftung" x="958" y="385">steckt in Set</text>
 
-        <!-- Tabelle kunden -->
+        <!-- produkte – produkt_inhaltsstoffe: genau eins / keins oder viele
+             (rechts am Rand entlang, damit die Linie nichts kreuzt) -->
+        <path class="beziehung" d="M1020 200 H1065 V686 H1020" marker-start="url(#genau-eins)" marker-end="url(#keins-oder-viele)"/>
+        <text class="beschriftung" x="1057" y="600" text-anchor="end">hat</text>
+
+        <!-- Tabelle profiles (früher kunden) -->
         <g transform="translate(20 40)">
-          <rect class="box" width="240" height="256"/>
+          <rect class="box" width="240" height="282"/>
           <rect class="kopf" width="240" height="40"/>
-          <text class="titel" x="12" y="27">kunden</text>
+          <text class="titel" x="12" y="27">profiles</text>
           <rect class="streifen" x="1" y="66" width="238" height="26"/>
           <rect class="streifen" x="1" y="118" width="238" height="26"/>
           <rect class="streifen" x="1" y="170" width="238" height="26"/>
           <rect class="streifen" x="1" y="222" width="238" height="26"/>
-          <text class="spalte" x="12" y="62">id</text><text class="schluessel" x="228" y="62" text-anchor="end">PK</text>
+          <text class="spalte" x="12" y="62">id</text><text class="schluessel" x="228" y="62" text-anchor="end">PK, FK</text>
           <text class="spalte" x="12" y="88">vorname</text>
           <text class="spalte" x="12" y="114">nachname</text>
           <text class="spalte" x="12" y="140">strasse</text>
           <text class="spalte" x="12" y="166">hausnummer</text>
           <text class="spalte" x="12" y="192">plz</text>
           <text class="spalte" x="12" y="218">ort</text>
-          <text class="spalte" x="12" y="244">erstellt_am</text>
+          <text class="spalte" x="12" y="244">rolle (kunde, admin)</text>
+          <text class="spalte" x="12" y="270">erstellt_am</text>
         </g>
 
         <!-- Tabelle bestellungen -->
@@ -271,6 +279,19 @@
           <text class="spalte" x="12" y="62">set_id</text><text class="schluessel" x="208" y="62" text-anchor="end">PK, FK</text>
           <text class="spalte" x="12" y="88">produkt_id</text><text class="schluessel" x="208" y="88" text-anchor="end">PK, FK</text>
         </g>
+
+        <!-- Tabelle produkt_inhaltsstoffe -->
+        <g transform="translate(760 620)">
+          <rect class="box" width="260" height="152"/>
+          <rect class="kopf" width="260" height="40"/>
+          <text class="titel" x="12" y="27">produkt_inhaltsstoffe</text>
+          <rect class="streifen" x="1" y="66" width="258" height="26"/>
+          <rect class="streifen" x="1" y="118" width="258" height="26"/>
+          <text class="spalte" x="12" y="62">produkt_id</text><text class="schluessel" x="248" y="62" text-anchor="end">PK, FK</text>
+          <text class="spalte" x="12" y="88">position</text><text class="schluessel" x="248" y="88" text-anchor="end">PK</text>
+          <text class="spalte" x="12" y="114">name</text>
+          <text class="spalte" x="12" y="140">wofuer</text>
+        </g>
       </svg>
     </div>
     <p class="tipp">Auf dem Handy lässt sich das Diagramm seitlich verschieben.</p>
@@ -323,11 +344,12 @@
           <tr><th scope="col">Linie</th><th scope="col">In die eine Richtung</th><th scope="col">In die andere Richtung</th></tr>
         </thead>
         <tbody>
-          <tr><td>kunden – bestellungen</td><td>Ein Kunde gibt <strong>keine oder viele</strong> Bestellungen auf.</td><td>Jede Bestellung gehört zu <strong>genau einem</strong> Kunden.</td></tr>
+          <tr><td>profiles – bestellungen</td><td>Ein Profil gibt <strong>keine oder viele</strong> Bestellungen auf.</td><td>Jede Bestellung gehört zu <strong>genau einem</strong> Profil.</td></tr>
           <tr><td>bestellungen – bestellpositionen</td><td>Eine Bestellung hat <strong>eine oder viele</strong> Positionen.</td><td>Jede Position gehört zu <strong>genau einer</strong> Bestellung.</td></tr>
           <tr><td>produkte – bestellpositionen</td><td>Ein Produkt steckt in <strong>keiner oder vielen</strong> Positionen.</td><td>Jede Position nennt <strong>genau ein</strong> Produkt.</td></tr>
           <tr><td>produkte – set_inhalte („ist Set mit“)</td><td>Ein Produkt hat <strong>keine oder viele</strong> Set-Einträge (nur Sets haben welche).</td><td>Jeder Set-Eintrag gehört zu <strong>genau einem</strong> Set.</td></tr>
           <tr><td>produkte – set_inhalte („steckt in Set“)</td><td>Ein Produkt steckt in <strong>keinem oder vielen</strong> Sets.</td><td>Jeder Set-Eintrag nennt <strong>genau ein</strong> enthaltenes Produkt.</td></tr>
+          <tr><td>produkte – produkt_inhaltsstoffe („hat“)</td><td>Ein Produkt hat <strong>keinen oder viele</strong> Inhaltsstoffe (das Set hat keine eigenen).</td><td>Jeder Eintrag gehört zu <strong>genau einem</strong> Produkt.</td></tr>
         </tbody>
       </table>
     </div>
@@ -381,19 +403,39 @@
       </article>
 
       <article class="karte">
-        <h3><code>kunden</code></h3>
-        <p class="zweck">Name und Adresse der Kundinnen und Kunden, nur was für die Lieferung nötig ist.
+        <h3><code>produkt_inhaltsstoffe</code></h3>
+        <p class="zweck">Die Inhaltsstoffe jedes Produkts mit einer kurzen Erklärung, wie auf der Produktseite.
+          <code>position</code> legt die Reihenfolge fest. Vereinfachte Testdaten, keine echten INCI-Angaben.</p>
+        <details>
+          <summary>Alle Spalten anzeigen</summary>
+          <div class="tabelle-wrap"><table>
+            <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
+            <tbody>
+              <tr><td>produkt_id</td><td>integer</td><td>Primärschlüssel (mit position); verweist auf produkte; Produkt gelöscht → Einträge mitgelöscht</td><td>2</td></tr>
+              <tr><td>position</td><td>integer</td><td>Primärschlüssel (mit produkt_id); ab 1</td><td>3</td></tr>
+              <tr><td>name</td><td>text</td><td>Pflicht</td><td>Glycerin</td></tr>
+              <tr><td>wofuer</td><td>text</td><td>Pflicht</td><td>bindet Feuchtigkeit</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </article>
+
+      <article class="karte">
+        <h3><code>profiles</code></h3>
+        <p class="zweck">Ein Profil pro Login-Konto (früher <code>kunden</code>): Name, Adresse und Rolle.
+          Es entsteht beim Registrieren automatisch; Name und Adresse dürfen deshalb zunächst leer sein.
           E-Mail und Passwort verwaltet der Login-Dienst (Passwort nur als Hashwert), nicht diese Tabelle.</p>
         <details>
           <summary>Alle Spalten anzeigen</summary>
           <div class="tabelle-wrap"><table>
             <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
             <tbody>
-              <tr><td>id</td><td>uuid</td><td>Primärschlüssel; gleiche ID wie das Login-Konto</td><td>3f8c…0f47</td></tr>
-              <tr><td>vorname, nachname</td><td>text</td><td>Pflicht</td><td>Erika, Beispiel</td></tr>
-              <tr><td>strasse, hausnummer</td><td>text</td><td>Pflicht</td><td>Musterweg, 3a</td></tr>
-              <tr><td>plz</td><td>text</td><td>genau 5 Ziffern</td><td>01099</td></tr>
-              <tr><td>ort</td><td>text</td><td>Pflicht</td><td>Dresden</td></tr>
+              <tr><td>id</td><td>uuid</td><td>Primärschlüssel; gleiche ID wie das Login-Konto (verweist auf auth.users)</td><td>3f8c…0f47</td></tr>
+              <tr><td>vorname, nachname</td><td>text</td><td>darf leer sein; aus der Registrierung</td><td>Erika, Beispiel</td></tr>
+              <tr><td>strasse, hausnummer</td><td>text</td><td>darf leer sein</td><td>Musterweg, 3a</td></tr>
+              <tr><td>plz</td><td>text</td><td>wenn ausgefüllt: genau 5 Ziffern</td><td>01099</td></tr>
+              <tr><td>ort</td><td>text</td><td>darf leer sein</td><td>Dresden</td></tr>
+              <tr><td>rolle</td><td>text</td><td>kunde oder admin; Standard: kunde; nur im SQL Editor ändern</td><td>kunde</td></tr>
               <tr><td>erstellt_am</td><td>timestamptz</td><td>Standard: jetzt</td><td>automatisch</td></tr>
             </tbody>
           </table></div>
@@ -410,7 +452,7 @@
             <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
             <tbody>
               <tr><td>id</td><td>bigint</td><td>Primärschlüssel, fortlaufend ab 1001</td><td>1001</td></tr>
-              <tr><td>kunden_id</td><td>uuid</td><td>verweist auf kunden; Pflicht; Löschen des Kunden verhindert</td><td>3f8c…0f47</td></tr>
+              <tr><td>kunden_id</td><td>uuid</td><td>verweist auf profiles; Pflicht; Löschen des Profils verhindert</td><td>3f8c…0f47</td></tr>
               <tr><td>bestellt_am</td><td>timestamptz</td><td>Standard: jetzt</td><td>28.11.2026, 10:15</td></tr>
               <tr><td>status</td><td>text</td><td>eingegangen, versendet, storniert</td><td>eingegangen</td></tr>
               <tr><td>zahlungsart</td><td>text</td><td>rechnung, vorkasse</td><td>rechnung</td></tr>
@@ -454,11 +496,36 @@
           <tr><td>Zeit mit Zeitzone (<code>timestamptz</code>)</td><td>Der Zeitpunkt stimmt auch über die Sommerzeit hinweg.</td></tr>
           <tr><td>Postleitzahl als Text</td><td><code>01099</code> behält die führende Null.</td></tr>
           <tr><td>Preis, Versand, Summe und Lieferadresse werden beim Kauf festgehalten</td><td>Alte Bestellungen bleiben richtig, auch wenn sich Preise, Regeln oder Adressen ändern.</td></tr>
-          <tr><td>Produkte und Kunden mit Bestellungen werden nicht gelöscht</td><td>Sonst würden alte Bestellungen unvollständig.</td></tr>
+          <tr><td>Produkte und Profile mit Bestellungen werden nicht gelöscht</td><td>Sonst würden alte Bestellungen unvollständig.</td></tr>
           <tr><td>Keine Passwörter, kein Geburtsdatum, keine Zahlungsdaten</td><td>Datenminimierung und Sicherheit</td></tr>
         </tbody>
       </table>
     </div>
+  </section>
+
+  <!-- ===================== RECHTE ===================== -->
+  <section aria-labelledby="h-rechte">
+    <h2 id="h-rechte">Wer darf was?</h2>
+    <p class="einleitung">
+      Auf allen Tabellen ist <strong>RLS</strong> (Row Level Security, Zeilen-Schutz) eingeschaltet: Ohne passende Regel sieht niemand eine Zeile.
+      Die Rechte werden ausdrücklich vergeben; Angemeldete dürfen im Profil nur Name und Adresse ändern, nie die Rolle.
+      Admin ist, wer in <code>profiles.rolle</code> den Wert <code>admin</code> hat. Vergeben wird die Rolle nur im SQL Editor von Supabase.
+    </p>
+    <div class="tabelle-wrap">
+      <table>
+        <thead><tr><th scope="col">Tabelle</th><th scope="col">Besucher ohne Login</th><th scope="col">Angemeldet (Kunde)</th><th scope="col">Admin</th></tr></thead>
+        <tbody>
+          <tr><td>produkte</td><td>aktive lesen</td><td>aktive lesen</td><td>alle lesen, anlegen, ändern (nicht löschen)</td></tr>
+          <tr><td>set_inhalte, produkt_inhaltsstoffe</td><td>lesen (nur zu aktiven Produkten)</td><td>ebenso</td><td>alle lesen, anlegen, ändern, löschen</td></tr>
+          <tr><td>profiles</td><td>–</td><td>eigenes lesen; nur Name und Adresse ändern</td><td>alle lesen</td></tr>
+          <tr><td>bestellungen, bestellpositionen</td><td>–</td><td>eigene lesen</td><td>alle lesen</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="einleitung">
+      Bestellen über die Website kommt in einem späteren Schritt: über eine eigene Datenbank-Funktion,
+      die Preise aus <code>produkte</code> nimmt und nicht aus dem Browser.
+    </p>
   </section>
 
   <footer class="fuss">

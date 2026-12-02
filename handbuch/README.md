@@ -1,7 +1,7 @@
 # Handbuch: Alma Pure – Demo-Shop mit HTML, CSS und JavaScript
 
 Dieses Handbuch beschreibt Schritt für Schritt, wie der Demo-Shop **Alma Pure** entstanden ist
-(Stand: 01.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
+(Stand: 02.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
 
 ## Worum geht es?
 
@@ -30,13 +30,14 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 9 | [Sichern und veröffentlichen](09_git_und_github_pages.md) | Git, GitHub, GitHub Pages |
 | 10 | [Spickzettel, Probleme und Präsentation](10_spickzettel_und_praesentation.md) | Befehle, typische Fehler, Begriffe, Fragen zum Üben |
 | 11 | [Das Datenmodell (Tag 47)](11_datenmodell.md) | Tabellen, Schlüssel, Normalisierung, ER-Diagramm, Löschregeln |
+| 12 | [Die Datenbank in Supabase (Tag 48)](12_supabase_sql.md) | SQL-Dateien, Rechte, RLS, Trigger beim Registrieren, mehrfach ausführbar |
 
 ## Ablauf auf einen Blick
 
 ```
 Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersicht → Produktseite
    → Warenkorb → Impressum/Datenschutz → GitHub Pages → Bilder optimieren + Bildnachweis
-   → Datenmodell (Bauplan für die Datenbank)
+   → Datenmodell (Bauplan für die Datenbank) → SQL für Supabase (Tabellen, Rechte, Produktdaten)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)

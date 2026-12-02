@@ -1,6 +1,7 @@
 # Datenmodell Alma Pure (Demo-Shop)
 
-Stand: 01.12.2026 · Tag 47 · Bauplan für die Datenbank (ab Tag 48 in Supabase)
+Stand: 02.12.2026 · Tag 48 · Bauplan für die Datenbank in Supabase
+(umgesetzt in `supabase/schema.sql`, Produktdaten in `supabase/seed.sql`)
 
 > Alle Personen, Adressen und Bestellungen in diesem Dokument sind **erfunden** (Testdaten).
 > Änderungen am Datenmodell werden **zuerst hier** eingetragen, erst danach in der Datenbank.
@@ -11,7 +12,8 @@ Stand: 01.12.2026 · Tag 47 · Bauplan für die Datenbank (ab Tag 48 in Supabase
 |---|---|---|
 | `produkte` | alle Produkte des Shops, auch das Set | `id` (Artikelnummer aus `produkte.js`) |
 | `set_inhalte` | welche Produkte in einem Set stecken | `set_id` + `produkt_id` |
-| `kunden` | Name und Adresse der Kundinnen und Kunden | `id` (ab Tag 48 die ID aus dem Login) |
+| `produkt_inhaltsstoffe` | Inhaltsstoffe je Produkt mit Erklärung (für die Produktseite) | `produkt_id` + `position` |
+| `profiles` | Name, Adresse und Rolle der angemeldeten Personen (früher `kunden`) | `id` (die ID aus dem Login) |
 | `bestellungen` | wer wann was bezahlt, Versand, Summe, Lieferadresse | `id` (Bestellnummer ab 1001) |
 | `bestellpositionen` | welches Produkt in welcher Menge zu welchem Preis | `bestellung_id` + `produkt_id` |
 
@@ -53,19 +55,36 @@ Stand: 01.12.2026 · Tag 47 · Bauplan für die Datenbank (ab Tag 48 in Supabase
 
 - Regel: `set_id` und `produkt_id` dürfen nicht gleich sein (ein Set enthält sich nicht selbst).
 
-### kunden
+### produkt_inhaltsstoffe
 
 | Spalte | Datentyp | Regel | Beispiel |
 |---|---|---|---|
-| `id` | uuid | **Primärschlüssel**; ab Tag 48 dieselbe ID wie das Login-Konto | 3f8c2b1e-7a4d-4c9e-9b2f-5d6e8a1c0f47 |
-| `vorname` | text | Pflichtfeld | Erika |
-| `nachname` | text | Pflichtfeld | Beispiel |
-| `strasse` | text | Pflichtfeld | Musterweg |
-| `hausnummer` | text | Pflichtfeld; Text wegen „3a“ | 3a |
-| `plz` | text | Pflichtfeld; genau 5 Ziffern | 01099 |
-| `ort` | text | Pflichtfeld | Dresden |
+| `produkt_id` | integer | **Primärschlüssel** (zusammen mit `position`); Fremdschlüssel → `produkte.id`; Produkt wird gelöscht → Einträge werden mitgelöscht | 2 |
+| `position` | integer | **Primärschlüssel** (zusammen mit `produkt_id`); Reihenfolge auf der Produktseite, ab 1 | 3 |
+| `name` | text | Pflichtfeld | Glycerin |
+| `wofuer` | text | Pflichtfeld; kurze Erklärung | bindet Feuchtigkeit |
+
+- Eigene Tabelle statt einer Liste in einer Spalte: leichter zu lesen, zu prüfen und im Tabelleneditor von Supabase zu pflegen.
+- **Keine** Stammliste aller Stoffe: Derselbe Stoff hat je Produkt eine eigene Erklärung (z. B. Sonnenblumenöl bei Nr. 1 und Nr. 6).
+- Sets haben keine eigenen Inhaltsstoffe; ihre Produkte stehen in `set_inhalte`.
+
+### profiles (früher `kunden`)
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | uuid | **Primärschlüssel**; Fremdschlüssel → `auth.users.id` (Login-Konto); Konto wird gelöscht → Profil wird mitgelöscht | 3f8c2b1e-7a4d-4c9e-9b2f-5d6e8a1c0f47 |
+| `vorname` | text | darf leer sein; kommt aus der Registrierung | Erika |
+| `nachname` | text | darf leer sein; kommt aus der Registrierung | Beispiel |
+| `strasse` | text | darf leer sein | Musterweg |
+| `hausnummer` | text | darf leer sein; Text wegen „3a“ | 3a |
+| `plz` | text | darf leer sein; wenn ausgefüllt, genau 5 Ziffern | 01099 |
+| `ort` | text | darf leer sein | Dresden |
+| `rolle` | text | Pflichtfeld; nur `kunde`, `admin`; Standard: kunde | kunde |
 | `erstellt_am` | timestamptz | Standard: jetzt | wird automatisch gesetzt |
 
+- Das Profil legt beim Registrieren ein **Trigger** automatisch an (`neues_profil_anlegen`). Vor- und Nachname kommen aus den Registrierungsangaben; fehlt ein Name, bleibt das Feld leer, damit keine Registrierung scheitert.
+- Name und Adresse sind hier **keine Pflichtfelder**: Beim Registrieren gibt es noch keine Adresse. Pflicht sind sie in der Bestellung (`liefer_…`).
+- Die **Rolle** steht nur hier und wird nur im SQL Editor von Supabase vergeben. Angemeldete dürfen nur Name und Adresse ändern, nie die Rolle.
 - **Nicht** in dieser Tabelle: E-Mail und Passwort (verwaltet der Login-Dienst, Passwort nur als Hashwert), Geburtsdatum (wird nicht gebraucht), Land (Lieferung nur innerhalb Deutschlands).
 
 ### bestellungen
@@ -73,7 +92,7 @@ Stand: 01.12.2026 · Tag 47 · Bauplan für die Datenbank (ab Tag 48 in Supabase
 | Spalte | Datentyp | Regel | Beispiel |
 |---|---|---|---|
 | `id` | bigint | **Primärschlüssel**; fortlaufend ab 1001 | 1001 |
-| `kunden_id` | uuid | Fremdschlüssel → `kunden.id`; Pflichtfeld; Löschen des Kunden wird verhindert | 3f8c…0f47 |
+| `kunden_id` | uuid | Fremdschlüssel → `profiles.id`; Pflichtfeld; Löschen des Profils wird verhindert | 3f8c…0f47 |
 | `bestellt_am` | timestamptz | Standard: jetzt | 28.11.2026, 10:15 Uhr |
 | `status` | text | nur `eingegangen`, `versendet`, `storniert`; Standard: eingegangen | eingegangen |
 | `zahlungsart` | text | Pflichtfeld; nur `rechnung`, `vorkasse` | rechnung |
@@ -109,11 +128,13 @@ Was sich ändern darf, steht einmal. Was **zum Zeitpunkt des Kaufs** galt, wird 
 
 | Von | Nach | Art | Wenn das Ziel gelöscht wird … |
 |---|---|---|---|
-| `bestellungen.kunden_id` | `kunden.id` | n : 1 | **verhindern**, solange Bestellungen existieren |
+| `profiles.id` | `auth.users.id` (Login-Konto) | 1 : 1 | **Kaskade**: Profil wird mitgelöscht (klappt nur ohne Bestellungen, siehe nächste Zeile) |
+| `bestellungen.kunden_id` | `profiles.id` | n : 1 | **verhindern**, solange Bestellungen existieren |
 | `bestellpositionen.bestellung_id` | `bestellungen.id` | n : 1 | **Kaskade**: Positionen werden mitgelöscht |
 | `bestellpositionen.produkt_id` | `produkte.id` | n : 1 | **verhindern**; stattdessen `aktiv = falsch` |
 | `set_inhalte.set_id` | `produkte.id` | n : 1 | **Kaskade**: Set-Einträge werden mitgelöscht |
 | `set_inhalte.produkt_id` | `produkte.id` | n : 1 | **verhindern** |
+| `produkt_inhaltsstoffe.produkt_id` | `produkte.id` | n : 1 | **Kaskade**: Inhaltsstoffe werden mitgelöscht |
 
 Zwei n : m-Beziehungen werden über Zwischentabellen aufgelöst:
 - Bestellungen ↔ Produkte über `bestellpositionen`
@@ -123,20 +144,22 @@ Zwei n : m-Beziehungen werden über Zwischentabellen aufgelöst:
 
 ```mermaid
 erDiagram
-    kunden ||--o{ bestellungen : "gibt auf"
+    profiles ||--o{ bestellungen : "gibt auf"
     bestellungen ||--|{ bestellpositionen : "enthält"
     produkte ||--o{ bestellpositionen : "steckt in"
     produkte ||--o{ set_inhalte : "ist Set mit"
     produkte ||--o{ set_inhalte : "steckt in Set"
+    produkte ||--o{ produkt_inhaltsstoffe : "hat"
 
-    kunden {
-        uuid id PK
+    profiles {
+        uuid id PK, FK "ID des Login-Kontos"
         text vorname
         text nachname
         text strasse
         text hausnummer
         text plz "genau 5 Ziffern"
         text ort
+        text rolle "kunde, admin"
         timestamptz erstellt_am
     }
 
@@ -185,30 +208,45 @@ erDiagram
         integer set_id PK, FK
         integer produkt_id PK, FK
     }
+
+    produkt_inhaltsstoffe {
+        integer produkt_id PK, FK
+        integer position PK "Reihenfolge"
+        text name
+        text wofuer
+    }
 ```
 
 ### Die Linien in beide Richtungen gelesen
 
 | Linie | Von links gelesen | Von rechts gelesen |
 |---|---|---|
-| kunden – bestellungen | Ein Kunde gibt **keine oder viele** Bestellungen auf. | Jede Bestellung gehört zu **genau einem** Kunden. |
+| profiles – bestellungen | Ein Profil gibt **keine oder viele** Bestellungen auf. | Jede Bestellung gehört zu **genau einem** Profil. |
 | bestellungen – bestellpositionen | Eine Bestellung hat **eine oder viele** Positionen. | Jede Position gehört zu **genau einer** Bestellung. |
 | produkte – bestellpositionen | Ein Produkt steckt in **keiner oder vielen** Positionen. | Jede Position nennt **genau ein** Produkt. |
 | produkte – set_inhalte („ist Set mit“) | Ein Produkt hat **keine oder viele** Set-Einträge (nur Sets haben welche). | Jeder Set-Eintrag gehört zu **genau einem** Set. |
 | produkte – set_inhalte („steckt in Set“) | Ein Produkt steckt in **keinem oder vielen** Sets. | Jeder Set-Eintrag nennt **genau ein** enthaltenes Produkt. |
+| produkte – produkt_inhaltsstoffe | Ein Produkt hat **keinen oder viele** Inhaltsstoffe (das Set hat keine eigenen). | Jeder Eintrag gehört zu **genau einem** Produkt. |
 
 **Legende der Linienenden:** `||` genau eins · `o|` keins oder eins · `|{` eins oder viele · `o{` keins oder viele.
 Am Kasten steht das Höchstens, davor das Mindestens.
 
-## Wer darf was? (Rollen-Matrix, Umsetzung ab Tag 48)
+## Wer darf was? (Rollen-Matrix, umgesetzt in `supabase/schema.sql`)
 
-| Tabelle | Besucher ohne Login | Kunde | Admin |
+| Tabelle | Besucher ohne Login | Kunde (angemeldet) | Admin |
 |---|---|---|---|
-| `produkte` | aktive lesen | aktive lesen | alle lesen, anlegen, ändern |
-| `set_inhalte` | lesen | lesen | lesen, anlegen, ändern |
-| `kunden` | – | eigenes Profil lesen und ändern | alle lesen |
-| `bestellungen` | – | eigene lesen und anlegen | alle lesen, Status ändern |
-| `bestellpositionen` | – | eigene lesen, mit der Bestellung anlegen | alle lesen |
+| `produkte` | aktive lesen | aktive lesen | alle lesen, anlegen, ändern (nicht löschen) |
+| `set_inhalte` | lesen (nur zu aktiven Produkten) | ebenso | alle lesen, anlegen, ändern, löschen |
+| `produkt_inhaltsstoffe` | lesen (nur zu aktiven Produkten) | ebenso | alle lesen, anlegen, ändern, löschen |
+| `profiles` | – | eigenes lesen; nur Name und Adresse ändern | alle lesen |
+| `bestellungen` | – | eigene lesen | alle lesen |
+| `bestellpositionen` | – | eigene lesen | alle lesen |
+
+- **RLS** (Row Level Security, Zeilen-Schutz) ist auf allen Tabellen eingeschaltet: Ohne passende Regel sieht niemand eine Zeile.
+- Die Rechte werden **ausdrücklich** mit `grant` vergeben, vorher nimmt `revoke` alle Standardrechte weg. Das Ändern im Profil ist **spaltengenau** erlaubt (nur `vorname`, `nachname`, `strasse`, `hausnummer`, `plz`, `ort`).
+- **Admin** ist, wer in `profiles.rolle` den Wert `admin` hat. Vergeben wird die Rolle nur im SQL Editor.
+- **Bestellen** (Bestellung und Positionen anlegen) kommt in einem späteren Schritt über eine eigene Datenbank-Funktion, die die Preise aus `produkte` nimmt, nicht aus dem Browser. Bis dahin darf niemand über die Website Bestellungen anlegen.
+- Produkte werden nie gelöscht, sondern mit `aktiv = falsch` ausgeblendet.
 
 ## Beispieldaten (erfunden, Summen geprüft)
 
@@ -234,14 +272,28 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 
 Einzelpreise zusammen: 2990 + 4490 + 4890 = 12370 Cent (123,70 €) → Ersparnis im Set: 2371 Cent (23,71 €).
 
-### kunden
+### produkt_inhaltsstoffe
 
-| id | vorname | nachname | strasse | hausnummer | plz | ort |
-|---|---|---|---|---|---|---|
-| 3f8c…0f47 | Erika | Beispiel | Musterweg | 3a | 01099 | Dresden |
-| 9a1d…7b20 | Hanna | Muster | Beispielstraße | 12 | 80331 | München |
+28 Einträge aus `js/produkte.js` (Produkte 1 bis 6, je 4 oder 5 Stoffe), vollständig in `supabase/seed.sql`. Beispiel Produkt 2:
 
-(E-Mail-Adressen der Testkonten ab Tag 48 nur mit `example.org`, z. B. erika@example.org.)
+| produkt_id | position | name | wofuer |
+|---|---|---|---|
+| 2 | 1 | Wasser | Grundlage der Creme |
+| 2 | 2 | Sheabutter | pflegt und macht die Haut geschmeidig |
+| 2 | 3 | Glycerin | bindet Feuchtigkeit |
+| 2 | 4 | Aloe-vera-Saft | spendet Feuchtigkeit |
+| 2 | 5 | Squalan | pflanzliches Pflegeöl für ein glattes Hautgefühl |
+
+### profiles
+
+Profile, Bestellungen und Positionen sind hier nur **Beispiele zum Verständnis** und stehen **nicht** in `supabase/seed.sql`: Ein Profil entsteht nur über ein Login-Konto. Testkonten werden in Supabase unter *Authentication* angelegt, nur mit erfundenen Daten.
+
+| id | vorname | nachname | strasse | hausnummer | plz | ort | rolle |
+|---|---|---|---|---|---|---|---|
+| 3f8c…0f47 | Erika | Beispiel | Musterweg | 3a | 01099 | Dresden | kunde |
+| 9a1d…7b20 | Hanna | Muster | Beispielstraße | 12 | 80331 | München | kunde |
+
+(E-Mail-Adressen der Testkonten nur mit `example.org`, z. B. erika@example.org.)
 
 ### bestellungen
 
@@ -273,15 +325,20 @@ Lieferadresse jeweils wie im Kundenprofil zum Zeitpunkt des Kaufs.
 ## Bewusst weggelassen
 
 - **Mehrwertsteuer:** Alle Preise enthalten die MwSt. bereits; sie wird nicht extra gespeichert.
-- **Inhaltsstoffe:** Sie bleiben vorerst nur in `js/produkte.js`.
 - **Geburtsdatum, Telefon, Land:** werden nicht gebraucht (Datenminimierung).
 - **Warenkorb:** bleibt im Browser; erst die Bestellung kommt in die Datenbank.
 - **Passwörter und Zahlungsdaten:** nie in diesen Tabellen.
 
 ## Offene Fragen
 
-1. **Inhaltsstoffe:** Wenn die Produktseiten ab Tag 48 aus der Datenbank lesen, fehlen sie dort. Eigene Tabelle oder eine `jsonb`-Spalte in `produkte`?
-2. **Geburtsdatum in der Kasse:** Das freiwillige Feld in `kasse.html` passt nicht zur Datenminimierung. Entfernen?
-3. **Kunde möchte sein Konto löschen:** Löschen ist verhindert, solange Bestellungen existieren. Wie lange müssen Bestellungen aufbewahrt werden, und was passiert danach? (Im echten Shop mit der Steuerberatung klären.)
-4. **Rolle (kunde / admin):** Kommt ab Tag 48 mit dem Login dazu (Spalte `rolle` in `kunden`, Standard: kunde).
+1. **Geburtsdatum in der Kasse:** Das freiwillige Feld in `kasse.html` passt nicht zur Datenminimierung. Entfernen?
+2. **Kunde möchte sein Konto löschen:** Löschen ist verhindert, solange Bestellungen existieren. Wie lange müssen Bestellungen aufbewahrt werden, und was passiert danach? (Im echten Shop mit der Steuerberatung klären.)
+3. **Bestellen über die Website:** Eigene Datenbank-Funktion, die Preise, Versand und Summe selbst berechnet. Kommt in einem späteren Schritt.
+4. **Status ändern durch den Admin** (z. B. „versendet“): stand früher in der Matrix, ist aber noch nicht umgesetzt.
 5. **Statistik:** Die Tabelle für Ereignisse kommt am Donnerstag dazu, ohne Bezug zu Kunden.
+
+### Erledigt (02.12.2026)
+
+- **Inhaltsstoffe:** eigene Tabelle `produkt_inhaltsstoffe` statt `jsonb`-Spalte.
+- **Rolle (kunde / admin):** Spalte `rolle` in `profiles`, Standard: kunde; vergeben nur im SQL Editor.
+- **`kunden` heißt jetzt `profiles`**, Name und Adresse dürfen leer sein (Profil entsteht schon beim Registrieren).

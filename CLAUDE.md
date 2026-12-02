@@ -21,6 +21,9 @@
     bildliste.md (interne Bildliste), bilder-original/ (Originale und Lizenz-PDFs, NICHT im Repository),
     handbuch/ (Schritt-für-Schritt-Handbuch zum Projekt; nach größeren Änderungen das passende Kapitel ergänzen),
     datenmodell.md (Bauplan der Datenbank: Tabellen, Schlüssel, ER-Diagramm, offene Fragen),
+    supabase/ (SQL für Supabase: schema.sql = Tabellen, Prüfregeln, Rechte, RLS und
+    Registrierungs-Trigger; seed.sql = Produktdaten aus js/produkte.js; beide dürfen mehrfach
+    laufen, bei Änderungen an datenmodell.md nachziehen),
     dokumentation/datenmodell.html (Übersichtsseite zum Datenmodell fürs Onboarding; nicht Teil
     der Website; bei Änderungen an datenmodell.md nachziehen).
 - Datenmodell: Änderungen am Datenmodell (Tabellen, Spalten, Regeln, Beziehungen) immer
