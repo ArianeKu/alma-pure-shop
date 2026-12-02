@@ -3,6 +3,11 @@
 - Ich bin kein Programmierer. Erkläre vor dem Code kurz, was als Nächstes passiert, und
   danach, was der Code macht und warum. Antworte auf Deutsch, freundlich, ohne Fachjargon.
 - Technik: reines HTML, CSS und JavaScript. Kein Framework, kein Build-Tool.
+  Fremde Bibliotheken nur als Datei im Projekt (website/js/vendor/), mit fester Versionsnummer
+  im Dateinamen, Lizenztext und Eintrag in js/vendor/QUELLEN.txt. Kein CDN.
+- Content-Security-Policy (CSP): Jede Seite hat dieselbe CSP-Zeile im <head>. Skripte nur als
+  eigene Dateien in js/, keine <script>-Blöcke und kein onclick im HTML. Neue Seiten bekommen
+  dieselbe CSP-Zeile. Neue Server, mit denen die Seite spricht, müssen in connect-src ergänzt werden.
 - Arbeite in kleinen Schritten. Ändere nichts an Dateien, die nichts mit der Aufgabe zu tun haben.
 - Bei Fehlern: erst die Ursache einfach erklären, dann die Lösung zeigen.
 - Aktuelle Struktur (alles im Ordner website/):
@@ -13,8 +18,15 @@
     bildnachweis.html (Herkunft und Lizenz aller Bilder)
   - css/style.css (das gesamte CSS für alle Seiten)
   - js/app.js (Menü-Button fürs Handy, Bestseller auf der Startseite; auf allen Seiten als letztes Skript)
-  - js/produkte.js (Produktdaten und Produktkarten), js/warenkorb.js (Warenkorb-Logik),
+  - js/produkte.js (Produktdaten als gespeicherter Stand, Bilder, Texte, Inhaltsstoffe, Produktkarten),
+    js/warenkorb.js (Warenkorb-Logik),
     js/formular.js (Hilfen für Formulare: Eingaben prüfen, Fehlermeldungen; nichts wird verschickt)
+  - Datenbank (Supabase): js/supabase-config.js (Project URL und Publishable Key),
+    js/datenbank.js (holt Name, Preis, Kurztext und technische Daten der aktiven Produkte;
+    antwortet die Datenbank nicht: Hinweis, "In den Warenkorb" und Bestellen gesperrt),
+    js/vendor/supabase-js-2.119.0.js (Bibliothek, Lizenz und Quelle in js/vendor/)
+  - Seitenskripte: js/produktuebersicht.js (produkte.html), js/produktseite.js (produkt.html),
+    js/warenkorbseite.js (warenkorb.html), js/kasse.js (kasse.html), js/kontakt.js (kontakt.html)
   - bilder/ (fertige Bilder, Produktbilder in bilder/produkte/), fonts/ (lokale Schriften, Quellen in fonts/QUELLEN.txt)
   - Sicherung des ursprünglichen Entwurfs: sicherung/index_entwurf.html (nicht verändern).
   - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln),
@@ -40,6 +52,11 @@
 - Keine Geheimnisse im Code: API-Schlüssel, Passwörter und Zugangsdaten gehören nie in
   den Code oder auf GitHub, sondern in eine .env-Datei, die in .gitignore steht.
   Weise mich aktiv darauf hin, sobald so etwas ins Spiel kommt.
+  - Supabase: Der Publishable Key (sb_publishable_…) und die Project URL DÜRFEN in die
+    Website (js/supabase-config.js). Sie sind öffentlich gedacht; geschützt wird über RLS.
+  - Der Secret Key (sb_secret_…), der alte service_role-Schlüssel und das Datenbank-Passwort
+    kommen NIE in die Website, nie in den Code und nie auf GitHub. Taucht einer davon auf:
+    sofort anhalten und mich warnen.
 - Nur erfundene Daten: keine echten personenbezogenen Daten. Namen, Bewertungen,
   Adressen und Bestellungen sind Testdaten.
 - Auf der Seite steht sichtbar, dass es ein Demo-Shop ohne echte Bestellungen ist.

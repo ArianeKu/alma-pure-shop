@@ -42,10 +42,15 @@ if (menueButton && hauptmenue) {
 // ===== 2. Bestseller auf der Startseite =====
 // Nur auf Seiten mit dem Bereich "bestseller-grid" (also der Startseite).
 // Die Funktionen zeigeKarten und findeProdukt stehen in js/produkte.js.
+// Die Daten kommen aus der Datenbank: Erst warten (produkteBereit, js/datenbank.js), dann zeigen.
 if (document.getElementById("bestseller-grid")) {
-  // Produkte mit diesen Nummern anzeigen (1, 2, 4 und das Set 7)
-  const bestsellerIds = [1, 2, 4, 7];
-  zeigeKarten("bestseller-grid", bestsellerIds.map(findeProdukt));
+  document.getElementById("bestseller-grid").innerHTML = '<p class="lade-hinweis">Produkte werden geladen …</p>';
+  produkteBereit.then(function () {
+    // Produkte mit diesen Nummern anzeigen (1, 2, 4 und das Set 7).
+    // filter(Boolean) lässt Produkte weg, die nicht (mehr) aktiv sind.
+    const bestsellerIds = [1, 2, 4, 7];
+    zeigeKarten("bestseller-grid", bestsellerIds.map(findeProdukt).filter(Boolean));
+  });
 }
 
 

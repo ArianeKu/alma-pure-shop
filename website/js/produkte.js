@@ -1,6 +1,10 @@
 // js/produkte.js
-// Alle Produktdaten von Alma Pure an EINER Stelle.
-// Alle Angaben sind erfundene Testdaten (Demo-Shop).
+// Produktdaten von Alma Pure. Alle Angaben sind erfundene Testdaten (Demo-Shop).
+//
+// Seit der Anbindung an Supabase gilt: Name, Preis, Kurztext und die technischen Daten
+// kommen aus der Datenbank (js/datenbank.js überschreibt sie hier beim Laden der Seite).
+// Die Werte unten sind der gespeicherte Stand, falls die Datenbank nicht antwortet.
+// Bild, Bildtext, Beschreibung, Anwendung, Inhaltsstoffe und Set-Inhalt stehen nur hier.
 // bild = Pfad zum Produktfoto, alt = Bildbeschreibung für Screenreader (Barrierefreiheit).
 // Preise stehen als Zahl (mit Punkt) hier, damit man damit rechnen kann.
 // Für die Anzeige wandeln wir sie später in "29,90 €" um (siehe formatPreis unten).
@@ -155,6 +159,10 @@ const produkte = [
   }
 ];
 
+// true = "In den Warenkorb" und "Bestellen" sind gesperrt.
+// js/datenbank.js setzt das auf true, wenn die Datenbank nicht antwortet.
+let bestellenGesperrt = false;
+
 // Hilfsfunktion: macht aus 29.9 den Text "29,90 €"
 function formatPreis(zahl) {
   return zahl.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
@@ -200,7 +208,7 @@ function erzeugeKarte(p, sofortLaden) {
         <h3>${p.name}</h3>
         <p class="preis">${preisText}</p>
         <div class="karte-aktionen">
-          <button type="button" class="button karte-warenkorb" data-id="${p.id}" aria-label="${p.name} in den Warenkorb legen">In den Warenkorb</button>
+          <button type="button" class="button karte-warenkorb" data-id="${p.id}" aria-label="${p.name} in den Warenkorb legen" ${bestellenGesperrt ? "disabled" : ""}>In den Warenkorb</button>
           <a class="button hell" href="produkt.html?id=${p.id}">Ansehen</a>
           <p class="karte-meldung" role="status"></p>
         </div>

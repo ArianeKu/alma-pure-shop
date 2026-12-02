@@ -547,3 +547,30 @@ button.button { font-family: inherit; cursor: pointer; }
   .feld-reihe, .feld-reihe-plz { grid-template-columns: 1fr; }
   .formular fieldset { padding: 1.25rem; }
 }
+
+/* ===== 21. NEU: Datenbank (Supabase) – Laden, Hinweis, gesperrte Buttons ===== */
+/* Während die Produkte aus der Datenbank kommen */
+.lade-hinweis { color: #555; font-style: italic; }
+
+/* Hinweis oben im Inhalt, wenn die Datenbank nicht antwortet (js/datenbank.js).
+   Warmes Gelb statt Rot: Es ist eine Information, kein Fehler der Besucherin. */
+.datenbank-hinweis {
+  background: #fdf3e1;
+  border-left: 4px solid #a0660a;
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  margin: 1.5rem 0 0;
+}
+.datenbank-hinweis p { margin: 0; }
+
+/* Gesperrte Buttons ("In den Warenkorb", "Bestellen", "Zur Kasse"):
+   grau, ohne Hover-Wirkung, Mauszeiger "nicht erlaubt" */
+.button:disabled,
+.button:disabled:hover,
+.button.gesperrt,
+.button.gesperrt:hover {
+  background: #e0e0e0;
+  color: #4a4a4a;
+  border-color: #c4c4c4;
+  cursor: not-allowed;
+}

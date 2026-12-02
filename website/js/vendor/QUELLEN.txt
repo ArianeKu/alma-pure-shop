@@ -1,0 +1,25 @@
+Fremde Programmbibliotheken von Alma Pure (Demo-Shop): Quellen und Lizenzen
+===========================================================================
+
+Wozu ist dieser Ordner da?
+Hier liegen Programmteile, die nicht wir geschrieben haben. Sie liegen als Datei
+im Projekt, damit nichts von fremden Servern (CDN) geladen wird. Jede Datei hat
+eine feste Version. Die Dateien werden NICHT verändert.
+
+1) supabase-js – verbindet die Website mit der Datenbank in Supabase
+   Datei:    supabase-js-2.119.0.js (fertige Browser-Fassung, stellt "supabase" bereit)
+   Urheber:  Supabase, https://github.com/supabase/supabase-js
+   Lizenz:   MIT License, Volltext: LICENSE-supabase-js.txt
+   Quelle:   npm-Paket @supabase/supabase-js, Version 2.119.0 (veröffentlicht am 04.11.2026),
+             https://www.npmjs.com/package/@supabase/supabase-js
+             heruntergeladen von https://registry.npmjs.org/@supabase/supabase-js/-/supabase-js-2.119.0.tgz
+             daraus übernommen: dist/umd/supabase.js (umbenannt) und LICENSE (umbenannt)
+   Geprüft:  Prüfsumme des Pakets (sha512) stimmt mit dem Wert des npm-Verzeichnisses überein.
+             SHA-256 der Datei supabase-js-2.119.0.js:
+             a867edbcfb029370aeec7223dd6180b560b621fbe3bc64c6584fb0369d1b7bce
+
+Abgerufen am: 02.12.2026
+Die MIT-Lizenz erlaubt freie Nutzung und Weitergabe, solange der Lizenztext beiliegt.
+
+Neue Version einbauen: neue Datei mit neuer Versionsnummer im Namen ablegen, die
+<script>-Zeilen in den HTML-Seiten anpassen, diese Liste ergänzen, die alte Datei löschen.
