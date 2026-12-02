@@ -8,8 +8,11 @@
 -- So benutzen: ERST supabase/schema.sql ausführen, dann diese Datei
 -- im SQL Editor einfügen und auf "Run" klicken.
 --
--- Darf MEHRFACH laufen: "on conflict" heißt "gibt es die Zeile schon,
--- dann aktualisieren statt doppelt anlegen".
+-- Darf MEHRFACH laufen: "on conflict … do nothing" heißt "gibt es die
+-- Zeile schon, dann NICHTS tun". Das Skript füllt also nur fehlende Zeilen
+-- auf und überschreibt nie etwas. Hat der Admin in Supabase einen Preis
+-- oder Text geändert, bleibt diese Änderung erhalten.
+-- Ab dem ersten Lauf ist die Datenbank die maßgebliche Stelle für Produkte.
 --
 -- Keine Profile und Bestellungen: Ein Profil entsteht nur über ein
 -- Login-Konto (Supabase > Authentication), nur mit erfundenen Daten.
@@ -79,22 +82,8 @@ values
    'bilder/produkte/set-basis-routine.webp',
    'Set „Basis-Routine“: Reinigungsöl, Tagescreme und Nachtcreme mit Set-Karte')
 
--- Gibt es das Produkt schon, werden die Angaben aus produkte.js übernommen.
--- "aktiv" bleibt dabei unverändert: Hat der Admin ein Produkt ausgeblendet,
--- holt dieses Skript es nicht wieder zurück.
-on conflict (id) do update set
-  name         = excluded.name,
-  kategorie    = excluded.kategorie,
-  inhalt_ml    = excluded.inhalt_ml,
-  preis_cent   = excluded.preis_cent,
-  hauttyp      = excluded.hauttyp,
-  duftfrei     = excluded.duftfrei,
-  vegan        = excluded.vegan,
-  kurztext     = excluded.kurztext,
-  beschreibung = excluded.beschreibung,
-  anwendung    = excluded.anwendung,
-  bild_pfad    = excluded.bild_pfad,
-  bild_alt     = excluded.bild_alt;
+-- Gibt es das Produkt schon, bleibt es so, wie es in der Datenbank steht.
+on conflict (id) do nothing;
 
 
 -- ---------------------------------------------------------------------
@@ -155,9 +144,8 @@ values
   (6, 3, 'Jojobaöl',                'macht die Haut geschmeidig'),
   (6, 4, 'Vitamin E (Tocopherol)',  'hält die Öle länger frisch')
 
-on conflict (produkt_id, position) do update set
-  name   = excluded.name,
-  wofuer = excluded.wofuer;
+-- Gibt es den Eintrag schon, bleibt er so, wie er in der Datenbank steht.
+on conflict (produkt_id, position) do nothing;
 
 
 -- ---------------------------------------------------------------------

@@ -82,7 +82,8 @@ Stand: 02.12.2026 · Tag 48 · Bauplan für die Datenbank in Supabase
 | `rolle` | text | Pflichtfeld; nur `kunde`, `admin`; Standard: kunde | kunde |
 | `erstellt_am` | timestamptz | Standard: jetzt | wird automatisch gesetzt |
 
-- Das Profil legt beim Registrieren ein **Trigger** automatisch an (`neues_profil_anlegen`). Vor- und Nachname kommen aus den Registrierungsangaben; fehlt ein Name, bleibt das Feld leer, damit keine Registrierung scheitert.
+- Das Profil legt beim Registrieren ein **Trigger** automatisch an (`neues_profil_anlegen`). Vor- und Nachname kommen aus den Registrierungsangaben; fehlt ein Name, bleibt das Feld leer, damit keine Registrierung scheitert. Zu lange Namen kürzt der Trigger auf 100 Zeichen (kürzen statt ablehnen).
+- Namen können beliebige Zeichen enthalten, auch HTML. Die Website zeigt sie deshalb immer mit `textContent` an, nie mit `innerHTML`.
 - Name und Adresse sind hier **keine Pflichtfelder**: Beim Registrieren gibt es noch keine Adresse. Pflicht sind sie in der Bestellung (`liefer_…`).
 - Die **Rolle** steht nur hier und wird nur im SQL Editor von Supabase vergeben. Angemeldete dürfen nur Name und Adresse ändern, nie die Rolle.
 - **Nicht** in dieser Tabelle: E-Mail und Passwort (verwaltet der Login-Dienst, Passwort nur als Hashwert), Geburtsdatum (wird nicht gebraucht), Land (Lieferung nur innerhalb Deutschlands).
@@ -274,7 +275,8 @@ Einzelpreise zusammen: 2990 + 4490 + 4890 = 12370 Cent (123,70 €) → Ersparni
 
 ### produkt_inhaltsstoffe
 
-28 Einträge aus `js/produkte.js` (Produkte 1 bis 6, je 4 oder 5 Stoffe), vollständig in `supabase/seed.sql`. Beispiel Produkt 2:
+28 Einträge aus `js/produkte.js` (Produkte 1 bis 6, je 4 oder 5 Stoffe), vollständig in `supabase/seed.sql`.
+`seed.sql` füllt nur fehlende Zeilen auf und überschreibt nie etwas: Ab dem ersten Lauf ist die Datenbank die maßgebliche Stelle für Produkte, nicht mehr `produkte.js`. Beispiel Produkt 2:
 
 | produkt_id | position | name | wofuer |
 |---|---|---|---|
@@ -336,6 +338,7 @@ Lieferadresse jeweils wie im Kundenprofil zum Zeitpunkt des Kaufs.
 3. **Bestellen über die Website:** Eigene Datenbank-Funktion, die Preise, Versand und Summe selbst berechnet. Kommt in einem späteren Schritt.
 4. **Status ändern durch den Admin** (z. B. „versendet“): stand früher in der Matrix, ist aber noch nicht umgesetzt.
 5. **Statistik:** Die Tabelle für Ereignisse kommt am Donnerstag dazu, ohne Bezug zu Kunden.
+6. **Längenregel für Name und Adresse:** Der Trigger kürzt Namen beim Registrieren auf 100 Zeichen. Ändert jemand sein Profil danach, gibt es noch keine Höchstlänge. Eine Prüfregel (z. B. höchstens 100 Zeichen) in `profiles` ergänzen?
 
 ### Erledigt (02.12.2026)
 

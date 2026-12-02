@@ -168,9 +168,12 @@ grant execute on function public.ist_admin() to authenticated;
 --    Vor- und Nachname kommen aus den Registrierungsangaben
 --    (options.data.vorname und options.data.nachname beim Registrieren).
 --    Fehlt ein Name oder besteht er nur aus Leerzeichen, bleibt das Feld
---    leer (null). Es gibt bewusst keine Pflicht- oder Längenprüfung,
+--    leer (null). Zu lange Namen werden auf 100 Zeichen GEKÜRZT, nicht
+--    abgelehnt. Es gibt bewusst keine Prüfung, die einen Fehler auslöst,
 --    damit keine Registrierung an diesem Trigger scheitert.
 --    Die Rolle wird hier NICHT gesetzt: Sie ist immer zuerst "kunde".
+--    Achtung für später: Namen können beliebige Zeichen enthalten, auch HTML.
+--    Auf der Website deshalb immer mit textContent anzeigen, nie mit innerHTML.
 -- ---------------------------------------------------------------------
 create or replace function public.neues_profil_anlegen()
 returns trigger
@@ -182,8 +185,10 @@ begin
   insert into public.profiles (id, vorname, nachname)
   values (
     new.id,
-    nullif(trim(new.raw_user_meta_data ->> 'vorname'), ''),
-    nullif(trim(new.raw_user_meta_data ->> 'nachname'), '')
+    -- trim = Leerzeichen am Rand weg, left(…, 100) = höchstens 100 Zeichen,
+    -- nullif(…, '') = leerer Text wird zu "leer" (null)
+    nullif(left(trim(new.raw_user_meta_data ->> 'vorname'), 100), ''),
+    nullif(left(trim(new.raw_user_meta_data ->> 'nachname'), 100), '')
   )
   on conflict (id) do nothing;   -- Profil gibt es schon: nichts tun
   return new;
@@ -218,6 +223,8 @@ alter table public.bestellpositionen     enable row level security;
 --    Supabase gibt neuen Tabellen von sich aus viele Rechte. Darum zuerst
 --    alles wegnehmen (revoke), dann nur das Nötige geben (grant).
 --    Welche ZEILEN jemand sieht, entscheiden danach die Regeln in Teil 6.
+--    Jeder neue Lauf setzt die Rechte auf den Stand dieser Datei zurück.
+--    Neue Rechte deshalb immer HIER eintragen, nie nur von Hand im Dashboard.
 -- ---------------------------------------------------------------------
 grant usage on schema public to anon, authenticated;
 
@@ -361,3 +368,41 @@ create policy positionen_admin_lesen on public.bestellpositionen
 --    statt ... einsetzen, die zwei Striche entfernen und nur diese Zeile ausführen.
 -- ---------------------------------------------------------------------
 -- update public.profiles set rolle = 'admin' where id = '...';
+
+
+-- ---------------------------------------------------------------------
+-- 8) KONTROLLE (nur lesen): Welche Regeln gibt es jetzt?
+--    Dieses Skript löscht und erneuert nur SEINE EIGENEN Regeln.
+--    Regeln, die jemand von Hand im Dashboard angelegt hat, bleiben
+--    bestehen und könnten mehr erlauben als gewollt.
+--    Erwartet: 15 Zeilen, alle mit herkunft = "ok".
+--    Steht irgendwo "PRÜFEN", stammt die Regel nicht aus dieser Datei:
+--    ansehen und, wenn sie nicht gebraucht wird, im Dashboard löschen.
+-- ---------------------------------------------------------------------
+select
+  p.tablename  as tabelle,
+  p.policyname as regel,
+  p.cmd        as aktion,
+  p.roles      as fuer,
+  case when e.regel is null then 'PRÜFEN: nicht aus schema.sql' else 'ok' end as herkunft
+from pg_policies p
+left join (values
+  ('produkte',              'produkte_aktive_lesen'),
+  ('produkte',              'produkte_admin_lesen'),
+  ('produkte',              'produkte_admin_anlegen'),
+  ('produkte',              'produkte_admin_aendern'),
+  ('set_inhalte',           'set_inhalte_lesen'),
+  ('set_inhalte',           'set_inhalte_admin_pflegen'),
+  ('produkt_inhaltsstoffe', 'inhaltsstoffe_lesen'),
+  ('produkt_inhaltsstoffe', 'inhaltsstoffe_admin_pflegen'),
+  ('profiles',              'profil_eigenes_lesen'),
+  ('profiles',              'profil_eigenes_aendern'),
+  ('profiles',              'profil_admin_lesen'),
+  ('bestellungen',          'bestellungen_eigene_lesen'),
+  ('bestellungen',          'bestellungen_admin_lesen'),
+  ('bestellpositionen',     'positionen_eigene_lesen'),
+  ('bestellpositionen',     'positionen_admin_lesen')
+) as e (tabelle, regel)
+  on e.tabelle = p.tablename and e.regel = p.policyname
+where p.schemaname = 'public'
+order by (e.regel is null) desc, p.tablename, p.policyname;   -- Auffälliges steht oben

@@ -91,8 +91,13 @@ Hier: Wenn sich jemand registriert (neue Zeile in `auth.users`), legt die Funkti
 
 - Vor- und Nachname kommen aus den Registrierungsangaben (`vorname`, `nachname`).
 - Fehlt ein Name oder besteht er nur aus Leerzeichen, bleibt das Feld **leer**.
-- Es gibt bewusst keine Pflicht- oder Längenprüfung, damit **keine Registrierung am Trigger scheitert**.
+- Zu lange Namen werden auf 100 Zeichen **gekürzt**, nicht abgelehnt.
+- Es gibt bewusst keine Prüfung, die einen Fehler auslöst, damit **keine Registrierung am Trigger scheitert**.
 - Die Rolle ist immer zuerst `kunde`.
+
+**Achtung für später:** Ein Name kann beliebige Zeichen enthalten, auch HTML-Code. Zeigt die Website
+ihn mit `innerHTML` an, könnte fremder Code im Browser laufen (zum Beispiel beim Admin). Namen aus der
+Datenbank deshalb immer mit `textContent` anzeigen.
 
 ## Mehrfach ausführbar
 
@@ -103,18 +108,28 @@ Das SQL darf beliebig oft laufen, ohne Fehler und ohne doppelte Daten:
 | `create table if not exists` | Tabelle nur anlegen, wenn es sie noch nicht gibt |
 | `create or replace function` | Funktion anlegen oder ersetzen |
 | `drop policy if exists` + `create policy` | Regel löschen (falls vorhanden) und neu anlegen |
-| `insert … on conflict … do update` | Zeile gibt es schon? Dann aktualisieren statt doppelt anlegen |
+| `insert … on conflict … do nothing` | Zeile gibt es schon? Dann nichts tun, also weder doppelt anlegen noch überschreiben |
 
 **Achtung:** `if not exists` ändert eine **vorhandene** Tabelle nicht. Kommt später eine neue Spalte
 dazu, braucht es eine eigene Zeile mit `alter table`.
 
-Beim Seed bleibt `aktiv` unverändert: Hat der Admin ein Produkt ausgeblendet, holt ein neuer Lauf es
-nicht zurück.
+**Der Seed überschreibt nichts:** Ändert der Admin in Supabase einen Preis, bleibt die Änderung auch
+nach einem neuen Lauf von `seed.sql` erhalten. Ab dem ersten Lauf ist die Datenbank die maßgebliche
+Stelle für Produkte.
+
+**Rechte und Regeln nur in `schema.sql` ändern:** Ein neuer Lauf setzt alle Rechte auf den Stand der
+Datei zurück. Regeln, die jemand von Hand im Dashboard angelegt hat, bleiben dagegen bestehen. Deshalb
+zeigt `schema.sql` am Ende eine **Kontroll-Liste aller Regeln**: Erwartet sind 15 Zeilen mit
+`herkunft = ok`. Steht irgendwo „PRÜFEN“, stammt die Regel nicht aus der Datei.
 
 ## So führe ich das SQL in Supabase aus
 
 1. In Supabase links den **SQL Editor** öffnen.
-2. Den Inhalt von `schema.sql` einfügen und auf **Run** klicken.
+2. Den Inhalt von `schema.sql` einfügen und auf **Run** klicken. Unten erscheint die Kontroll-Liste
+   der Regeln (15 Zeilen, alle `ok`). Fragt Supabase wegen „destructive operation“ nach, auf
+   **Run this query** klicken: Gelöscht werden nur die eigenen Regeln, die gleich neu entstehen.
+   **Tipp:** Die automatische Übersetzung im Browser für supabase.com ausschalten, sonst kann das
+   Dashboard abstürzen.
 3. Danach `seed.sql` genauso ausführen. Die Kontroll-Abfrage am Ende zeigt 7 Produkte,
    3 Set-Einträge und 28 Inhaltsstoffe.
 4. Zum Testen beide Dateien **ein zweites Mal** ausführen. Es darf kein Fehler kommen.
