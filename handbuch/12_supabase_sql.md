@@ -1,6 +1,6 @@
 # 12. Die Datenbank in Supabase (Tag 48)
 
-[← Das Datenmodell](11_datenmodell.md) · [Übersicht](README.md)
+[← Das Datenmodell](11_datenmodell.md) · [Übersicht](README.md) · [Website anbinden →](13_datenbank_anbindung.md)
 
 ## Die Idee
 
@@ -13,7 +13,7 @@ Jetzt wird daraus eine echte Datenbank in **Supabase**. Dafür gibt es zwei Date
 | [`supabase/schema.sql`](../supabase/schema.sql) | baut die Tabellen, Schlüssel, Prüfregeln, Rechte und den Registrierungs-Trigger |
 | [`supabase/seed.sql`](../supabase/seed.sql) | füllt die 7 Produkte mit allen Texten der Produktseite, Set-Inhalt und Inhaltsstoffen |
 
-Die Website liest vorerst weiter aus `js/produkte.js`. Die Datenbank steht bereit, verbunden wird später.
+Wie die Website die Daten aus der Datenbank holt, steht in [Kapitel 13](13_datenbank_anbindung.md).
 
 ## So ist es entstanden
 
@@ -141,7 +141,8 @@ zeigt `schema.sql` am Ende eine **Kontroll-Liste aller Regeln**: Erwartet sind 1
 ## Sicherheit
 
 - In den SQL-Dateien stehen **keine** Schlüssel und Passwörter.
-- Projekt-URL und Schlüssel kommen später in eine `.env`-Datei. Sie steht schon in `.gitignore`.
+- Project URL und **Publishable Key** stehen in `website/js/supabase-config.js`. Das ist erlaubt, sie sind öffentlich gedacht (siehe Kapitel 13).
+- Alles Geheime (Secret Key, Datenbank-Passwort) gehört höchstens in eine `.env`-Datei, die in `.gitignore` steht.
 - Der **`service_role`-Schlüssel** umgeht alle Regeln. Er gehört nie in die Website und nie auf GitHub.
 - Testkonten nur mit erfundenen Daten anlegen.
 
@@ -153,4 +154,4 @@ zeigt `schema.sql` am Ende eine **Kontroll-Liste aller Regeln**: Erwartet sind 1
 4. Was würde passieren, wenn `rolle` in der `grant update`-Liste stünde?
 5. Warum nimmt die spätere Bestell-Funktion die Preise aus der Datenbank und nicht aus dem Browser?
 
-[← Das Datenmodell](11_datenmodell.md) · [Übersicht](README.md)
+[← Das Datenmodell](11_datenmodell.md) · [Übersicht](README.md) · [Website anbinden →](13_datenbank_anbindung.md)
