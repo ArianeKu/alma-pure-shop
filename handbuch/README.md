@@ -32,6 +32,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 11 | [Das Datenmodell (Tag 47)](11_datenmodell.md) | Tabellen, Schlüssel, Normalisierung, ER-Diagramm, Löschregeln |
 | 12 | [Die Datenbank in Supabase (Tag 48)](12_supabase_sql.md) | SQL-Dateien, Rechte, RLS, Trigger beim Registrieren, mehrfach ausführbar |
 | 13 | [Die Website spricht mit der Datenbank (Tag 48)](13_datenbank_anbindung.md) | supabase-js, Schlüssel, Produktdaten laden, Sperre bei Ausfall, Content-Security-Policy |
+| 14 | [Kundenkonto: Registrieren, Anmelden, Mein Konto (Tag 48)](14_kundenkonto.md) | Supabase Auth, Profil per Trigger, Adresse ändern, Abmelden, Einstellungen in Supabase |
 
 ## Ablauf auf einen Blick
 
@@ -40,6 +41,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → Warenkorb → Impressum/Datenschutz → GitHub Pages → Bilder optimieren + Bildnachweis
    → Datenmodell (Bauplan für die Datenbank) → SQL für Supabase (Tabellen, Rechte, Produktdaten)
    → Website an die Datenbank anbinden (Produktdaten aus Supabase, Sicherheitsregel)
+   → Kundenkonto (Registrieren, Anmelden, Mein Konto mit Supabase Auth)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)

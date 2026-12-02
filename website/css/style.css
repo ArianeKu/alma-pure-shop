@@ -574,3 +574,33 @@ button.button { font-family: inherit; cursor: pointer; }
   border-color: #c4c4c4;
   cursor: not-allowed;
 }
+
+/* ===== 22. NEU: Kundenkonto (Anmelden, Registrieren, Mein Konto) ===== */
+/* Schmale Spalte: Anmeldeformulare brauchen keine volle Breite */
+.konto-spalte { max-width: 34rem; margin: 0 auto; }
+
+/* "Noch kein Kundenkonto? Jetzt registrieren" unter dem Formular */
+.konto-wechsel { text-align: center; margin: 1.5rem 0 0; }
+
+/* Weiße Karte wie die Formular-Gruppen (Ihre Angaben, Abmelden) */
+.konto-karte { background: var(--weiss); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.konto-karte h2 { font-size: 1.35rem; }
+.konto-karte p:last-of-type { margin-bottom: 1rem; }
+
+/* Name und E-Mail: links die Bezeichnung, rechts der Wert */
+.konto-daten { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.5rem; }
+.konto-daten dt { font-weight: bold; }
+.konto-daten dd { overflow-wrap: anywhere; }   /* lange E-Mail-Adressen umbrechen statt überstehen */
+
+/* Straße breit, Hausnummer schmal */
+.feld-reihe-hausnummer { grid-template-columns: 1fr 9rem; }
+
+/* Bestätigung "Ihre Adresse wurde gespeichert." in Salbei (Kontrast auf Creme reicht) */
+.erfolg-text { color: var(--salbei-dunkel); font-weight: bold; font-size: 1rem; margin: .4rem 0 0; }
+.erfolg-text:empty { display: none; }
+
+@media (max-width: 800px) {
+  .feld-reihe-hausnummer { grid-template-columns: 1fr; }
+  .konto-daten { grid-template-columns: 1fr; gap: 0; }
+  .konto-daten dd { margin-bottom: .6rem; }
+}

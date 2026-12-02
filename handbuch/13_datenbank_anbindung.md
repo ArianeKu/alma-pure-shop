@@ -181,4 +181,4 @@ HTML stehen. Deshalb hat jede Seite jetzt ihr eigenes Skript in `js/`.
 5. Was müssen Sie ändern, wenn die Website mit einem weiteren Server sprechen soll?
 6. Warum liegt supabase-js als Datei im Projekt und wird nicht von einem CDN geladen?
 
-[← Die Datenbank in Supabase](12_supabase_sql.md) · [Übersicht](README.md)
+[← Die Datenbank in Supabase](12_supabase_sql.md) · [Übersicht](README.md) · [Kundenkonto →](14_kundenkonto.md)
