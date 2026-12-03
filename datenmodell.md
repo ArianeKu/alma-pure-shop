@@ -14,7 +14,7 @@ Stand: 03.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
 | `set_inhalte` | welche Produkte in einem Set stecken | `set_id` + `produkt_id` |
 | `produkt_inhaltsstoffe` | Inhaltsstoffe je Produkt mit Erklärung (für die Produktseite) | `produkt_id` + `position` |
 | `profiles` | Name, Adresse und Rolle der angemeldeten Personen (früher `kunden`) | `id` (die ID aus dem Login) |
-| `bestellungen` | wer wann was bezahlt, Versand, Summe, Lieferadresse | `id` (Bestellnummer ab 1001) |
+| `bestellungen` | wer (Kundenkonto oder Gast) wann was bestellt hat, E-Mail, Rechnungs- und Lieferadresse, Versand, Summe | `id` (Bestellnummer ab 1001) |
 | `bestellpositionen` | welches Produkt in welcher Menge zu welchem Preis | `bestellung_id` + `produkt_id` |
 
 **Namensregel:** Tabellen und Spalten klein, ohne Umlaute und Leerzeichen, Wörter mit Unterstrich.
@@ -84,9 +84,9 @@ Stand: 03.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
 
 - Das Profil legt beim Registrieren ein **Trigger** automatisch an (`neues_profil_anlegen`). Vor- und Nachname kommen aus den Registrierungsangaben; fehlt ein Name, bleibt das Feld leer, damit keine Registrierung scheitert. Zu lange Namen kürzt der Trigger auf 100 Zeichen (kürzen statt ablehnen).
 - **Neu (03.12.2026):** Die Adresse (Straße, Hausnummer, PLZ, Ort) kann man beim Registrieren **freiwillig** angeben. Sie geht wie der Name in den Registrierungsangaben mit, und derselbe Trigger trägt sie ins Profil ein. Auch hier gilt: Leere Angaben bleiben leer, zu lange werden auf 100 Zeichen gekürzt. Eine Postleitzahl, die nicht aus genau 5 Ziffern besteht, übernimmt der Trigger **nicht** (bleibt leer), damit die Registrierung nicht an der Prüfregel scheitert. Die Website prüft die PLZ vorher schon selbst.
-- **Neu (03.12.2026):** Bestellt eine **angemeldete** Person, speichert die Kasse Vor- und Nachname und die Rechnungsadresse in ihrem Profil (genau die sechs Spalten, die eine angemeldete Person ändern darf). Bei der nächsten Bestellung ist alles schon ausgefüllt, auch bei Testkonten, die im Supabase-Dashboard ohne Namen angelegt wurden. Keine neuen Spalten, keine neuen Rechte. Die abweichende Lieferadresse wird nicht im Profil gespeichert. Von **Gästen** (ohne Konto) wird nichts gespeichert (Datenminimierung).
+- **Neu (03.12.2026):** Bestellt eine **angemeldete** Person, speichert die Kasse Vor- und Nachname und die Rechnungsadresse in ihrem Profil (genau die sechs Spalten, die eine angemeldete Person ändern darf). Bei der nächsten Bestellung ist alles schon ausgefüllt, auch bei Testkonten, die im Supabase-Dashboard ohne Namen angelegt wurden. Keine neuen Spalten, keine neuen Rechte. Die abweichende Lieferadresse wird nicht im Profil gespeichert. **Gäste** haben kein Profil; ihre Angaben stehen nur in ihrer Bestellung (siehe `bestellungen`).
 - Namen können beliebige Zeichen enthalten, auch HTML. Die Website zeigt sie deshalb immer mit `textContent` an, nie mit `innerHTML`.
-- Name und Adresse sind hier **keine Pflichtfelder**: Beim Registrieren ist die Adresse freiwillig. Pflicht ist sie erst in der Kasse und in der Bestellung (`liefer_…`).
+- Name und Adresse sind hier **keine Pflichtfelder**: Beim Registrieren ist die Adresse freiwillig. Pflicht ist sie erst in der Kasse und in der Bestellung (`rechnung_…`, `liefer_…`).
 - Die **Rolle** steht nur hier und wird nur im SQL Editor von Supabase vergeben. Angemeldete dürfen nur Name und Adresse ändern, nie die Rolle.
 - **Nicht** in dieser Tabelle: E-Mail und Passwort (verwaltet der Login-Dienst, Passwort nur als Hashwert), Geburtsdatum (wird nicht gebraucht), Land (Lieferung nur innerhalb Deutschlands).
 
@@ -95,10 +95,17 @@ Stand: 03.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
 | Spalte | Datentyp | Regel | Beispiel |
 |---|---|---|---|
 | `id` | bigint | **Primärschlüssel**; fortlaufend ab 1001 | 1001 |
-| `kunden_id` | uuid | Fremdschlüssel → `profiles.id`; Pflichtfeld; Löschen des Profils wird verhindert | 3f8c…0f47 |
+| `kunden_id` | uuid | Fremdschlüssel → `profiles.id`; **darf leer sein (leer = Gastbestellung)**; Löschen des Profils wird verhindert | 3f8c…0f47 |
+| `email` | text | **neu**; Pflichtfeld; höchstens 254 Zeichen, Form „etwas@etwas.etwas“; Kontakt für die Bestellung (bei Gästen der einzige) | erika@example.org |
 | `bestellt_am` | timestamptz | Standard: jetzt | 28.11.2026, 10:15 Uhr |
 | `status` | text | nur `eingegangen`, `versendet`, `storniert`; Standard: eingegangen | eingegangen |
 | `zahlungsart` | text | Pflichtfeld; nur `rechnung`, `vorkasse` | rechnung |
+| `rechnung_vorname` | text | **neu**; Pflichtfeld; Kopie beim Kauf | Erika |
+| `rechnung_nachname` | text | **neu**; Pflichtfeld; Kopie beim Kauf | Beispiel |
+| `rechnung_strasse` | text | **neu**; Pflichtfeld; Kopie beim Kauf | Musterweg |
+| `rechnung_hausnummer` | text | **neu**; Pflichtfeld; Kopie beim Kauf | 3a |
+| `rechnung_plz` | text | **neu**; Pflichtfeld; genau 5 Ziffern; Kopie beim Kauf | 01099 |
+| `rechnung_ort` | text | **neu**; Pflichtfeld; Kopie beim Kauf | Dresden |
 | `liefer_vorname` | text | Pflichtfeld; Kopie beim Kauf | Erika |
 | `liefer_nachname` | text | Pflichtfeld; Kopie beim Kauf | Beispiel |
 | `liefer_strasse` | text | Pflichtfeld; Kopie beim Kauf | Musterweg |
@@ -108,7 +115,35 @@ Stand: 03.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
 | `versand_cent` | integer | mindestens 0; Versand beim Kauf | 0 |
 | `gesamt_cent` | integer | mindestens 0; Warenwert plus Versand | 8780 |
 
-- **Versandregel** (aus `js/warenkorb.js`): 4,90 € pro Bestellung, ab 79,00 € Warenwert versandkostenfrei. Die Regel selbst steht nicht in der Datenbank, nur ihr Ergebnis in jeder Bestellung.
+- **Neu (03.12.2026), Bestellen als Gast:** `kunden_id` ist kein Pflichtfeld mehr. Leer heißt: Gast ohne Kundenkonto. Ist jemand angemeldet, setzt die Funktion `bestellung_anlegen` die `kunden_id` aus dem Login, nie aus dem Browser.
+- **Rechnung und Lieferung:** Ohne abweichende Lieferadresse stehen in `rechnung_…` und `liefer_…` dieselben Angaben. Beide Adressen sind Kopien beim Kauf (siehe „Bewusste Ausnahmen“).
+- **Längenregel:** Alle Namen und Adressfelder höchstens 100 Zeichen (Prüfregel in der Tabelle und in der Funktion).
+- **Versandregel:** 4,90 € pro Bestellung, ab 79,00 € Warenwert versandkostenfrei. Sie steht jetzt an **zwei** Stellen: in `js/warenkorb.js` (nur zur Anzeige) und in der Funktion `bestellung_anlegen` (maßgeblich, rechnet die gespeicherte Summe). Bei einer Änderung beide anpassen.
+- **Nicht** gespeichert: Geburtsdatum aus der Kasse (Datenminimierung), Zahlungsdaten.
+
+### Funktion `bestellung_anlegen` (die einzige Tür für Bestellungen)
+
+Niemand schreibt direkt in `bestellungen` oder `bestellpositionen`, weder Gäste noch Kunden noch der Admin über die Website. Bestellungen entstehen **nur** über diese Datenbank-Funktion. Sie läuft mit erweiterten Rechten (`security definer`) und prüft alles selbst, bevor sie speichert.
+
+| | |
+|---|---|
+| **Wer darf sie aufrufen?** | Besucher ohne Login (`anon`) und Angemeldete (`authenticated`) |
+| **Was schickt der Browser?** | Warenkorb (Produkt-Nr. und Menge), E-Mail, Rechnungsadresse, Lieferadresse (oder „wie Rechnungsadresse“), Zahlungsart |
+| **Was schickt er NICHT?** | Preise, Versand, Summe, Kundennummer, Status. Das bestimmt die Funktion selbst. |
+| **Ergebnis** | Bestellnummer und Gesamtsumme. Sonst nichts (ein Gast kann seine Bestellung danach nicht abrufen). |
+
+**Prüfungen** (schlägt eine fehl, wird nichts gespeichert und eine verständliche Meldung zurückgegeben):
+
+1. Warenkorb: 1 bis 20 verschiedene Produkte, jede Menge 1 bis 10, kein Produkt doppelt.
+2. Nur **aktive** Produkte, die es gibt.
+3. **Preise** kommen aus `produkte.preis_cent`, Versand und Summe rechnet die Funktion.
+4. E-Mail in der Form „etwas@etwas.etwas“, höchstens 254 Zeichen.
+5. Namen und Adressen: Pflicht, Leerzeichen am Rand weg, höchstens 100 Zeichen; PLZ genau 5 Ziffern.
+6. Zahlungsart nur `rechnung` oder `vorkasse`.
+7. `kunden_id` = ID aus dem Login (`auth.uid()`), bei Gästen leer.
+8. **Bremse gegen Massenbestellungen:** höchstens 5 Bestellungen pro E-Mail-Adresse in der letzten Stunde und höchstens 50 Gastbestellungen pro Tag insgesamt.
+
+**Grenze dieses Schutzes:** Die Bremse hält Unfug und einfache Skripte auf, aber keinen gezielten Angriff (z. B. viele wechselnde E-Mail-Adressen). Ein echter Shop bräuchte zusätzlich einen eigenen Server mit Bot-Schutz (CAPTCHA) und Zugriffsbegrenzung. Für den Demo-Shop ist das angemessen.
 
 ### bestellpositionen
 
@@ -126,13 +161,14 @@ Was sich ändern darf, steht einmal. Was **zum Zeitpunkt des Kaufs** galt, wird 
 1. **Preis beim Kauf** (`einzelpreis_cent`): Ändert sich der Produktpreis, bleibt die alte Bestellung richtig.
 2. **Versand und Summe** (`versand_cent`, `gesamt_cent`): Ändert sich die Versandregel, bleibt die alte Summe richtig.
 3. **Lieferadresse** (`liefer_…`): Zieht die Kundin um, zeigt die alte Bestellung weiter die Adresse, an die geliefert wurde.
+4. **Rechnungsadresse und E-Mail** (`rechnung_…`, `email`): wie auf der Rechnung zum Zeitpunkt des Kaufs. Bei Gästen gibt es ohnehin kein Profil, aus dem man sie später holen könnte.
 
 ## Beziehungen und Löschregeln
 
 | Von | Nach | Art | Wenn das Ziel gelöscht wird … |
 |---|---|---|---|
 | `profiles.id` | `auth.users.id` (Login-Konto) | 1 : 1 | **Kaskade**: Profil wird mitgelöscht (klappt nur ohne Bestellungen, siehe nächste Zeile) |
-| `bestellungen.kunden_id` | `profiles.id` | n : 1 | **verhindern**, solange Bestellungen existieren |
+| `bestellungen.kunden_id` | `profiles.id` | n : 0..1 (leer = Gast) | **verhindern**, solange Bestellungen existieren |
 | `bestellpositionen.bestellung_id` | `bestellungen.id` | n : 1 | **Kaskade**: Positionen werden mitgelöscht |
 | `bestellpositionen.produkt_id` | `produkte.id` | n : 1 | **verhindern**; stattdessen `aktiv = falsch` |
 | `set_inhalte.set_id` | `produkte.id` | n : 1 | **Kaskade**: Set-Einträge werden mitgelöscht |
@@ -147,7 +183,7 @@ Zwei n : m-Beziehungen werden über Zwischentabellen aufgelöst:
 
 ```mermaid
 erDiagram
-    profiles ||--o{ bestellungen : "gibt auf"
+    profiles |o--o{ bestellungen : "gibt auf"
     bestellungen ||--|{ bestellpositionen : "enthält"
     produkte ||--o{ bestellpositionen : "steckt in"
     produkte ||--o{ set_inhalte : "ist Set mit"
@@ -168,10 +204,17 @@ erDiagram
 
     bestellungen {
         bigint id PK "ab 1001"
-        uuid kunden_id FK
+        uuid kunden_id FK "leer = Gast"
+        text email
         timestamptz bestellt_am
         text status "eingegangen, versendet, storniert"
         text zahlungsart "rechnung, vorkasse"
+        text rechnung_vorname
+        text rechnung_nachname
+        text rechnung_strasse
+        text rechnung_hausnummer
+        text rechnung_plz
+        text rechnung_ort
         text liefer_vorname
         text liefer_nachname
         text liefer_strasse
@@ -224,7 +267,7 @@ erDiagram
 
 | Linie | Von links gelesen | Von rechts gelesen |
 |---|---|---|
-| profiles – bestellungen | Ein Profil gibt **keine oder viele** Bestellungen auf. | Jede Bestellung gehört zu **genau einem** Profil. |
+| profiles – bestellungen | Ein Profil gibt **keine oder viele** Bestellungen auf. | Jede Bestellung gehört zu **keinem oder einem** Profil (keins = Gastbestellung). |
 | bestellungen – bestellpositionen | Eine Bestellung hat **eine oder viele** Positionen. | Jede Position gehört zu **genau einer** Bestellung. |
 | produkte – bestellpositionen | Ein Produkt steckt in **keiner oder vielen** Positionen. | Jede Position nennt **genau ein** Produkt. |
 | produkte – set_inhalte („ist Set mit“) | Ein Produkt hat **keine oder viele** Set-Einträge (nur Sets haben welche). | Jeder Set-Eintrag gehört zu **genau einem** Set. |
@@ -242,13 +285,14 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | `set_inhalte` | lesen (nur zu aktiven Produkten) | ebenso | alle lesen, anlegen, ändern, löschen |
 | `produkt_inhaltsstoffe` | lesen (nur zu aktiven Produkten) | ebenso | alle lesen, anlegen, ändern, löschen |
 | `profiles` | – | eigenes lesen; nur Name und Adresse ändern | alle lesen |
-| `bestellungen` | – | eigene lesen | alle lesen |
+| `bestellungen` | – (nicht einmal die eigene Gastbestellung) | eigene lesen | alle lesen |
 | `bestellpositionen` | – | eigene lesen | alle lesen |
+| Funktion `bestellung_anlegen` | aufrufen (Gastbestellung) | aufrufen | aufrufen |
 
 - **RLS** (Row Level Security, Zeilen-Schutz) ist auf allen Tabellen eingeschaltet: Ohne passende Regel sieht niemand eine Zeile.
 - Die Rechte werden **ausdrücklich** mit `grant` vergeben, vorher nimmt `revoke` alle Standardrechte weg. Das Ändern im Profil ist **spaltengenau** erlaubt (nur `vorname`, `nachname`, `strasse`, `hausnummer`, `plz`, `ort`).
 - **Admin** ist, wer in `profiles.rolle` den Wert `admin` hat. Vergeben wird die Rolle nur im SQL Editor.
-- **Bestellen** (Bestellung und Positionen anlegen) kommt in einem späteren Schritt über eine eigene Datenbank-Funktion, die die Preise aus `produkte` nimmt, nicht aus dem Browser. Bis dahin darf niemand über die Website Bestellungen anlegen.
+- **Bestellen** (Bestellung und Positionen anlegen) geht **nur** über die Funktion `bestellung_anlegen` (siehe oben). Auf die Tabellen `bestellungen` und `bestellpositionen` hat niemand ein Schreibrecht (`insert`, `update`, `delete`), auch nicht der Admin über die Website.
 - Produkte werden nie gelöscht, sondern mit `aktiv = falsch` ausgeblendet.
 
 ## Beispieldaten (erfunden, Summen geprüft)
@@ -306,8 +350,9 @@ Profile, Bestellungen und Positionen sind hier nur **Beispiele zum Verständnis*
 | 1001 | Erika Beispiel | 28.11.2026, 10:15 | versendet | rechnung | 0 | 8780 |
 | 1002 | Hanna Muster | 29.11.2026, 18:40 | eingegangen | vorkasse | 490 | 6470 |
 | 1003 | Erika Beispiel | 30.11.2026, 09:05 | eingegangen | rechnung | 0 | 9999 |
+| 1004 | Gast (kunden_id leer), gast@example.org | 03.12.2026, 11:30 | eingegangen | vorkasse | 490 | 3480 |
 
-Lieferadresse jeweils wie im Kundenprofil zum Zeitpunkt des Kaufs.
+Rechnungs- und Lieferadresse bei 1001 bis 1003 wie im Kundenprofil zum Zeitpunkt des Kaufs. Bestellung 1004 ist eine **Gastbestellung** (erfunden): Rechnung an Paula Probe, Probeweg 5, 12345 Musterstadt; Lieferung an dieselbe Adresse.
 
 ### bestellpositionen
 
@@ -317,6 +362,7 @@ Lieferadresse jeweils wie im Kundenprofil zum Zeitpunkt des Kaufs.
 | 1001 | 4 | 1 | 4290 |
 | 1002 | 5 | 2 | 2990 |
 | 1003 | 7 | 1 | 9999 |
+| 1004 | 5 | 1 | 2990 |
 
 ### Nachgerechnet
 
@@ -325,6 +371,7 @@ Lieferadresse jeweils wie im Kundenprofil zum Zeitpunkt des Kaufs.
 | 1001 | 4490 + 4290 = **8780** | ja | 0 | **8780** (87,80 €) |
 | 1002 | 2 × 2990 = **5980** | nein | 490 | **6470** (64,70 €) |
 | 1003 | 1 × 9999 = **9999** | ja | 0 | **9999** (99,99 €) |
+| 1004 | 1 × 2990 = **2990** | nein | 490 | **3480** (34,80 €) |
 
 ## Bewusst weggelassen
 
@@ -335,13 +382,20 @@ Lieferadresse jeweils wie im Kundenprofil zum Zeitpunkt des Kaufs.
 
 ## Offene Fragen
 
-1. **Geburtsdatum in der Kasse:** Das freiwillige Feld in `kasse.html` passt nicht zur Datenminimierung. Entfernen?
-2. **Kunde möchte sein Konto löschen:** Löschen ist verhindert, solange Bestellungen existieren. Wie lange müssen Bestellungen aufbewahrt werden, und was passiert danach? (Im echten Shop mit der Steuerberatung klären.)
-3. **Bestellen über die Website:** Eigene Datenbank-Funktion, die Preise, Versand und Summe selbst berechnet. Kommt in einem späteren Schritt.
+1. **Geburtsdatum in der Kasse:** Das freiwillige Feld in `kasse.html` passt nicht zur Datenminimierung. Es wird nicht gespeichert (auch nicht in Bestellungen). Ganz entfernen?
+2. **Kunde möchte sein Konto löschen:** Löschen ist verhindert, solange Bestellungen existieren. Wie lange müssen Bestellungen aufbewahrt werden, und was passiert danach? Das gilt jetzt auch für **Gastbestellungen** mit Namen, Adresse und E-Mail. (Im echten Shop mit der Steuerberatung und der Datenschutzerklärung klären.)
+3. ~~Bestellen über die Website~~ → geplant als Funktion `bestellung_anlegen` (siehe oben).
 4. **Status ändern durch den Admin** (z. B. „versendet“): stand früher in der Matrix, ist aber noch nicht umgesetzt.
 5. **Statistik:** Die Tabelle für Ereignisse kommt am Donnerstag dazu, ohne Bezug zu Kunden.
 6. **Längenregel für Name und Adresse:** Der Trigger kürzt Namen beim Registrieren auf 100 Zeichen. Ändert jemand sein Profil danach, gibt es noch keine Höchstlänge. Eine Prüfregel (z. B. höchstens 100 Zeichen) in `profiles` ergänzen?
-7. **Rechnungs- und Lieferadresse:** Die Kasse fragt ab 03.12.2026 eine Rechnungsadresse und auf Wunsch eine abweichende Lieferadresse ab. `bestellungen` speichert bisher nur die Lieferadresse (`liefer_…`). Soll die Rechnungsadresse zusätzlich in der Bestellung festgehalten werden (eigene Spalten `rechnung_…`)? Klären, sobald Bestellen über die Website kommt (Frage 3).
+7. ~~Rechnungs- und Lieferadresse~~ → entschieden: eigene Spalten `rechnung_…` in `bestellungen`.
+8. **Schutz vor Bots:** Die Bremse in `bestellung_anlegen` reicht für den Demo-Shop. Ein echter Shop bräuchte einen eigenen Server mit CAPTCHA und Zugriffsbegrenzung.
+9. **Bestätigungs-E-Mail:** Wird nicht verschickt (Demo). Ein echter Shop bräuchte dafür einen E-Mail-Dienst.
+
+### Erledigt (03.12.2026)
+
+- **Bestellen als Gast:** `kunden_id` darf leer sein, neue Spalten `email` und `rechnung_…`, Bestellungen nur über die Funktion `bestellung_anlegen` (Preise, Versand und Summe rechnet die Datenbank).
+- **Adresse aus Registrierung und Kasse** ins Profil (siehe `profiles`).
 
 ### Erledigt (02.12.2026)
 

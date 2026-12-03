@@ -42,8 +42,9 @@
     handbuch/ (Schritt-für-Schritt-Handbuch zum Projekt; nach größeren Änderungen das passende Kapitel ergänzen),
     datenmodell.md (Bauplan der Datenbank: Tabellen, Schlüssel, ER-Diagramm, offene Fragen),
     supabase/ (SQL für Supabase: schema.sql = Tabellen, Prüfregeln, Rechte, RLS und
-    Registrierungs-Trigger; seed.sql = Produktdaten aus js/produkte.js; beide dürfen mehrfach
-    laufen, bei Änderungen an datenmodell.md nachziehen),
+    Registrierungs-Trigger, Funktion bestellung_anlegen; seed.sql = Produktdaten aus js/produkte.js;
+    beide dürfen mehrfach laufen, bei Änderungen an datenmodell.md nachziehen;
+    test_bestellung.sql = Test im SQL Editor, nimmt am Ende alles zurück),
     dokumentation/datenmodell.html (Übersichtsseite zum Datenmodell fürs Onboarding; nicht Teil
     der Website; bei Änderungen an datenmodell.md nachziehen).
 - Datenmodell: Änderungen am Datenmodell (Tabellen, Spalten, Regeln, Beziehungen) immer

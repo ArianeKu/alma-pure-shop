@@ -126,7 +126,7 @@
     <p class="demo-hinweis">
       <strong>Demo-Shop:</strong> Alma Pure ist ein erfundener Übungsshop. Es gibt keine echten Bestellungen,
       und alle Personen in den Beispielen sind erfunden.
-      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 02.12.2026.
+      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 03.12.2026.
       Umgesetzt für Supabase in <code>supabase/schema.sql</code>, Produktdaten in <code>supabase/seed.sql</code>.
     </p>
   </header>
@@ -145,7 +145,7 @@
         <title id="diagramm-titel">ER-Diagramm des Datenmodells von Alma Pure</title>
         <desc id="diagramm-text">
           Sechs Tabellen: profiles, bestellungen, bestellpositionen, produkte, set_inhalte und produkt_inhaltsstoffe.
-          Ein Profil gibt keine oder viele Bestellungen auf; jede Bestellung gehört zu genau einem Profil.
+          Ein Profil gibt keine oder viele Bestellungen auf; jede Bestellung gehört zu keinem oder einem Profil (keins = Gastbestellung).
           Eine Bestellung enthält eine oder viele Bestellpositionen; jede Position gehört zu genau einer Bestellung.
           Ein Produkt steckt in keiner oder vielen Bestellpositionen; jede Position nennt genau ein Produkt.
           Über set_inhalte ist ein Set-Produkt mit den Produkten verbunden, die es enthält.
@@ -176,13 +176,13 @@
         </defs>
 
         <!-- Linien zuerst, damit die Kästen darüber liegen -->
-        <!-- profiles – bestellungen: genau eins / keins oder viele -->
-        <path class="beziehung" d="M260 110 H360" marker-start="url(#genau-eins)" marker-end="url(#keins-oder-viele)"/>
+        <!-- profiles – bestellungen: keins oder eins (Gast) / keins oder viele -->
+        <path class="beziehung" d="M260 110 H360" marker-start="url(#keins-oder-eins)" marker-end="url(#keins-oder-viele)"/>
         <text class="beschriftung" x="310" y="100" text-anchor="middle">gibt auf</text>
 
         <!-- bestellungen – bestellpositionen: genau eins / eins oder viele -->
-        <path class="beziehung" d="M505 296 V420" marker-start="url(#genau-eins)" marker-end="url(#eins-oder-viele)"/>
-        <text class="beschriftung" x="515" y="363">enthält</text>
+        <path class="beziehung" d="M505 348 V420" marker-start="url(#genau-eins)" marker-end="url(#eins-oder-viele)"/>
+        <text class="beschriftung" x="515" y="390">enthält</text>
 
         <!-- produkte – bestellpositionen: genau eins / keins oder viele -->
         <path class="beziehung" d="M780 270 V496 H650" marker-start="url(#genau-eins)" marker-end="url(#keins-oder-viele)"/>
@@ -223,21 +223,24 @@
 
         <!-- Tabelle bestellungen -->
         <g transform="translate(360 40)">
-          <rect class="box" width="290" height="256"/>
+          <rect class="box" width="290" height="308"/>
           <rect class="kopf" width="290" height="40"/>
           <text class="titel" x="12" y="27">bestellungen</text>
           <rect class="streifen" x="1" y="66" width="288" height="26"/>
           <rect class="streifen" x="1" y="118" width="288" height="26"/>
           <rect class="streifen" x="1" y="170" width="288" height="26"/>
           <rect class="streifen" x="1" y="222" width="288" height="26"/>
+          <rect class="streifen" x="1" y="274" width="288" height="26"/>
           <text class="spalte" x="12" y="62">id (ab 1001)</text><text class="schluessel" x="278" y="62" text-anchor="end">PK</text>
-          <text class="spalte" x="12" y="88">kunden_id</text><text class="schluessel" x="278" y="88" text-anchor="end">FK</text>
-          <text class="spalte" x="12" y="114">bestellt_am</text>
-          <text class="spalte" x="12" y="140">status</text>
-          <text class="spalte" x="12" y="166">zahlungsart</text>
-          <text class="spalte" x="12" y="192">liefer_… (6 Spalten)</text>
-          <text class="spalte" x="12" y="218">versand_cent</text>
-          <text class="spalte" x="12" y="244">gesamt_cent</text>
+          <text class="spalte" x="12" y="88">kunden_id (leer = Gast)</text><text class="schluessel" x="278" y="88" text-anchor="end">FK</text>
+          <text class="spalte" x="12" y="114">email</text>
+          <text class="spalte" x="12" y="140">bestellt_am</text>
+          <text class="spalte" x="12" y="166">status</text>
+          <text class="spalte" x="12" y="192">zahlungsart</text>
+          <text class="spalte" x="12" y="218">rechnung_… (6 Spalten)</text>
+          <text class="spalte" x="12" y="244">liefer_… (6 Spalten)</text>
+          <text class="spalte" x="12" y="270">versand_cent</text>
+          <text class="spalte" x="12" y="296">gesamt_cent</text>
         </g>
 
         <!-- Tabelle produkte -->
@@ -344,7 +347,7 @@
           <tr><th scope="col">Linie</th><th scope="col">In die eine Richtung</th><th scope="col">In die andere Richtung</th></tr>
         </thead>
         <tbody>
-          <tr><td>profiles – bestellungen</td><td>Ein Profil gibt <strong>keine oder viele</strong> Bestellungen auf.</td><td>Jede Bestellung gehört zu <strong>genau einem</strong> Profil.</td></tr>
+          <tr><td>profiles – bestellungen</td><td>Ein Profil gibt <strong>keine oder viele</strong> Bestellungen auf.</td><td>Jede Bestellung gehört zu <strong>keinem oder einem</strong> Profil (keins = Gastbestellung).</td></tr>
           <tr><td>bestellungen – bestellpositionen</td><td>Eine Bestellung hat <strong>eine oder viele</strong> Positionen.</td><td>Jede Position gehört zu <strong>genau einer</strong> Bestellung.</td></tr>
           <tr><td>produkte – bestellpositionen</td><td>Ein Produkt steckt in <strong>keiner oder vielen</strong> Positionen.</td><td>Jede Position nennt <strong>genau ein</strong> Produkt.</td></tr>
           <tr><td>produkte – set_inhalte („ist Set mit“)</td><td>Ein Produkt hat <strong>keine oder viele</strong> Set-Einträge (nur Sets haben welche).</td><td>Jeder Set-Eintrag gehört zu <strong>genau einem</strong> Set.</td></tr>
@@ -444,19 +447,22 @@
 
       <article class="karte">
         <h3><code>bestellungen</code></h3>
-        <p class="zweck">Eine Zeile pro Bestellung: wer, wann, Zahlungsart, Status. Wie ein Beleg hält sie fest, was beim Kauf galt:
-          Lieferadresse, Versand und Gesamtsumme.</p>
+        <p class="zweck">Eine Zeile pro Bestellung: wer (Kundenkonto oder Gast), wann, Zahlungsart, Status. Wie ein Beleg hält sie fest, was beim Kauf galt:
+          E-Mail, Rechnungs- und Lieferadresse, Versand und Gesamtsumme. Angelegt wird sie nur über die Funktion
+          <code>bestellung_anlegen</code>, die Preise, Versand und Summe selbst aus der Datenbank berechnet.</p>
         <details>
           <summary>Alle Spalten anzeigen</summary>
           <div class="tabelle-wrap"><table>
             <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
             <tbody>
               <tr><td>id</td><td>bigint</td><td>Primärschlüssel, fortlaufend ab 1001</td><td>1001</td></tr>
-              <tr><td>kunden_id</td><td>uuid</td><td>verweist auf profiles; Pflicht; Löschen des Profils verhindert</td><td>3f8c…0f47</td></tr>
+              <tr><td>kunden_id</td><td>uuid</td><td>verweist auf profiles; <strong>leer = Gastbestellung</strong>; Löschen des Profils verhindert</td><td>3f8c…0f47</td></tr>
+              <tr><td>email</td><td>text</td><td>Pflicht; Form etwas@etwas.etwas; höchstens 254 Zeichen</td><td>erika@example.org</td></tr>
               <tr><td>bestellt_am</td><td>timestamptz</td><td>Standard: jetzt</td><td>28.11.2026, 10:15</td></tr>
               <tr><td>status</td><td>text</td><td>eingegangen, versendet, storniert</td><td>eingegangen</td></tr>
               <tr><td>zahlungsart</td><td>text</td><td>rechnung, vorkasse</td><td>rechnung</td></tr>
-              <tr><td>liefer_vorname … liefer_ort</td><td>text</td><td>Pflicht; Kopie der Adresse beim Kauf</td><td>Erika … Dresden</td></tr>
+              <tr><td>rechnung_vorname … rechnung_ort</td><td>text</td><td>Pflicht; Kopie der Rechnungsadresse beim Kauf; höchstens 100 Zeichen</td><td>Erika … Dresden</td></tr>
+              <tr><td>liefer_vorname … liefer_ort</td><td>text</td><td>Pflicht; Kopie der Lieferadresse beim Kauf; höchstens 100 Zeichen</td><td>Erika … Dresden</td></tr>
               <tr><td>versand_cent</td><td>integer</td><td>4,90 € oder 0 € ab 79 € Warenwert</td><td>0</td></tr>
               <tr><td>gesamt_cent</td><td>integer</td><td>Warenwert plus Versand</td><td>8780</td></tr>
             </tbody>
@@ -495,7 +501,7 @@
           <tr><td>Geld in Cent als ganze Zahl (<code>4490</code> statt <code>44.90</code>)</td><td>keine Rundungsfehler</td></tr>
           <tr><td>Zeit mit Zeitzone (<code>timestamptz</code>)</td><td>Der Zeitpunkt stimmt auch über die Sommerzeit hinweg.</td></tr>
           <tr><td>Postleitzahl als Text</td><td><code>01099</code> behält die führende Null.</td></tr>
-          <tr><td>Preis, Versand, Summe und Lieferadresse werden beim Kauf festgehalten</td><td>Alte Bestellungen bleiben richtig, auch wenn sich Preise, Regeln oder Adressen ändern.</td></tr>
+          <tr><td>Preis, Versand, Summe, Rechnungs- und Lieferadresse werden beim Kauf festgehalten</td><td>Alte Bestellungen bleiben richtig, auch wenn sich Preise, Regeln oder Adressen ändern.</td></tr>
           <tr><td>Produkte und Profile mit Bestellungen werden nicht gelöscht</td><td>Sonst würden alte Bestellungen unvollständig.</td></tr>
           <tr><td>Keine Passwörter, kein Geburtsdatum, keine Zahlungsdaten</td><td>Datenminimierung und Sicherheit</td></tr>
         </tbody>
@@ -518,13 +524,15 @@
           <tr><td>produkte</td><td>aktive lesen</td><td>aktive lesen</td><td>alle lesen, anlegen, ändern (nicht löschen)</td></tr>
           <tr><td>set_inhalte, produkt_inhaltsstoffe</td><td>lesen (nur zu aktiven Produkten)</td><td>ebenso</td><td>alle lesen, anlegen, ändern, löschen</td></tr>
           <tr><td>profiles</td><td>–</td><td>eigenes lesen; nur Name und Adresse ändern</td><td>alle lesen</td></tr>
-          <tr><td>bestellungen, bestellpositionen</td><td>–</td><td>eigene lesen</td><td>alle lesen</td></tr>
+          <tr><td>bestellungen, bestellpositionen</td><td>– (auch die eigene Gastbestellung nicht)</td><td>eigene lesen</td><td>alle lesen</td></tr>
+          <tr><td>Funktion bestellung_anlegen</td><td>aufrufen (Gastbestellung)</td><td>aufrufen</td><td>aufrufen</td></tr>
         </tbody>
       </table>
     </div>
     <p class="einleitung">
-      Bestellen über die Website kommt in einem späteren Schritt: über eine eigene Datenbank-Funktion,
-      die Preise aus <code>produkte</code> nimmt und nicht aus dem Browser.
+      Bestellen geht nur über die Funktion <code>bestellung_anlegen</code>, auch als Gast ohne Konto. Niemand schreibt direkt
+      in die Tabellen. Die Funktion prüft alle Angaben, nimmt die Preise aus <code>produkte</code> (nie aus dem Browser),
+      setzt die Kundennummer aus dem Login und bremst Massenbestellungen (5 pro E-Mail und Stunde, 50 Gastbestellungen pro Tag).
     </p>
   </section>
 
