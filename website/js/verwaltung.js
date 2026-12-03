@@ -104,17 +104,18 @@ function zeigeBestellungen(bestellungen) {
   const tabelle = document.getElementById("bestellungen-liste");
   document.getElementById("bestellungen-anzahl").textContent = anzahlText(bestellungen.length, "Bestellung", "Bestellungen");
   if (bestellungen.length === 0) {
-    return zeigeLeer(tabelle, 5, "Noch keine Bestellungen. Die Kasse speichert im Demo-Shop bisher keine Bestellungen in der Datenbank.");
+    return zeigeLeer(tabelle, 6, "Noch keine Bestellungen.");
   }
 
   bestellungen.forEach(function (b) {
     fuegeZeileAn(tabelle, [
       String(b.id),
       alsDatum(b.bestellt_am),
+      b.kunden_id ? "Kundenkonto" : "Gast",   // keine Kundennummer = Gastbestellung
       b.status,
       b.liefer_plz + " " + b.liefer_ort,
       centAlsEuro(b.gesamt_cent)
-    ], [4]);
+    ], [5]);
   });
 }
 
@@ -163,7 +164,7 @@ async function ladeVerwaltung() {
       .select("id, name, kategorie, preis_cent, aktiv")
       .order("id", { ascending: true }),
     verbindung.from("bestellungen")
-      .select("id, bestellt_am, status, liefer_plz, liefer_ort, gesamt_cent")
+      .select("id, bestellt_am, kunden_id, status, liefer_plz, liefer_ort, gesamt_cent")
       .order("bestellt_am", { ascending: false })
   ]);
 

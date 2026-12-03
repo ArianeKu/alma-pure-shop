@@ -15,7 +15,8 @@ Jetzt arbeiten Registrierung, Kundenkonto und Kasse zusammen:
 | Kasse, als Gast | alle Felder leer, es wird **nichts** gespeichert |
 | Kasse, Lieferadresse | Checkbox „Lieferadresse entspricht der Rechnungsadresse“; ohne Haken erscheint eine **abweichende Lieferadresse** |
 
-Die Bestellung selbst wird weiterhin **nicht** gespeichert: Es ist ein Demo-Shop.
+Die Bestellung selbst wurde zu diesem Zeitpunkt noch **nicht** gespeichert. Das kam später in
+[Kapitel 17](17_bestellen_als_gast.md).
 
 ## Zuerst das Datenmodell
 
@@ -27,8 +28,8 @@ Straße, Hausnummer, PLZ und Ort schon. Neu sind nur Regeln:
 - Die Kasse speichert bei Angemeldeten Name und Rechnungsadresse im Profil.
 - Die abweichende Lieferadresse kommt **nicht** ins Profil, und von Gästen wird nichts gespeichert
   (Datenminimierung: nur speichern, was wirklich gebraucht wird).
-- Offen bleibt Frage 7 in `datenmodell.md`: Soll eine Bestellung später auch die Rechnungsadresse
-  festhalten? Das klärt sich, wenn Bestellungen in die Datenbank kommen.
+- Offen blieb Frage 7 in `datenmodell.md`: Soll eine Bestellung auch die Rechnungsadresse
+  festhalten? Geklärt in [Kapitel 17](17_bestellen_als_gast.md): ja, als Kopie beim Kauf.
 
 ## Schritt A: Freiwillige Adresse bei der Registrierung
 

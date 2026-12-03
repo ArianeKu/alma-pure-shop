@@ -35,6 +35,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 14 | [Kundenkonto: Registrieren, Anmelden, Mein Konto (Tag 48)](14_kundenkonto.md) | Supabase Auth, Profil per Trigger, Adresse ändern, Abmelden, Einstellungen in Supabase |
 | 15 | [Adresse, Kasse und Lieferadresse (Tag 49)](15_adresse_kasse_lieferadresse.md) | Freiwillige Adresse, Kasse füllt Kontodaten aus, abweichende Lieferadresse per Checkbox |
 | 16 | [Verwaltung, Prüfen und Veröffentlichen (Tag 49)](16_verwaltung_und_veroeffentlichen.md) | Admin-Rolle, Verwaltungsseite, Prüfung vor dem Push, Online-Test als Besucher |
+| 17 | [Bestellen als Gast (Tag 49, Bonus)](17_bestellen_als_gast.md) | Bestellungen in der Datenbank, Funktion `bestellung_anlegen`, Test im SQL Editor, Spalte „Bestellt als“ |
 
 ## Ablauf auf einen Blick
 
@@ -46,6 +47,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → Kundenkonto (Registrieren, Anmelden, Mein Konto mit Supabase Auth)
    → Adresse in Registrierung und Kasse, abweichende Lieferadresse
    → Verwaltung für Admins → alles prüfen → veröffentlichen und online testen
+   → Bestellen als Gast (Bestellungen über eine Datenbank-Funktion speichern)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)
@@ -62,6 +64,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 01.12.2026 | Datenmodell mit ER-Diagramm (`datenmodell.md`) |
 | 02.12.2026 | SQL für Supabase, Website lädt Produktdaten aus der Datenbank, Kundenkonto |
 | 03.12.2026 | Freiwillige Adresse, Kasse mit Kontodaten und Lieferadresse, Verwaltung für Admins, veröffentlicht |
+| 03.12.2026 | Bestellen als Gast: Funktion `bestellung_anlegen`, Kasse speichert Bestellungen |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

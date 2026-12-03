@@ -1,6 +1,6 @@
 # 16. Verwaltung, Prüfen und Veröffentlichen (Tag 49)
 
-[← Adresse, Kasse und Lieferadresse](15_adresse_kasse_lieferadresse.md) · [Übersicht](README.md)
+[← Adresse, Kasse und Lieferadresse](15_adresse_kasse_lieferadresse.md) · [Übersicht](README.md) · [Bestellen als Gast →](17_bestellen_als_gast.md)
 
 ## Die Idee
 
@@ -107,4 +107,4 @@ SQL Editor oder in einem eigenen Testprojekt.
 - Warum durchsucht man vor dem Veröffentlichen auch die alten Commits?
 - Was bedeutet der Fehler `42501`, und warum ist er beim Besucher-Test ein gutes Zeichen?
 
-[← Adresse, Kasse und Lieferadresse](15_adresse_kasse_lieferadresse.md) · [Übersicht](README.md)
+[← Adresse, Kasse und Lieferadresse](15_adresse_kasse_lieferadresse.md) · [Übersicht](README.md) · [Bestellen als Gast →](17_bestellen_als_gast.md)

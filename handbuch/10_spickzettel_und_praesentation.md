@@ -44,6 +44,9 @@
 | Felder rutschen neben die Überschrift einer Feldgruppe | direkt nach `legend` steht ein verstecktes Element | CSS-Regel `legend + [hidden] + * { clear: both; }` (Kapitel 15) |
 | Kasse zeigt E-Mail, aber keinen Namen | Testkonto im Dashboard mit *Add user* angelegt, Profil ohne Namen | einmal mit Namen bestellen oder Konto über `registrieren.html` anlegen |
 | Verwaltung zeigt „Kein Zugriff“ | Konto hat die Rolle „kunde“ | im SQL Editor `rolle = 'admin'` setzen (Kapitel 16) |
+| `test_bestellung.sql` zeigt „Failed … ERROR P0001: TESTERGEBNIS“ | gewollt: der Test nimmt am Ende alles zurück | in der Meldung nach 7 × „ok“ schauen (Kapitel 17) |
+| Bestellnummern haben Lücken (z. B. 1001 fehlt) | eine Nummer wird auch bei zurückgenommenen Versuchen verbraucht | harmlos, nichts tun |
+| Kasse meldet „Bitte wählen Sie je Produkt eine Menge von 1 bis 10.“ | die Datenbank hat die Bestellung abgelehnt | Warenkorb prüfen; nichts wurde gespeichert |
 
 ## Begriffe
 
@@ -71,6 +74,9 @@
 | **Normalisierung** | Daten so verteilen, dass jede Information nur an einer Stelle steht |
 | **ER-Diagramm** | gezeichneter Bauplan der Datenbank: Kästen (Tabellen) und Linien (Beziehungen) |
 | **Kaskade** | Löschen wird weitergegeben, z. B. Bestellung weg → Positionen weg |
+| **RPC** | „Remote Procedure Call“: eine Funktion in der Datenbank vom Browser aus aufrufen, z. B. `rpc("bestellung_anlegen")` |
+| **security definer** | Datenbank-Funktion läuft mit den Rechten ihres Besitzers, nicht mit denen des Aufrufers |
+| **Gastbestellung** | Bestellung ohne Kundenkonto, `kunden_id` ist leer |
 
 ## Fragen zum Üben für die Präsentation
 
