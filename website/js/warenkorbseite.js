@@ -76,7 +76,7 @@ function zeigeWarenkorb() {
       <p class="wk-rechnung-zeile"><span>Versand</span> <span>${versand > 0 ? formatPreis(versand) : "kostenlos"}</span></p>
       <p class="wk-versand-hinweis">${versandHinweis}</p>
       <p class="wk-gesamt-zeile"><span>Gesamtsumme</span> <strong>${formatPreis(gesamt)}</strong></p>
-      <p class="wk-hinweis">inkl. MwSt. Demo-Shop: Es wird nichts bestellt und nichts bezahlt.</p>
+      <p class="wk-hinweis">inkl. MwSt. Demo-Shop: Es wird nichts verschickt und nichts bezahlt.</p>
       <!-- Weiter zur Kasse: Dort folgen Name, Adresse und Zahlungsart (kasse.html) -->
       ${zurKasse}
     </div>`;

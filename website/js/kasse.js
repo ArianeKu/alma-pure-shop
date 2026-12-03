@@ -1,5 +1,5 @@
 // js/kasse.js
-// Skript der Seite kasse.html: Bestellübersicht, Formular prüfen, Demo-Bestätigung.
+// Skript der Seite kasse.html: Bestellübersicht, Formular prüfen, Bestellung speichern, Bestätigung.
 // (Stand früher direkt im HTML. Wegen der Content-Security-Policy liegen
 //  Skripte jetzt nur noch in eigenen Dateien.)
 // Braucht vorher: produkte.js, warenkorb.js, formular.js, vendor/supabase-js-2.119.0.js,
@@ -11,8 +11,10 @@
 //   - Angemeldet: Name, E-Mail und Adresse aus dem Kundenkonto werden eingetragen.
 //     Nach der Bestellung werden Name und Rechnungsadresse im Konto gespeichert (Tabelle profiles),
 //     damit sie beim nächsten Mal schon ausgefüllt ist.
-//   - Gast: Alle Felder sind leer, und es wird nichts gespeichert.
-//   Die Bestellung selbst wird in beiden Fällen NICHT gespeichert (Demo-Shop).
+//   - Gast: Alle Felder sind leer. Im Kundenkonto wird nichts gespeichert (es gibt keins).
+//   Die Bestellung selbst wird in beiden Fällen als Testbestellung in der Datenbank
+//   gespeichert, über die Funktion bestellung_anlegen (seit 03.12.2026, Bestellen als Gast).
+//   Verschickt und bezahlt wird nichts (Demo-Shop).
 
 const bereich = document.getElementById("kasse-inhalt");
 const formular = document.getElementById("kasse-formular");
@@ -100,15 +102,29 @@ const regeln = [
   { id: "zahlung-gruppe", pruefe: function (wert) { return wert ? "" : "Bitte wählen Sie eine Zahlungsart."; } }
 ];
 
-// ---------- 3. Bestätigung nach dem Abschicken ----------
-// Die Bestellung wird nicht gesendet. Wir zeigen die Angaben an und leeren den Warenkorb.
-// Geliefert wird an die Rechnungsadresse oder, falls eingetragen, an die abweichende Lieferadresse.
-// Nur bei Angemeldeten werden Name und Rechnungsadresse im Kundenkonto gespeichert
-// (die abweichende Lieferadresse nicht, siehe datenmodell.md).
-function zeigeBestaetigung() {
-  if (bestellenGesperrt) return;   // Sicherheitsnetz, der Button ist dann ohnehin gesperrt
+// ---------- 3. Bestellung abschicken (an die Datenbank) ----------
+// Ablauf nach dem Klick (die Felder sind schon geprüft, siehe Abschnitt 4):
+//   1. Angaben aus dem Formular lesen.
+//   2. An die Datenbank-Funktion "bestellung_anlegen" schicken. Sie prüft alles noch
+//      einmal, nimmt die Preise aus der Datenbank und speichert die Bestellung.
+//      Wir schicken KEINE Preise und KEINE Kundennummer mit (siehe datenmodell.md).
+//   3a. Klappt es: Warenkorb leeren, Bestätigung mit der echten Bestellnummer zeigen.
+//   3b. Klappt es nicht: Meldung unter dem Button, Warenkorb und Angaben bleiben erhalten.
+// Das Geburtsdatum wird NICHT mitgeschickt (Datenminimierung).
 
-  // Name und Adresse JETZT auslesen: Gleich wird das Formular durch die Bestätigung ersetzt
+// Die Zahlungsart heißt im Formular anders als in der Datenbank
+const ZAHLUNGSARTEN = {
+  "Rechnung": "rechnung",
+  "Vorkasse (Überweisung)": "vorkasse"
+};
+
+// Verhindert, dass ein Doppelklick zwei Bestellungen anlegt
+let wirdGesendet = false;
+
+async function bestellen() {
+  if (bestellenGesperrt || wirdGesendet) return;   // Sicherheitsnetz
+
+  // 1. Angaben JETZT auslesen: Nach dem Erfolg wird das Formular durch die Bestätigung ersetzt
   const vorname = wertVon(formular.vorname);
   const nachname = wertVon(formular.nachname);
   const adresse = {
@@ -117,10 +133,11 @@ function zeigeBestaetigung() {
     plz: wertVon(formular.plz),
     ort: wertVon(formular.ort)
   };
+  const rechnungsadresse = Object.assign({ vorname: vorname, nachname: nachname }, adresse);
 
-  // Lieferadresse: Haken gesetzt = Rechnungsadresse, sonst die abweichende Lieferadresse
+  // Lieferadresse: Haken gesetzt = wie Rechnungsadresse (an die Datenbank: null)
   const lieferAbweichend = !lieferungGleich.checked;
-  const lieferung = lieferAbweichend
+  const lieferadresse = lieferAbweichend
     ? {
         vorname: wertVon(document.getElementById("liefer-vorname")),
         nachname: wertVon(document.getElementById("liefer-nachname")),
@@ -129,44 +146,103 @@ function zeigeBestaetigung() {
         plz: wertVon(document.getElementById("liefer-plz")),
         ort: wertVon(document.getElementById("liefer-ort"))
       }
-    : Object.assign({ vorname: vorname, nachname: nachname }, adresse);
+    : null;
+
+  const angaben = {
+    rechnungsadresse: rechnungsadresse,
+    lieferadresse: lieferadresse,
+    email: wertVon(formular.email),
+    zahlungText: wertVon(document.getElementById("zahlung-gruppe")),   // z. B. "Rechnung"
+    land: formular.land.value,
+    lieferLand: document.getElementById("liefer-land").value,
+    geburtsdatum: wertVon(formular.geburtsdatum),
+    anzahl: anzahlImWarenkorb()
+  };
+
+  // Warenkorb aktuell aus dem Browser lesen: nur Produkt-Nr. und Menge, keine Preise
+  const warenkorb = ladeWarenkorb()
+    .filter(function (e) { return findeProdukt(e.id); })
+    .map(function (e) { return { produkt_id: e.id, menge: e.menge }; });
+
+  // 2. Senden. Der Button zeigt solange "Bestellung wird gesendet …" und ist gesperrt.
+  const button = formular.querySelector('button[type="submit"]');
+  wirdGesendet = true;
+  setzeWartend(button, true, "Bestellung wird gesendet …");
+  meldung.textContent = "";
+
+  try {
+    const antwort = await holeKontoVerbindung().rpc("bestellung_anlegen", {
+      warenkorb: warenkorb,
+      email_adresse: angaben.email,
+      rechnungsadresse: rechnungsadresse,
+      lieferadresse: lieferadresse,
+      zahlungsweise: ZAHLUNGSARTEN[angaben.zahlungText]
+    });
+    if (antwort.error) throw antwort.error;
+
+    // 3a. Geschafft: Die Datenbank hat die Bestellung gespeichert
+    leereWarenkorb();
+    zeigeBestaetigung(angaben, antwort.data);
+  } catch (fehler) {
+    // 3b. Nicht geschafft: Nichts wurde gespeichert, der Warenkorb bleibt, wie er ist
+    console.warn("Bestellung konnte nicht gespeichert werden:", fehler);
+    wirdGesendet = false;
+    setzeWartend(button, false);
+    meldung.textContent = bestellfehlerAufDeutsch(fehler);
+  }
+}
+
+// Macht aus einem Fehler einen verständlichen Satz.
+// Code "P0001" = eine Meldung, die unsere Funktion bestellung_anlegen selbst formuliert hat
+// (z. B. "Bitte wählen Sie je Produkt eine Menge von 1 bis 10."). Die zeigen wir direkt an.
+function bestellfehlerAufDeutsch(fehler) {
+  const zusatz = " Ihr Warenkorb und Ihre Angaben sind erhalten geblieben.";
+  if (fehler && fehler.code === "P0001" && fehler.message) {
+    return fehler.message + zusatz;
+  }
+  const keineVerbindung = fehler && (fehler.name === "TypeError" || String(fehler.message).includes("Failed to fetch"));
+  if (keineVerbindung) {
+    return "Ihre Bestellung konnte gerade nicht gesendet werden. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal." + zusatz;
+  }
+  return "Ihre Bestellung konnte gerade nicht gespeichert werden. Bitte versuchen Sie es später noch einmal." + zusatz;
+}
+
+// ---------- 3c. Bestätigung zeigen ----------
+// Bestellnummer und Summe kommen aus der Datenbank (nicht aus dem Browser).
+// Nur bei Angemeldeten werden danach Name und Rechnungsadresse im Kundenkonto gespeichert
+// (die abweichende Lieferadresse nicht, siehe datenmodell.md).
+function zeigeBestaetigung(angaben, ergebnis) {
+  const r = angaben.rechnungsadresse;
+  const l = angaben.lieferadresse;
+  const gesamt = ergebnis.gesamt_cent / 100;   // Cent -> Euro
 
   // schuetzeText: Eingaben werden als reiner Text angezeigt, nie als Code
-  const name = schuetzeText(vorname + " " + nachname);
-  const geburtsdatum = wertVon(formular.geburtsdatum);
-  const anzahl = anzahlImWarenkorb();
-  const warenwert = berechneSumme();
-  const gesamt = warenwert + berechneVersand(warenwert);
-  const nummer = "DEMO-" + Math.floor(1000 + Math.random() * 9000);   // erfundene Bestellnummer
-
-  leereWarenkorb();
-
   bereich.innerHTML = `
     <div class="wk-leer wk-bestaetigung">
       <h2 id="bestaetigung-titel" tabindex="-1">Vielen Dank für Ihre Demo-Bestellung</h2>
-      <p>Ihre Bestellnummer: <strong>${nummer}</strong></p>
-      <p>${anzahl} Artikel, Gesamtsumme ${formatPreis(gesamt)} inkl. MwSt. und Versand.<br>
-        Zahlungsart: ${schuetzeText(wertVon(document.getElementById("zahlung-gruppe")))}</p>
+      <p>Ihre Bestellnummer: <strong>${schuetzeText(ergebnis.bestellnummer)}</strong></p>
+      <p>${angaben.anzahl} Artikel, Gesamtsumme ${formatPreis(gesamt)} inkl. MwSt. und Versand.<br>
+        Zahlungsart: ${schuetzeText(angaben.zahlungText)}</p>
       <div class="bestaetigung-adresse">
-        <h3>${lieferAbweichend ? "Rechnungsadresse" : "Rechnungs- und Lieferadresse"}</h3>
-        <p>${name}<br>
-          ${schuetzeText(adresse.strasse)} ${schuetzeText(adresse.hausnummer)}<br>
-          ${schuetzeText(adresse.plz)} ${schuetzeText(adresse.ort)}<br>
-          ${schuetzeText(formular.land.value)}</p>
-        ${lieferAbweichend ? `
+        <h3>${l ? "Rechnungsadresse" : "Rechnungs- und Lieferadresse"}</h3>
+        <p>${schuetzeText(r.vorname + " " + r.nachname)}<br>
+          ${schuetzeText(r.strasse)} ${schuetzeText(r.hausnummer)}<br>
+          ${schuetzeText(r.plz)} ${schuetzeText(r.ort)}<br>
+          ${schuetzeText(angaben.land)}</p>
+        ${l ? `
         <h3>Lieferadresse</h3>
-        <p>${schuetzeText(lieferung.vorname + " " + lieferung.nachname)}<br>
-          ${schuetzeText(lieferung.strasse)} ${schuetzeText(lieferung.hausnummer)}<br>
-          ${schuetzeText(lieferung.plz)} ${schuetzeText(lieferung.ort)}<br>
-          ${schuetzeText(document.getElementById("liefer-land").value)}</p>` : ""}
-        <p>E-Mail: ${schuetzeText(wertVon(formular.email))}
-          ${geburtsdatum ? "<br>Geburtsdatum: " + geburtsdatum.split("-").reverse().join(".") : ""}</p>
+        <p>${schuetzeText(l.vorname + " " + l.nachname)}<br>
+          ${schuetzeText(l.strasse)} ${schuetzeText(l.hausnummer)}<br>
+          ${schuetzeText(l.plz)} ${schuetzeText(l.ort)}<br>
+          ${schuetzeText(angaben.lieferLand)}</p>` : ""}
+        <p>E-Mail: ${schuetzeText(angaben.email)}
+          ${angaben.geburtsdatum ? "<br>Geburtsdatum: " + schuetzeText(angaben.geburtsdatum.split("-").reverse().join(".")) + " (nicht gespeichert)" : ""}</p>
       </div>
       ${nutzerId
         ? '<p class="erfolg-text" id="konto-speicher-hinweis" role="status">Ihr Name und Ihre Adresse werden in Ihrem Kundenkonto gespeichert …</p>'
         : ""}
-      <p>Dies ist ein Demo-Shop: Es wurde nichts bestellt, nichts bezahlt und nichts verschickt. Sie erhalten keine E-Mail.
-        ${nutzerId ? "" : "Ihre Angaben wurden nicht gespeichert."}</p>
+      <p>Ihre Bestellung ist als Testbestellung in unserer Datenbank gespeichert${nutzerId ? "" : " (als Gast, ohne Kundenkonto)"}.
+        Dies ist ein Demo-Shop: Es wird nichts verschickt und nichts bezahlt. Sie erhalten keine E-Mail.</p>
       <a class="button" href="produkte.html">Weiter stöbern</a>
     </div>`;
 
@@ -176,14 +252,7 @@ function zeigeBestaetigung() {
   if (nutzerId) {
     // Name mitspeichern: So ist er beim nächsten Mal auch dann ausgefüllt,
     // wenn das Konto ohne Namen angelegt wurde (z. B. im Supabase-Dashboard)
-    speichereImKonto({
-      vorname: vorname,
-      nachname: nachname,
-      strasse: adresse.strasse,
-      hausnummer: adresse.hausnummer,
-      plz: adresse.plz,
-      ort: adresse.ort
-    });
+    speichereImKonto(r);
   }
 }
 
@@ -236,8 +305,8 @@ lieferungGleich.addEventListener("change", aktualisiereLieferbereich);
 aktualisiereLieferbereich();
 
 // ---------- 4. Abschicken ----------
-// Prüfen, Fehler zeigen, bei Erfolg Bestätigung: alles in js/formular.js
-richteFormularEin(formular, regeln, meldung, zeigeBestaetigung);
+// Prüfen und Fehler zeigen: js/formular.js. Ist alles richtig, wird bestellt (Abschnitt 3).
+richteFormularEin(formular, regeln, meldung, bestellen);
 
 // ---------- 5. Beispieldaten (erfunden) zum schnellen Ausprobieren ----------
 // example.com ist eine Adresse, die es für Beispiele gibt: Sie gehört niemandem.
