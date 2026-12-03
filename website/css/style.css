@@ -501,13 +501,15 @@ button.button { font-family: inherit; cursor: pointer; }
 /* legend: "float" holt die Überschrift in die Karte hinein (sonst sitzt sie auf dem Rand) */
 .formular legend { float: left; width: 100%; padding: 0; margin-bottom: 1rem; font-family: var(--schrift-titel); font-size: 1.35rem; }
 .formular legend + * { clear: both; }
+/* Ist das Element direkt nach der Überschrift versteckt (hidden), beginnt das nächste darunter */
+.formular legend + [hidden] + * { clear: both; }
 
 /* Ein Feld: Beschriftung, evtl. Hinweis, Eingabefeld, evtl. Fehlermeldung */
 .feld { margin-bottom: 1.1rem; }
 .feld:last-child { margin-bottom: 0; }
 .feld label { display: block; font-weight: bold; margin-bottom: .3rem; }
 .feld-hinweis { display: block; font-size: 1rem; margin-bottom: .4rem; }
-.feld input:not([type="radio"]), .feld select, .feld textarea {
+.feld input:not([type="radio"]):not([type="checkbox"]), .feld select, .feld textarea {
   width: 100%; font: inherit; color: var(--text); background: var(--weiss);
   padding: .7rem .85rem; border: 2px solid #767676; border-radius: 8px;   /* grauer Rand: genug Kontrast */
 }
@@ -521,6 +523,10 @@ button.button { font-family: inherit; cursor: pointer; }
 /* Auswahlknöpfe (Zahlungsart): groß genug zum Antippen */
 .feld label.auswahl { display: flex; align-items: center; gap: .75rem; font-weight: normal; padding: .4rem 0; cursor: pointer; }
 .auswahl input { width: 1.3rem; height: 1.3rem; accent-color: var(--salbei-dunkel); flex-shrink: 0; }
+
+/* Kasse: abweichende Lieferadresse (wird über die Checkbox ein- und ausgeblendet, js/kasse.js) */
+.lieferadresse-bereich { border-top: 1px solid var(--salbei); margin-top: 1rem; padding-top: 1.25rem; }
+.lieferadresse-bereich h3 { margin-bottom: 1rem; }
 
 /* Fehler: dunkles Rot (gut lesbar auf Weiß und Creme), Feld rot umrandet */
 /* "input[...]" statt nur "[...]": sonst gewinnt die Regel für den grauen Rand weiter oben */

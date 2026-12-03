@@ -52,7 +52,7 @@
       <div class="container">
         <span class="ueberzeile">Kasse</span>
         <h1 id="seitentitel" tabindex="-1">Ihre Angaben</h1>
-        <p class="einleitung">Damit wir wissen, wohin Ihre Bestellung gehen soll. In diesem Demo-Shop wird nichts bestellt, nichts bezahlt und nichts gespeichert.</p>
+        <p class="einleitung">Damit wir wissen, wohin Ihre Bestellung gehen soll. In diesem Demo-Shop wird nichts bestellt und nichts bezahlt. Sind Sie angemeldet, merken wir uns nur Ihre Adresse für die nächste Bestellung.</p>
       </div>
     </section>
 
@@ -81,7 +81,9 @@
               <button type="button" class="button hell" id="beispieldaten">Beispieldaten einfügen</button>
             </div>
 
-            <p class="wk-hinweis pflicht-hinweis">Alle Felder ohne den Zusatz „freiwillig“ müssen ausgefüllt werden. Sie bestellen als Gast, ein Kundenkonto gibt es in diesem Demo-Shop noch nicht.</p>
+            <p class="wk-hinweis pflicht-hinweis">Alle Felder ohne den Zusatz „freiwillig“ müssen ausgefüllt werden.</p>
+            <!-- Angemeldet oder Gast? Den Text setzt js/kasse.js (wird vorgelesen) -->
+            <p class="wk-hinweis" id="konto-status" role="status">Sie bestellen als Gast. Mit einem <a href="anmelden.html">Kundenkonto</a> sind Ihre Angaben beim nächsten Mal schon ausgefüllt.</p>
 
             <fieldset>
               <legend>Ihre Kontaktdaten</legend>
@@ -111,11 +113,19 @@
             </fieldset>
 
             <fieldset>
-              <legend>Lieferadresse</legend>
+              <legend>Rechnungsadresse</legend>
+              <!-- Nur für Angemeldete ohne gespeicherte Adresse sichtbar (js/kasse.js) -->
+              <p id="adresse-fehlt" hidden>In Ihrem Kundenkonto ist noch keine vollständige Adresse hinterlegt. Bitte ergänzen Sie sie hier. Wir speichern sie für Ihre nächste Bestellung.</p>
 
-              <div class="feld">
-                <label for="strasse">Straße und Hausnummer</label>
-                <input type="text" id="strasse" name="strasse" autocomplete="street-address" required>
+              <div class="feld-reihe feld-reihe-hausnummer">
+                <div class="feld">
+                  <label for="strasse">Straße</label>
+                  <input type="text" id="strasse" name="strasse" autocomplete="address-line1" maxlength="100" required>
+                </div>
+                <div class="feld">
+                  <label for="hausnummer">Hausnummer</label>
+                  <input type="text" id="hausnummer" name="hausnummer" maxlength="100" required>
+                </div>
               </div>
 
               <div class="feld-reihe feld-reihe-plz">
@@ -125,7 +135,7 @@
                 </div>
                 <div class="feld">
                   <label for="ort">Ort</label>
-                  <input type="text" id="ort" name="ort" autocomplete="address-level2" required>
+                  <input type="text" id="ort" name="ort" autocomplete="address-level2" maxlength="100" required>
                 </div>
               </div>
 
@@ -135,6 +145,67 @@
                 <select id="land" name="land" autocomplete="country-name" aria-describedby="land-hinweis">
                   <option>Deutschland</option>
                 </select>
+              </div>
+            </fieldset>
+
+            <!-- LIEFERADRESSE
+                 Checkbox angehakt (Standard): Es wird an die Rechnungsadresse geliefert.
+                 Haken raus: Der Bereich "Abweichende Lieferadresse" erscheint (js/kasse.js).
+                 Seine Felder sind nur Pflicht, solange er sichtbar ist. -->
+            <fieldset>
+              <legend>Lieferadresse</legend>
+
+              <div class="feld">
+                <label class="auswahl">
+                  <input type="checkbox" id="lieferung-gleich" name="lieferung-gleich" checked aria-controls="lieferadresse-bereich">
+                  Lieferadresse entspricht der Rechnungsadresse
+                </label>
+              </div>
+
+              <!-- role="group" + aria-labelledby: Vorleseprogramme nennen beim Betreten den Namen des Bereichs -->
+              <div class="lieferadresse-bereich" id="lieferadresse-bereich" role="group" aria-labelledby="lieferadresse-titel" hidden>
+                <h3 id="lieferadresse-titel">Abweichende Lieferadresse</h3>
+
+                <div class="feld-reihe">
+                  <div class="feld">
+                    <label for="liefer-vorname">Vorname</label>
+                    <input type="text" id="liefer-vorname" name="liefer-vorname" autocomplete="shipping given-name" maxlength="100">
+                  </div>
+                  <div class="feld">
+                    <label for="liefer-nachname">Nachname</label>
+                    <input type="text" id="liefer-nachname" name="liefer-nachname" autocomplete="shipping family-name" maxlength="100">
+                  </div>
+                </div>
+
+                <div class="feld-reihe feld-reihe-hausnummer">
+                  <div class="feld">
+                    <label for="liefer-strasse">Straße</label>
+                    <input type="text" id="liefer-strasse" name="liefer-strasse" autocomplete="shipping address-line1" maxlength="100">
+                  </div>
+                  <div class="feld">
+                    <label for="liefer-hausnummer">Hausnummer</label>
+                    <input type="text" id="liefer-hausnummer" name="liefer-hausnummer" maxlength="100">
+                  </div>
+                </div>
+
+                <div class="feld-reihe feld-reihe-plz">
+                  <div class="feld">
+                    <label for="liefer-plz">Postleitzahl</label>
+                    <input type="text" id="liefer-plz" name="liefer-plz" autocomplete="shipping postal-code" inputmode="numeric" maxlength="5">
+                  </div>
+                  <div class="feld">
+                    <label for="liefer-ort">Ort</label>
+                    <input type="text" id="liefer-ort" name="liefer-ort" autocomplete="shipping address-level2" maxlength="100">
+                  </div>
+                </div>
+
+                <div class="feld">
+                  <label for="liefer-land">Land</label>
+                  <span class="feld-hinweis" id="liefer-land-hinweis">Wir liefern nur innerhalb Deutschlands.</span>
+                  <select id="liefer-land" name="liefer-land" autocomplete="shipping country-name" aria-describedby="liefer-land-hinweis">
+                    <option>Deutschland</option>
+                  </select>
+                </div>
               </div>
             </fieldset>
 
@@ -197,8 +268,9 @@
   <script src="js/vendor/supabase-js-2.119.0.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/datenbank.js"></script>
-  <script src="js/kasse.js"></script>
+  <!-- konto.js vor kasse.js: Die Kasse braucht die Verbindung zum Login-Dienst -->
   <script src="js/konto.js"></script>
+  <script src="js/kasse.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
