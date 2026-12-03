@@ -10,7 +10,7 @@ Hashwert, also unlesbar verschlüsselt). Wir sehen das Passwort nie.
 
 | Seite | Was man dort tut |
 |---|---|
-| `registrieren.html` | Konto anlegen mit Vorname, Nachname, E-Mail-Adresse und Passwort (mindestens 8 Zeichen) |
+| `registrieren.html` | Konto anlegen mit Vorname, Nachname, E-Mail-Adresse und Passwort (mindestens 8 Zeichen); seit Tag 49 auf Wunsch auch mit Adresse (freiwillig, siehe [Kapitel 15](15_adresse_kasse_lieferadresse.md)) |
 | `anmelden.html` | mit E-Mail-Adresse und Passwort anmelden |
 | `konto.html` („Mein Konto“) | Name und E-Mail sehen, Adresse ändern, abmelden |
 
@@ -20,12 +20,12 @@ Im Menü steht **„Anmelden“**, nach dem Anmelden **„Mein Konto“**.
 
 ```
 Formular registrieren.html
-   │  E-Mail + Passwort + Registrierungsangaben (Vorname, Nachname)
+   │  E-Mail + Passwort + Registrierungsangaben (Vorname, Nachname, freiwillig die Adresse)
    ▼
 Supabase Auth legt das Login-Konto an (Tabelle auth.users)
    │
    ▼  Trigger "bei_registrierung_profil_anlegen" (supabase/schema.sql, Kapitel 12)
-Die Datenbank legt automatisch das Profil an (Tabelle profiles: Vorname, Nachname)
+Die Datenbank legt automatisch das Profil an (Tabelle profiles: Vorname, Nachname, Adresse)
 ```
 
 Die Website schreibt beim Registrieren **nichts selbst** in die Tabelle `profiles`. Das erledigt
@@ -98,6 +98,8 @@ Profil heraus. **Die Sicherheit steckt in der Datenbank, nicht im Browser.**
      `http://localhost:8000/**` und `https://arianeku.github.io/alma-pure-shop/**`
 3. **Testkonten** nur mit erfundenen Daten anlegen, z. B. Erika Musterfrau. Angelegte Konten
    stehen unter **Authentication → Users**, das zugehörige Profil im **Table Editor** in `profiles`.
+   Achtung: Ein Konto, das im Dashboard mit **Add user** angelegt wird, hat **keinen Namen** im
+   Profil (es gibt ja keine Registrierungsangaben). Besser über `registrieren.html` anlegen.
 
 ## So testen Sie es selbst
 
@@ -117,4 +119,4 @@ Profil heraus. **Die Sicherheit steckt in der Datenbank, nicht im Browser.**
 - Warum zeigen wir Namen mit `textContent` und nicht mit `innerHTML`?
 - Was passiert, wenn jemand im Browser den Code so ändert, dass er fremde Profile laden will?
 
-[← Die Website spricht mit der Datenbank](13_datenbank_anbindung.md) · [Übersicht](README.md)
+[← Die Website spricht mit der Datenbank](13_datenbank_anbindung.md) · [Übersicht](README.md) · [Adresse, Kasse und Lieferadresse →](15_adresse_kasse_lieferadresse.md)

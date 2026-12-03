@@ -40,6 +40,10 @@
 | Warenkorb ist plötzlich leer | Browserdaten gelöscht oder anderer Browser | normal: der Warenkorb liegt nur im eigenen Browser |
 | Handy-Leiste erschien am Rechner | alte `style.css` im Browser | gelöst mit `hidden` im HTML; sonst **Strg + F5** |
 | `python` wird nicht gefunden | Python nicht installiert oder nicht im Pfad | Python installieren, beim Installieren „Add to PATH“ ankreuzen |
+| Registrieren-Seite springt sofort zu „Mein Konto“ | Sie sind noch angemeldet | erst abmelden, dann `registrieren.html` öffnen |
+| Felder rutschen neben die Überschrift einer Feldgruppe | direkt nach `legend` steht ein verstecktes Element | CSS-Regel `legend + [hidden] + * { clear: both; }` (Kapitel 15) |
+| Kasse zeigt E-Mail, aber keinen Namen | Testkonto im Dashboard mit *Add user* angelegt, Profil ohne Namen | einmal mit Namen bestellen oder Konto über `registrieren.html` anlegen |
+| Verwaltung zeigt „Kein Zugriff“ | Konto hat die Rolle „kunde“ | im SQL Editor `rolle = 'admin'` setzen (Kapitel 16) |
 
 ## Begriffe
 

@@ -1,7 +1,7 @@
 # Handbuch: Alma Pure – Demo-Shop mit HTML, CSS und JavaScript
 
 Dieses Handbuch beschreibt Schritt für Schritt, wie der Demo-Shop **Alma Pure** entstanden ist
-(Stand: 02.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
+(Stand: 03.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
 
 ## Worum geht es?
 
@@ -33,6 +33,8 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 12 | [Die Datenbank in Supabase (Tag 48)](12_supabase_sql.md) | SQL-Dateien, Rechte, RLS, Trigger beim Registrieren, mehrfach ausführbar |
 | 13 | [Die Website spricht mit der Datenbank (Tag 48)](13_datenbank_anbindung.md) | supabase-js, Schlüssel, Produktdaten laden, Sperre bei Ausfall, Content-Security-Policy |
 | 14 | [Kundenkonto: Registrieren, Anmelden, Mein Konto (Tag 48)](14_kundenkonto.md) | Supabase Auth, Profil per Trigger, Adresse ändern, Abmelden, Einstellungen in Supabase |
+| 15 | [Adresse, Kasse und Lieferadresse (Tag 49)](15_adresse_kasse_lieferadresse.md) | Freiwillige Adresse, Kasse füllt Kontodaten aus, abweichende Lieferadresse per Checkbox |
+| 16 | [Verwaltung, Prüfen und Veröffentlichen (Tag 49)](16_verwaltung_und_veroeffentlichen.md) | Admin-Rolle, Verwaltungsseite, Prüfung vor dem Push, Online-Test als Besucher |
 
 ## Ablauf auf einen Blick
 
@@ -42,6 +44,8 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → Datenmodell (Bauplan für die Datenbank) → SQL für Supabase (Tabellen, Rechte, Produktdaten)
    → Website an die Datenbank anbinden (Produktdaten aus Supabase, Sicherheitsregel)
    → Kundenkonto (Registrieren, Anmelden, Mein Konto mit Supabase Auth)
+   → Adresse in Registrierung und Kasse, abweichende Lieferadresse
+   → Verwaltung für Admins → alles prüfen → veröffentlichen und online testen
 ```
 
 ## Meilensteine (aus der Git-Geschichte)
@@ -56,6 +60,8 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 26.11.2026 | Produktseite: Bild bleibt stehen, kleine Leiste auf dem Handy |
 | 30.11.2026 | Bilder: WebP, Bildliste, Bildnachweis und KI-Kennzeichnung |
 | 01.12.2026 | Datenmodell mit ER-Diagramm (`datenmodell.md`) |
+| 02.12.2026 | SQL für Supabase, Website lädt Produktdaten aus der Datenbank, Kundenkonto |
+| 03.12.2026 | Freiwillige Adresse, Kasse mit Kontodaten und Lieferadresse, Verwaltung für Admins, veröffentlicht |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.
