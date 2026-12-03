@@ -432,9 +432,9 @@
             <tbody>
               <tr><td>id</td><td>uuid</td><td>Primärschlüssel; gleiche ID wie das Login-Konto (verweist auf auth.users)</td><td>3f8c…0f47</td></tr>
               <tr><td>vorname, nachname</td><td>text</td><td>darf leer sein; aus der Registrierung</td><td>Erika, Beispiel</td></tr>
-              <tr><td>strasse, hausnummer</td><td>text</td><td>darf leer sein</td><td>Musterweg, 3a</td></tr>
-              <tr><td>plz</td><td>text</td><td>wenn ausgefüllt: genau 5 Ziffern</td><td>01099</td></tr>
-              <tr><td>ort</td><td>text</td><td>darf leer sein</td><td>Dresden</td></tr>
+              <tr><td>strasse, hausnummer</td><td>text</td><td>darf leer sein; freiwillig aus der Registrierung, sonst aus „Mein Konto“ oder der ersten Bestellung</td><td>Musterweg, 3a</td></tr>
+              <tr><td>plz</td><td>text</td><td>wenn ausgefüllt: genau 5 Ziffern (eine ungültige PLZ aus der Registrierung bleibt leer)</td><td>01099</td></tr>
+              <tr><td>ort</td><td>text</td><td>darf leer sein; wie strasse</td><td>Dresden</td></tr>
               <tr><td>rolle</td><td>text</td><td>kunde oder admin; Standard: kunde; nur im SQL Editor ändern</td><td>kunde</td></tr>
               <tr><td>erstellt_am</td><td>timestamptz</td><td>Standard: jetzt</td><td>automatisch</td></tr>
             </tbody>

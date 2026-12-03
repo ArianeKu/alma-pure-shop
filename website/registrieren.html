@@ -68,7 +68,7 @@
             <p><strong>Bitte keine echten Daten eingeben.</strong> Dies ist ein Übungsprojekt. Nutzen Sie erfundene Angaben, zum Beispiel „Erika Musterfrau“, und kein Passwort, das Sie woanders nutzen.</p>
           </div>
 
-          <p class="wk-hinweis pflicht-hinweis">Alle Felder müssen ausgefüllt werden.</p>
+          <p class="wk-hinweis pflicht-hinweis">Alle Felder außer der Adresse müssen ausgefüllt werden.</p>
 
           <fieldset>
             <legend>Ihre Angaben</legend>
@@ -94,6 +94,43 @@
               <label for="passwort">Passwort</label>
               <span class="feld-hinweis" id="passwort-hinweis">Mindestens 8 Zeichen.</span>
               <input type="password" id="passwort" name="passwort" autocomplete="new-password" aria-describedby="passwort-hinweis" required>
+            </div>
+          </fieldset>
+
+          <!-- ADRESSE: freiwillig, darum KEIN required. Die Kasse verlangt sie spätestens bei der ersten Bestellung.
+               aria-describedby: Vorleseprogramme lesen den Hinweis zusammen mit der Überschrift vor. -->
+          <fieldset aria-describedby="adresse-hinweis">
+            <legend>Ihre Adresse (freiwillig)</legend>
+            <p class="feld-hinweis" id="adresse-hinweis">Optional. Spätestens bei Ihrer ersten Bestellung benötigen wir Ihre Adresse. Bitte nur erfundene Angaben, zum Beispiel Musterstraße 1, 12345 Musterstadt.</p>
+
+            <div class="feld-reihe feld-reihe-hausnummer">
+              <div class="feld">
+                <label for="strasse">Straße</label>
+                <input type="text" id="strasse" name="strasse" autocomplete="address-line1" maxlength="100">
+              </div>
+              <div class="feld">
+                <label for="hausnummer">Hausnummer</label>
+                <input type="text" id="hausnummer" name="hausnummer" maxlength="100">
+              </div>
+            </div>
+
+            <div class="feld-reihe feld-reihe-plz">
+              <div class="feld">
+                <label for="plz">Postleitzahl</label>
+                <input type="text" id="plz" name="plz" autocomplete="postal-code" inputmode="numeric" maxlength="5">
+              </div>
+              <div class="feld">
+                <label for="ort">Ort</label>
+                <input type="text" id="ort" name="ort" autocomplete="address-level2" maxlength="100">
+              </div>
+            </div>
+
+            <div class="feld">
+              <label for="land">Land</label>
+              <span class="feld-hinweis" id="land-hinweis">Wir liefern nur innerhalb Deutschlands.</span>
+              <select id="land" name="land" autocomplete="country-name" aria-describedby="land-hinweis">
+                <option>Deutschland</option>
+              </select>
             </div>
           </fieldset>
 

@@ -1,6 +1,6 @@
 # Datenmodell Alma Pure (Demo-Shop)
 
-Stand: 02.12.2026 · Tag 48 · Bauplan für die Datenbank in Supabase
+Stand: 03.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
 (umgesetzt in `supabase/schema.sql`, Produktdaten in `supabase/seed.sql`)
 
 > Alle Personen, Adressen und Bestellungen in diesem Dokument sind **erfunden** (Testdaten).
@@ -75,16 +75,18 @@ Stand: 02.12.2026 · Tag 48 · Bauplan für die Datenbank in Supabase
 | `id` | uuid | **Primärschlüssel**; Fremdschlüssel → `auth.users.id` (Login-Konto); Konto wird gelöscht → Profil wird mitgelöscht | 3f8c2b1e-7a4d-4c9e-9b2f-5d6e8a1c0f47 |
 | `vorname` | text | darf leer sein; kommt aus der Registrierung | Erika |
 | `nachname` | text | darf leer sein; kommt aus der Registrierung | Beispiel |
-| `strasse` | text | darf leer sein | Musterweg |
-| `hausnummer` | text | darf leer sein; Text wegen „3a“ | 3a |
-| `plz` | text | darf leer sein; wenn ausgefüllt, genau 5 Ziffern | 01099 |
-| `ort` | text | darf leer sein | Dresden |
+| `strasse` | text | darf leer sein; kann aus der Registrierung kommen (freiwillig) | Musterweg |
+| `hausnummer` | text | darf leer sein; Text wegen „3a“; kann aus der Registrierung kommen | 3a |
+| `plz` | text | darf leer sein; wenn ausgefüllt, genau 5 Ziffern; kann aus der Registrierung kommen | 01099 |
+| `ort` | text | darf leer sein; kann aus der Registrierung kommen | Dresden |
 | `rolle` | text | Pflichtfeld; nur `kunde`, `admin`; Standard: kunde | kunde |
 | `erstellt_am` | timestamptz | Standard: jetzt | wird automatisch gesetzt |
 
 - Das Profil legt beim Registrieren ein **Trigger** automatisch an (`neues_profil_anlegen`). Vor- und Nachname kommen aus den Registrierungsangaben; fehlt ein Name, bleibt das Feld leer, damit keine Registrierung scheitert. Zu lange Namen kürzt der Trigger auf 100 Zeichen (kürzen statt ablehnen).
+- **Neu (03.12.2026):** Die Adresse (Straße, Hausnummer, PLZ, Ort) kann man beim Registrieren **freiwillig** angeben. Sie geht wie der Name in den Registrierungsangaben mit, und derselbe Trigger trägt sie ins Profil ein. Auch hier gilt: Leere Angaben bleiben leer, zu lange werden auf 100 Zeichen gekürzt. Eine Postleitzahl, die nicht aus genau 5 Ziffern besteht, übernimmt der Trigger **nicht** (bleibt leer), damit die Registrierung nicht an der Prüfregel scheitert. Die Website prüft die PLZ vorher schon selbst.
+- **Neu (03.12.2026):** Bestellt eine **angemeldete** Person, speichert die Kasse die Rechnungsadresse in ihrem Profil (dieselben vier Spalten, die sie auch unter „Mein Konto“ ändern darf). Bei der nächsten Bestellung ist die Adresse dann schon ausgefüllt. Keine neuen Spalten, keine neuen Rechte. Die abweichende Lieferadresse wird nicht im Profil gespeichert. Von **Gästen** (ohne Konto) wird nichts gespeichert (Datenminimierung).
 - Namen können beliebige Zeichen enthalten, auch HTML. Die Website zeigt sie deshalb immer mit `textContent` an, nie mit `innerHTML`.
-- Name und Adresse sind hier **keine Pflichtfelder**: Beim Registrieren gibt es noch keine Adresse. Pflicht sind sie in der Bestellung (`liefer_…`).
+- Name und Adresse sind hier **keine Pflichtfelder**: Beim Registrieren ist die Adresse freiwillig. Pflicht ist sie erst in der Kasse und in der Bestellung (`liefer_…`).
 - Die **Rolle** steht nur hier und wird nur im SQL Editor von Supabase vergeben. Angemeldete dürfen nur Name und Adresse ändern, nie die Rolle.
 - **Nicht** in dieser Tabelle: E-Mail und Passwort (verwaltet der Login-Dienst, Passwort nur als Hashwert), Geburtsdatum (wird nicht gebraucht), Land (Lieferung nur innerhalb Deutschlands).
 
@@ -339,6 +341,7 @@ Lieferadresse jeweils wie im Kundenprofil zum Zeitpunkt des Kaufs.
 4. **Status ändern durch den Admin** (z. B. „versendet“): stand früher in der Matrix, ist aber noch nicht umgesetzt.
 5. **Statistik:** Die Tabelle für Ereignisse kommt am Donnerstag dazu, ohne Bezug zu Kunden.
 6. **Längenregel für Name und Adresse:** Der Trigger kürzt Namen beim Registrieren auf 100 Zeichen. Ändert jemand sein Profil danach, gibt es noch keine Höchstlänge. Eine Prüfregel (z. B. höchstens 100 Zeichen) in `profiles` ergänzen?
+7. **Rechnungs- und Lieferadresse:** Die Kasse fragt ab 03.12.2026 eine Rechnungsadresse und auf Wunsch eine abweichende Lieferadresse ab. `bestellungen` speichert bisher nur die Lieferadresse (`liefer_…`). Soll die Rechnungsadresse zusätzlich in der Bestellung festgehalten werden (eigene Spalten `rechnung_…`)? Klären, sobald Bestellen über die Website kommt (Frage 3).
 
 ### Erledigt (02.12.2026)
 

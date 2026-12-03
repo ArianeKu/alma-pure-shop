@@ -5,7 +5,9 @@
 // Was passiert beim Registrieren?
 //   1. Der Login-Dienst (Supabase Auth) legt das Konto mit E-Mail und Passwort an.
 //      Das Passwort speichert er nur verschlüsselt (als Hashwert), wir sehen es nie.
-//   2. Vor- und Nachname gehen als "Registrierungsangaben" mit (options.data).
+//   2. Vor- und Nachname gehen als "Registrierungsangaben" mit (options.data),
+//      ebenso die freiwillige Adresse (Straße, Hausnummer, PLZ, Ort), falls angegeben.
+//      Das Land wird nicht gespeichert: Es gibt nur "Deutschland".
 //   3. Die Datenbank legt daraus automatisch das Profil an (Trigger in supabase/schema.sql).
 //      Die Website schreibt selbst NICHTS in die Tabelle profiles.
 
@@ -49,8 +51,24 @@ const regeln = [
       }
       if (passwort.length > HOECHSTLAENGE_PASSWORT) return "Bitte höchstens " + HOECHSTLAENGE_PASSWORT + " Zeichen.";
       return "";
-    } }
+    } },
+
+  // Adresse: freiwillig. Leer ist immer in Ordnung, geprüft wird nur, was ausgefüllt ist.
+  { id: "strasse",    pruefe: freiwilligeAngabe },
+  { id: "hausnummer", pruefe: freiwilligeAngabe },
+  { id: "plz", pruefe: function (wert) {
+      if (!wert) return "";
+      if (!/^\d{5}$/.test(wert)) return "Eine Postleitzahl hat genau 5 Ziffern, z. B. 12345. Sie können das Feld auch leer lassen.";
+      return "";
+    } },
+  { id: "ort",        pruefe: freiwilligeAngabe }
 ];
+
+// Für die freiwilligen Adressfelder: leer erlaubt, nur nicht zu lang
+function freiwilligeAngabe(wert) {
+  if (wert.length > HOECHSTLAENGE_NAME) return "Bitte höchstens " + HOECHSTLAENGE_NAME + " Zeichen.";
+  return "";
+}
 
 
 // ---------- 3. Hinweis: Bitte E-Mail bestätigen ----------
@@ -81,10 +99,15 @@ async function registrieren() {
       email: email,
       password: formular.passwort.value,
       options: {
-        // Registrierungsangaben: Daraus legt die Datenbank das Profil an
+        // Registrierungsangaben: Daraus legt die Datenbank das Profil an.
+        // Leere Adressfelder bleiben in der Datenbank leer (siehe Trigger in supabase/schema.sql).
         data: {
           vorname: wertVon(formular.vorname),
-          nachname: wertVon(formular.nachname)
+          nachname: wertVon(formular.nachname),
+          strasse: wertVon(formular.strasse),
+          hausnummer: wertVon(formular.hausnummer),
+          plz: wertVon(formular.plz),
+          ort: wertVon(formular.ort)
         },
         // Hierhin führt der Link in der Bestätigungs-E-Mail (falls eingeschaltet)
         emailRedirectTo: new URL("konto.html", location.href).href

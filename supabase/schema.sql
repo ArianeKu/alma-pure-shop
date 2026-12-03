@@ -167,9 +167,14 @@ grant execute on function public.ist_admin() to authenticated;
 -- 3) TRIGGER: Beim Registrieren automatisch ein Profil anlegen
 --    Vor- und Nachname kommen aus den Registrierungsangaben
 --    (options.data.vorname und options.data.nachname beim Registrieren).
---    Fehlt ein Name oder besteht er nur aus Leerzeichen, bleibt das Feld
---    leer (null). Zu lange Namen werden auf 100 Zeichen GEKÜRZT, nicht
---    abgelehnt. Es gibt bewusst keine Prüfung, die einen Fehler auslöst,
+--    Seit 03.12.2026 auch die FREIWILLIGE Adresse (options.data.strasse,
+--    hausnummer, plz, ort).
+--    Fehlt eine Angabe oder besteht sie nur aus Leerzeichen, bleibt das Feld
+--    leer (null). Zu lange Angaben werden auf 100 Zeichen GEKÜRZT, nicht
+--    abgelehnt. Eine PLZ, die nicht aus genau 5 Ziffern besteht, wird NICHT
+--    übernommen (bleibt leer), sonst würde die Prüfregel der Tabelle die
+--    ganze Registrierung abbrechen.
+--    Es gibt bewusst keine Prüfung, die einen Fehler auslöst,
 --    damit keine Registrierung an diesem Trigger scheitert.
 --    Die Rolle wird hier NICHT gesetzt: Sie ist immer zuerst "kunde".
 --    Achtung für später: Namen können beliebige Zeichen enthalten, auch HTML.
@@ -182,13 +187,21 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, vorname, nachname)
+  insert into public.profiles (id, vorname, nachname, strasse, hausnummer, plz, ort)
   values (
     new.id,
     -- trim = Leerzeichen am Rand weg, left(…, 100) = höchstens 100 Zeichen,
     -- nullif(…, '') = leerer Text wird zu "leer" (null)
     nullif(left(trim(new.raw_user_meta_data ->> 'vorname'), 100), ''),
-    nullif(left(trim(new.raw_user_meta_data ->> 'nachname'), 100), '')
+    nullif(left(trim(new.raw_user_meta_data ->> 'nachname'), 100), ''),
+    nullif(left(trim(new.raw_user_meta_data ->> 'strasse'), 100), ''),
+    nullif(left(trim(new.raw_user_meta_data ->> 'hausnummer'), 100), ''),
+    -- PLZ nur übernehmen, wenn sie genau 5 Ziffern hat, sonst leer lassen
+    case when trim(new.raw_user_meta_data ->> 'plz') ~ '^[0-9]{5}$'
+         then trim(new.raw_user_meta_data ->> 'plz')
+         else null
+    end,
+    nullif(left(trim(new.raw_user_meta_data ->> 'ort'), 100), '')
   )
   on conflict (id) do nothing;   -- Profil gibt es schon: nichts tun
   return new;
