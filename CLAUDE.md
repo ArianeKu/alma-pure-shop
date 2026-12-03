@@ -16,6 +16,8 @@
     philosophie.html
   - Kundenkonto (Supabase Auth): registrieren.html, anmelden.html, konto.html ("Mein Konto":
     Name und E-Mail, Adresse ändern, abmelden). Im Menü jeder Seite "Anmelden" bzw. "Mein Konto".
+  - Verwaltung (nur Admins, profiles.rolle = 'admin'): verwaltung.html (Übersicht Kundenkonten,
+    Produkte, Bestellungen; nur lesen). Link nur auf "Mein Konto" für Admins. Schutz über RLS.
   - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter),
     bildnachweis.html (Herkunft und Lizenz aller Bilder)
   - css/style.css (das gesamte CSS für alle Seiten)
@@ -29,7 +31,7 @@
     js/vendor/supabase-js-2.119.0.js (Bibliothek, Lizenz und Quelle in js/vendor/)
   - Seitenskripte: js/produktuebersicht.js (produkte.html), js/produktseite.js (produkt.html),
     js/warenkorbseite.js (warenkorb.html), js/kasse.js (kasse.html), js/kontakt.js (kontakt.html),
-    js/registrieren.js, js/anmelden.js, js/kontoseite.js (konto.html)
+    js/registrieren.js, js/anmelden.js, js/kontoseite.js (konto.html), js/verwaltung.js (verwaltung.html)
   - js/konto.js (auf allen Seiten vor app.js: Menüpunkt Anmelden/Mein Konto, Verbindung zu
     Supabase Auth, deutsche Fehlermeldungen; Anmeldung liegt im localStorage unter
     "alma-pure-anmeldung", nie das Passwort)

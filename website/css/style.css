@@ -610,3 +610,15 @@ button.button { font-family: inherit; cursor: pointer; }
   .konto-daten { grid-template-columns: 1fr; gap: 0; }
   .konto-daten dd { margin-bottom: .6rem; }
 }
+
+/* ===== Verwaltung (verwaltung.html, nur für Admins) ===== */
+/* Breite Tabellen: Auf dem Handy wird nur der Kasten seitlich verschoben, nicht die ganze Seite */
+.tabelle-wrap { overflow-x: auto; margin-bottom: 1rem; }
+.tabelle-wrap:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 2px; }
+.verwaltung-tabelle { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.verwaltung-tabelle th,
+.verwaltung-tabelle td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid #d6d6d6; vertical-align: top; }
+.verwaltung-tabelle th { background: var(--salbei-hell); font-weight: bold; white-space: nowrap; }
+.verwaltung-tabelle td.zahl { text-align: right; white-space: nowrap; }
+/* Ausgeblendete Produkte: grau hinterlegt, Text bleibt gut lesbar */
+.verwaltung-tabelle tr.inaktiv td { background: #f2f2f2; }

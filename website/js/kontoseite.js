@@ -40,7 +40,7 @@ async function ladeKonto() {
   // maybeSingle: genau eine Zeile erwartet, keine ist auch in Ordnung (dann null)
   const antwort = await verbindung
     .from("profiles")
-    .select("vorname, nachname, strasse, hausnummer, plz, ort")
+    .select("vorname, nachname, strasse, hausnummer, plz, ort, rolle")
     .eq("id", nutzerId)
     .maybeSingle();
 
@@ -71,6 +71,10 @@ function zeigeKonto(email, profil) {
     formular.hausnummer.value = profil.hausnummer || "";
     formular.plz.value = profil.plz || "";
     formular.ort.value = profil.ort || "";
+
+    // Admins sehen zusätzlich den Weg zur Verwaltung.
+    // Das ist nur die Anzeige; welche Daten jemand bekommt, entscheidet die Datenbank (RLS).
+    document.getElementById("verwaltung-karte").hidden = profil.rolle !== "admin";
   } else {
     // Sollte nicht vorkommen: Das Profil legt die Datenbank beim Registrieren an
     formular.hidden = true;
