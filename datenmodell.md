@@ -1,6 +1,6 @@
 # Datenmodell Alma Pure (Demo-Shop)
 
-Stand: 03.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
+Stand: 04.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
 (umgesetzt in `supabase/schema.sql`, Produktdaten in `supabase/seed.sql`)
 
 > Alle Personen, Adressen und Bestellungen in diesem Dokument sind **erfunden** (Testdaten).
@@ -16,6 +16,7 @@ Stand: 03.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
 | `profiles` | Name, Adresse und Rolle der angemeldeten Personen (früher `kunden`) | `id` (die ID aus dem Login) |
 | `bestellungen` | wer (Kundenkonto oder Gast) wann was bestellt hat, E-Mail, Rechnungs- und Lieferadresse, Versand, Summe | `id` (Bestellnummer ab 1001) |
 | `bestellpositionen` | welches Produkt in welcher Menge zu welchem Preis | `bestellung_id` + `produkt_id` |
+| `ereignisse` | **neu (04.12.2026):** Statistik-Ereignisse ohne Personenbezug, nur nach Einwilligung, 30 Tage aufbewahrt | `id` (automatisch fortlaufend) |
 
 **Namensregel:** Tabellen und Spalten klein, ohne Umlaute und Leerzeichen, Wörter mit Unterstrich.
 
@@ -154,6 +155,44 @@ Niemand schreibt direkt in `bestellungen` oder `bestellpositionen`, weder Gäste
 | `menge` | integer | 1 bis 10 (wie im Warenkorb) | 1 |
 | `einzelpreis_cent` | integer | mindestens 0; Preis beim Kauf, übernommen aus `produkte`, nicht aus dem Browser | 4490 |
 
+### ereignisse (neu, 04.12.2026, Entwurf zur Abstimmung)
+
+Eine Zeile pro gezählter Handlung im Shop (Seite angesehen, Produkt in den Warenkorb usw.).
+Grundlage: `implementierungsplan.md`, Abschnitte 3 bis 6.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**; automatisch fortlaufend | 1 |
+| `zeitpunkt` | timestamptz | Pflichtfeld; Standard: jetzt (setzt die Datenbank, nicht der Browser) | 04.12.2026, 10:15 Uhr |
+| `ereignis` | text | Pflichtfeld; nur `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase` | add_to_cart |
+| `seite` | text | Pflichtfeld; nur der Pfad, ohne Zusatz nach `?`; beginnt mit `/`; höchstens 200 Zeichen | /produkt.html |
+| `sitzung` | text | Pflichtfeld; Zufallsnummer aus dem Browser (sessionStorage); höchstens 64 Zeichen | 6f1c…e2a9 |
+| `produkt_id` | integer | darf leer sein; Fremdschlüssel → `produkte.id`; Löschen des Produkts wird verhindert | 2 |
+| `menge` | integer | darf leer sein; 1 bis 10 (wie im Warenkorb) | 1 |
+| `wert_cent` | integer | darf leer sein; 0 bis 1 000 000 (10 000 €) | 4490 |
+| `anzahl_artikel` | integer | darf leer sein; 0 bis 200 (höchstens 20 Produkte × 10 Stück) | 1 |
+
+**Welches Ereignis füllt welche Spalten?** (aus dem Messplan; `id`, `zeitpunkt`, `ereignis`, `seite`, `sitzung` immer)
+
+| Ereignis | `produkt_id` | `menge` | `wert_cent` | `anzahl_artikel` |
+|---|---|---|---|---|
+| `page_view` | – | – | – | – |
+| `view_item` | ja | – | Preis des Produkts | – |
+| `add_to_cart` | ja | ja | Preis × Menge | – |
+| `remove_from_cart` | ja | ja | – | – |
+| `view_cart` | – | – | Warenwert im Warenkorb | ja (Stück im Warenkorb, auch 0) |
+| `purchase` | – | – | Warenwert der Bestellung | ja (Stück in der Bestellung) |
+
+- **`wert_cent` immer ohne Versand** (entschieden am 04.12.2026): Die Versandkosten stehen erst fest, wenn der Warenkorb vollständig ist (ab 79,00 € entfallen sie). Ohne Versand bedeutet `wert_cent` bei jedem Ereignis dasselbe, nämlich den Wert der Produkte, und die Zahlen lassen sich vom Warenkorb bis zur Bestellung vergleichen. So zählt auch Google Analytics. Den Versand einer Bestellung zeigt die Verwaltung (`bestellungen.versand_cent`).
+
+- **Bewusst nicht gespeichert:** Konto-ID, Bestellnummer, Name, E-Mail, Adresse, IP-Adresse, Formulareingaben, Besucherkennung. Darum gibt es **keinen Verweis** auf `profiles` oder `bestellungen`. Die Sitzungsnummer gilt nur für einen Besuch (nach 30 Minuten ohne Aktivität eine neue); es gibt keine Wiedererkennung über mehrere Besuche.
+- **Keine Bestellnummer bei `purchase`** (entschieden am 04.12.2026): Über die Bestellnummer käme man zu Name, Adresse und E-Mail der Bestellung. Dann wäre die ganze Sitzung einer Person zuzuordnen.
+- **Nur nach Einwilligung:** Ereignisse werden erst nach „Alle akzeptieren“ im Banner gesendet. Der Admin wird nicht gezählt.
+- **Speicherdauer 30 Tage:** Danach löscht die Datenbank die Zeilen automatisch. Wie (geplanter Datenbank-Job), wird in Schritt 2 geprüft.
+- **Auswertung:** Kennzahlen, Trichter und Zahlen je Produkt rechnet die Datenbank (Ansicht oder Funktion), nicht JavaScript.
+- **Pfad online:** Auf GitHub Pages beginnt der Pfad mit dem Namen des Repositorys (z. B. `/repo-name/produkt.html`). Dafür reichen 200 Zeichen.
+- **Grenze der Prüfregeln:** Erlaubte Namen und Höchstwerte halten Unfug und Tippfehler auf. Wer den öffentlichen Schlüssel nutzt, kann trotzdem erfundene, aber gültige Ereignisse eintragen. Für den Demo-Shop vermutlich ausreichend; entschieden wird nach der Angreifer-Prüfung in Schritt 2 (siehe Offene Fragen).
+
 ## Bewusste Ausnahmen (Denormalisierung)
 
 Was sich ändern darf, steht einmal. Was **zum Zeitpunkt des Kaufs** galt, wird in der Bestellung festgehalten, wie auf einem Beleg:
@@ -174,6 +213,7 @@ Was sich ändern darf, steht einmal. Was **zum Zeitpunkt des Kaufs** galt, wird 
 | `set_inhalte.set_id` | `produkte.id` | n : 1 | **Kaskade**: Set-Einträge werden mitgelöscht |
 | `set_inhalte.produkt_id` | `produkte.id` | n : 1 | **verhindern** |
 | `produkt_inhaltsstoffe.produkt_id` | `produkte.id` | n : 1 | **Kaskade**: Inhaltsstoffe werden mitgelöscht |
+| `ereignisse.produkt_id` | `produkte.id` | n : 0..1 (leer = Ereignis ohne Produkt) | **verhindern**; Produkte werden ohnehin nie gelöscht |
 
 Zwei n : m-Beziehungen werden über Zwischentabellen aufgelöst:
 - Bestellungen ↔ Produkte über `bestellpositionen`
@@ -189,6 +229,7 @@ erDiagram
     produkte ||--o{ set_inhalte : "ist Set mit"
     produkte ||--o{ set_inhalte : "steckt in Set"
     produkte ||--o{ produkt_inhaltsstoffe : "hat"
+    produkte |o--o{ ereignisse : "wird gezählt in"
 
     profiles {
         uuid id PK, FK "ID des Login-Kontos"
@@ -261,6 +302,18 @@ erDiagram
         text name
         text wofuer
     }
+
+    ereignisse {
+        bigint id PK
+        timestamptz zeitpunkt
+        text ereignis "sechs erlaubte Namen"
+        text seite "nur Pfad"
+        text sitzung "Zufallsnummer"
+        integer produkt_id FK "darf leer sein"
+        integer menge
+        integer wert_cent
+        integer anzahl_artikel
+    }
 ```
 
 ### Die Linien in beide Richtungen gelesen
@@ -273,6 +326,7 @@ erDiagram
 | produkte – set_inhalte („ist Set mit“) | Ein Produkt hat **keine oder viele** Set-Einträge (nur Sets haben welche). | Jeder Set-Eintrag gehört zu **genau einem** Set. |
 | produkte – set_inhalte („steckt in Set“) | Ein Produkt steckt in **keinem oder vielen** Sets. | Jeder Set-Eintrag nennt **genau ein** enthaltenes Produkt. |
 | produkte – produkt_inhaltsstoffe | Ein Produkt hat **keinen oder viele** Inhaltsstoffe (das Set hat keine eigenen). | Jeder Eintrag gehört zu **genau einem** Produkt. |
+| produkte – ereignisse | Ein Produkt wird in **keinem oder vielen** Ereignissen gezählt. | Jedes Ereignis nennt **kein oder ein** Produkt (z. B. `page_view` keins, `view_item` eins). |
 
 **Legende der Linienenden:** `||` genau eins · `o|` keins oder eins · `|{` eins oder viele · `o{` keins oder viele.
 Am Kasten steht das Höchstens, davor das Mindestens.
@@ -288,12 +342,14 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | `bestellungen` | – (nicht einmal die eigene Gastbestellung) | eigene lesen | alle lesen |
 | `bestellpositionen` | – | eigene lesen | alle lesen |
 | Funktion `bestellung_anlegen` | aufrufen (Gastbestellung) | aufrufen | aufrufen |
+| `ereignisse` (neu) | eintragen (nur nach Einwilligung) | eintragen (nur nach Einwilligung) | alle lesen, löschen (nicht ändern); eigene Besuche werden nicht gezählt |
 
 - **RLS** (Row Level Security, Zeilen-Schutz) ist auf allen Tabellen eingeschaltet: Ohne passende Regel sieht niemand eine Zeile.
 - Die Rechte werden **ausdrücklich** mit `grant` vergeben, vorher nimmt `revoke` alle Standardrechte weg. Das Ändern im Profil ist **spaltengenau** erlaubt (nur `vorname`, `nachname`, `strasse`, `hausnummer`, `plz`, `ort`).
 - **Admin** ist, wer in `profiles.rolle` den Wert `admin` hat. Vergeben wird die Rolle nur im SQL Editor.
 - **Bestellen** (Bestellung und Positionen anlegen) geht **nur** über die Funktion `bestellung_anlegen` (siehe oben). Auf die Tabellen `bestellungen` und `bestellpositionen` hat niemand ein Schreibrecht (`insert`, `update`, `delete`), auch nicht der Admin über die Website.
 - Produkte werden nie gelöscht, sondern mit `aktiv = falsch` ausgeblendet.
+- **Ereignisse:** Besucher und Kunden dürfen nur **eintragen**, nie lesen, ändern oder löschen. Beim Eintragen fordert die Website keine Antwort an (sonst bräuchte sie ein Leserecht). Lesen und Löschen erlaubt die Regel nur, wenn die Hilfsfunktion `ist_admin()` „ja“ sagt. Ändern darf niemand.
 
 ## Beispieldaten (erfunden, Summen geprüft)
 
@@ -373,6 +429,19 @@ Rechnungs- und Lieferadresse bei 1001 bis 1003 wie im Kundenprofil zum Zeitpunkt
 | 1003 | 1 × 9999 = **9999** | ja | 0 | **9999** (99,99 €) |
 | 1004 | 1 × 2990 = **2990** | nein | 490 | **3480** (34,80 €) |
 
+### ereignisse (eine erfundene Test-Sitzung)
+
+| id | zeitpunkt | ereignis | seite | sitzung | produkt_id | menge | wert_cent | anzahl_artikel |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 04.12.2026, 10:15 | page_view | /produkte.html | 6f1c…e2a9 | – | – | – | – |
+| 2 | 04.12.2026, 10:16 | view_item | /produkt.html | 6f1c…e2a9 | 5 | – | 2990 | – |
+| 3 | 04.12.2026, 10:16 | add_to_cart | /produkt.html | 6f1c…e2a9 | 5 | 1 | 2990 | – |
+| 4 | 04.12.2026, 10:17 | view_cart | /warenkorb.html | 6f1c…e2a9 | – | – | 2990 | 1 |
+| 5 | 04.12.2026, 10:19 | purchase | /kasse.html | 6f1c…e2a9 | – | – | 2990 | 1 |
+
+Nachgerechnet: Augenpflege 1 × 2990 Cent = Warenwert 2990, vom Warenkorb bis zur Bestellung gleich. Die 490 Cent Versand zählen nicht mit. (Welche Bestellung das war, steht absichtlich nirgends.)
+`page_view` gibt es auf jeder Seite; hier ist zur Übersicht nur der erste gezeigt.
+
 ## Bewusst weggelassen
 
 - **Mehrwertsteuer:** Alle Preise enthalten die MwSt. bereits; sie wird nicht extra gespeichert.
@@ -386,11 +455,14 @@ Rechnungs- und Lieferadresse bei 1001 bis 1003 wie im Kundenprofil zum Zeitpunkt
 2. **Kunde möchte sein Konto löschen:** Löschen ist verhindert, solange Bestellungen existieren. Wie lange müssen Bestellungen aufbewahrt werden, und was passiert danach? Das gilt jetzt auch für **Gastbestellungen** mit Namen, Adresse und E-Mail. (Im echten Shop mit der Steuerberatung und der Datenschutzerklärung klären.)
 3. ~~Bestellen über die Website~~ → geplant als Funktion `bestellung_anlegen` (siehe oben).
 4. **Status ändern durch den Admin** (z. B. „versendet“): stand früher in der Matrix, ist aber noch nicht umgesetzt.
-5. **Statistik:** Die Tabelle für Ereignisse kommt am Donnerstag dazu, ohne Bezug zu Kunden.
+5. ~~**Statistik:** Die Tabelle für Ereignisse kommt dazu, ohne Bezug zu Kunden.~~ → Entwurf: Tabelle `ereignisse` (siehe oben), ohne Konto-ID und ohne Bestellnummer.
 6. **Längenregel für Name und Adresse:** Der Trigger kürzt Namen beim Registrieren auf 100 Zeichen. Ändert jemand sein Profil danach, gibt es noch keine Höchstlänge. Eine Prüfregel (z. B. höchstens 100 Zeichen) in `profiles` ergänzen?
 7. ~~Rechnungs- und Lieferadresse~~ → entschieden: eigene Spalten `rechnung_…` in `bestellungen`.
 8. **Schutz vor Bots:** Die Bremse in `bestellung_anlegen` reicht für den Demo-Shop. Ein echter Shop bräuchte einen eigenen Server mit CAPTCHA und Zugriffsbegrenzung.
 9. **Bestätigungs-E-Mail:** Wird nicht verschickt (Demo). Ein echter Shop bräuchte dafür einen E-Mail-Dienst.
+10. **Statistik, Missbrauchsschutz:** Reichen erlaubte Namen und Höchstwerte in `ereignisse` für den Demo-Shop? Entscheidung nach der Angreifer-Prüfung (Schritt 2 im Implementierungsplan).
+11. **Statistik, Löschen nach 30 Tagen:** Geplant ist ein Datenbank-Job. Erlaubt der Supabase-Tarif das? Sonst eine andere Lösung besprechen (Schritt 2).
+12. **Statistik, Bonus-Ereignis:** Welche zusätzliche Zählung kommt dazu (z. B. Beginn der Kasse)? Erst hier eintragen, dann Prüfregel erweitern (Schritt 12).
 
 ### Erledigt (03.12.2026)
 
