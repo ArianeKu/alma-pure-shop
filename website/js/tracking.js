@@ -7,12 +7,13 @@
 //                 einwilligung.js (istStatistikErlaubt, SITZUNG_SPEICHER),
 //                 konto.js (holeKontoVerbindung, istAnmeldungGespeichert)
 //
-// So wird gezählt (die sechs Ereignisse aus dem Messplan, implementierungsplan.md Abschnitt 3):
+// So wird gezählt (die sieben Ereignisse aus dem Messplan, implementierungsplan.md Abschnitt 3):
 //   page_view        hier unten (jede Seite) und in einwilligung.js (nach "Alle akzeptieren")
 //   view_item        produktseite.js
 //   add_to_cart,
 //   remove_from_cart warenkorb.js (alle Buttons laufen dort durch)
 //   view_cart        warenkorbseite.js
+//   begin_checkout   kasse.js (Kasse mit gefülltem Warenkorb geöffnet; Bonus, Schritt 12)
 //   purchase         kasse.js
 // Beispiele:
 //   zaehleEreignis("page_view");

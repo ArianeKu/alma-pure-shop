@@ -1,6 +1,6 @@
 # Implementierungsplan: Statistik für Alma Pure (DemoShop)
 
-Stand: 04.12.2026 · Status: abgestimmt, bereit zur Umsetzung (Bonus noch offen) · Grundlage: Kursunterlagen Tag 49 (Webanalyse im Shop), CLAUDE.md des Projekts
+Stand: 04.12.2026 · Status: abgestimmt, umgesetzt (Bonus: begin_checkout) · Grundlage: Kursunterlagen Tag 49 (Webanalyse im Shop), CLAUDE.md des Projekts
 
 > Hinweis: Dies ist ein Demo-Shop mit erfundenen Testdaten. Rechtliche Angaben sind keine Rechtsberatung und müssten für einen echten Shop geprüft werden.
 
@@ -12,7 +12,7 @@ Ziel: Verstehen, wie Besucherinnen den Demo-Shop nutzen, und erkennen, wo sie vo
 |---|---|---|
 | F1 | Welche Produkte werden am häufigsten angesehen? | view_item |
 | F2 | Wie viele Besuche legen etwas in den Warenkorb, wie viele bestellen? | add_to_cart, purchase |
-| F3 | Wo steigen Besucherinnen aus? | Trichter aus view_item, add_to_cart, view_cart, purchase |
+| F3 | Wo steigen Besucherinnen aus? | Trichter aus view_item, add_to_cart, view_cart, begin_checkout (Bonus), purchase |
 | F4 | Welche Produkte werden aus dem Warenkorb wieder entfernt? | remove_from_cart |
 
 (Die Fragen sind ein Vorschlag. Bitte in eigenen Worten anpassen.)
@@ -26,7 +26,7 @@ Jede Quote braucht ihre Grundlage: Anteil wovon? Gezählt wird je Sitzung.
 | Warenkorb-Quote | Sitzungen mit add_to_cart ÷ alle Sitzungen |
 | Bestellquote | Sitzungen mit purchase ÷ alle Sitzungen |
 | Abbruch im Warenkorb | Sitzungen mit add_to_cart, aber ohne purchase ÷ Sitzungen mit add_to_cart |
-| Trichter | Sitzungen insgesamt → mit view_item → mit add_to_cart → mit view_cart → mit purchase (jeweils Anzahl und Anteil) |
+| Trichter | Sitzungen insgesamt → mit view_item → mit add_to_cart → mit view_cart → mit begin_checkout → mit purchase (jeweils Anzahl und Anteil) |
 | Zahlen je Produkt | je Produkt: wie oft angesehen (view_item), in den Warenkorb gelegt (add_to_cart), wieder entfernt (remove_from_cart) |
 
 Testrechnung (Folie 11): 50 Sitzungen, 12 mit Warenkorb, 3 mit Bestellung ergibt Warenkorb-Quote 24 %, Bestellquote 6 %, Abbruch 9 von 12 = 75 %.
@@ -40,6 +40,7 @@ Testrechnung (Folie 11): 50 Sitzungen, 12 mit Warenkorb, 3 mit Bestellung ergibt
 | add_to_cart | Artikel liegt wirklich im Warenkorb | Produkt, Menge, Wert | F2 |
 | remove_from_cart | Artikel wurde aus dem Warenkorb genommen | Produkt, Menge | F4 |
 | view_cart | Warenkorbseite ist geladen | Anzahl Artikel, Summe (Warenwert ohne Versand) | F3 |
+| begin_checkout (Bonus, Schritt 12) | Kasse ist geladen, der Warenkorb ist nicht leer | Anzahl Artikel, Summe (Warenwert ohne Versand); keine Formulareingaben | F3 |
 | purchase | Demo-Bestellung wurde von der Datenbank bestätigt | Summe (Warenwert ohne Versand), Anzahl Artikel (**ohne Bestellnummer**, entschieden am 04.12.2026, siehe Abschnitt 9) | F2 |
 
 - Zu jedem Ereignis: Zeitpunkt (mit Zeitzone), Seite, Sitzungsnummer.
@@ -84,7 +85,7 @@ Tabelle `ereignisse` (Entwurf, wird zuerst in datenmodell.md abgestimmt):
 |---|---|
 | id | automatische Nummer |
 | zeitpunkt | Zeit mit Zeitzone, Standard: jetzt |
-| ereignis | nur die sechs erlaubten Namen (Prüfregel) |
+| ereignis | nur die erlaubten Namen (Prüfregel; sechs, seit dem Bonus sieben) |
 | seite | Pfad, begrenzte Länge |
 | sitzung | zufällige Sitzungsnummer, begrenzte Länge |
 | produkt_id | optional, Verweis auf produkte |
@@ -157,9 +158,10 @@ Regeln aus der CLAUDE.md, die dabei gelten: keine Skript-Blöcke im HTML, nur ei
   - **Zeit nur auf die volle Stunde:** Sonst ließe sich ein purchase über Uhrzeit und Warenwert einer Bestellung zuordnen. Die Statistik heißt deshalb ehrlich **„pseudonym“** (schwer zuzuordnen) statt „ohne Personenbezug“; Banner und Datenschutzseite sagen das genauso.
   - **Tagesgrenze:** höchstens 10 000 Ereignisse pro Tag, damit niemand die Datenbank vollschreiben und so das Bestellen lahmlegen kann. Mehr Schutz ginge nur mit eigenem Server.
 
-**Noch offen** (im Plan-Modus mit Claude Code klären):
+- **Neu (04.12.2026): Bonus-Ereignis `begin_checkout` („Kasse geöffnet“).** Begründung: Im Trichter fehlte eine Stufe zwischen Warenkorb und Bestellung. Erst damit sieht man, ob Besucher schon im Warenkorb aufhören oder erst im Formular der Kasse. Gezählt nur bei gefülltem Warenkorb, mit denselben Angaben wie `view_cart` (Anzahl Artikel, Warenwert ohne Versand), keine Formulareingaben. Standardname wie bei Google Analytics.
+  - **Banner-Text bleibt (Version 1).** Er nennt schon „welche Seiten … angesehen“ werden; die Kasse ist eine Seite, und im Browser-Speicher kommt nichts dazu. Die Datenschutzseite nennt die Kasse ausdrücklich. (Abwägung; in einem echten Shop mit der Datenschutzberatung klären.)
 
-- Bonus: Welche zusätzliche Zählung wollen Sie ergänzen? (Eigene Idee, z. B. Beginn der Kasse.)
+**Noch offen:** nichts.
 
 ## 10. Abgleich mit dem Projekt (04.12.2026)
 

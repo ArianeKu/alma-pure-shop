@@ -397,6 +397,17 @@ produkteBereit.then(function () {
 
   zeigeUebersicht();
 
+  // Statistik (js/tracking.js, Bonus Schritt 12): "Kasse geöffnet" zählen.
+  // Nur hier, also nur mit gefülltem Warenkorb (bei leerem Warenkorb ging es oben schon zurück).
+  // Nur Stückzahl und Warenwert ohne Versand, keine Angaben aus dem Formular.
+  // Ob gezählt werden darf, prüft tracking.js.
+  if (typeof zaehleEreignis === "function") {
+    zaehleEreignis("begin_checkout", {
+      anzahlArtikel: eintraege.reduce(function (summe, e) { return summe + e.menge; }, 0),
+      wertCent: euroInCent(berechneSumme())
+    });
+  }
+
   // Angemeldet? Dann Angaben eintragen. Klappt das nicht, bestellt man einfach als Gast.
   ladeKundendaten().catch(function (fehler) {
     console.warn("Angaben aus dem Kundenkonto konnten nicht geladen werden:", fehler);

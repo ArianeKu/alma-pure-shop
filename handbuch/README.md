@@ -36,7 +36,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 15 | [Adresse, Kasse und Lieferadresse (Tag 49)](15_adresse_kasse_lieferadresse.md) | Freiwillige Adresse, Kasse füllt Kontodaten aus, abweichende Lieferadresse per Checkbox |
 | 16 | [Verwaltung, Prüfen und Veröffentlichen (Tag 49)](16_verwaltung_und_veroeffentlichen.md) | Admin-Rolle, Verwaltungsseite, Prüfung vor dem Push, Online-Test als Besucher |
 | 17 | [Bestellen als Gast (Tag 49, Bonus)](17_bestellen_als_gast.md) | Bestellungen in der Datenbank, Funktion `bestellung_anlegen`, Test im SQL Editor, Spalte „Bestellt als“ |
-| 18 | [Statistik mit Einwilligung (Tag 50)](18_statistik.md) | Einwilligungsbanner, sechs Ereignisse, Tabelle `ereignisse`, Funktion `statistik_auswerten`, Karte „Statistik“ |
+| 18 | [Statistik mit Einwilligung (Tag 50)](18_statistik.md) | Einwilligungsbanner, sieben Ereignisse (eines als Bonus), Tabelle `ereignisse`, Funktion `statistik_auswerten`, Karte „Statistik“ |
 
 ## Ablauf auf einen Blick
 

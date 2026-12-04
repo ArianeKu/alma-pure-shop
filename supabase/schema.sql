@@ -219,10 +219,10 @@ alter table public.ereignisse alter column zeitpunkt set default date_trunc('hou
 -- Prüfregeln: erst löschen (falls vorhanden), dann neu anlegen.
 -- So gelten sie auch, wenn die Tabelle schon da ist.
 
--- Nur die sechs Namen aus dem Messplan
+-- Nur die Namen aus dem Messplan (sechs, dazu seit 04.12.2026 der Bonus begin_checkout)
 alter table public.ereignisse drop constraint if exists ereignisse_name_pruefen;
 alter table public.ereignisse add  constraint ereignisse_name_pruefen
-  check (ereignis in ('page_view', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'purchase'));
+  check (ereignis in ('page_view', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'begin_checkout', 'purchase'));
 
 -- Seite: nur der Pfad, beginnt mit /, höchstens 200 Zeichen.
 -- Erlaubt sind nur Buchstaben ohne Umlaute, Ziffern, Punkt, Unterstrich, Bindestrich
@@ -260,7 +260,8 @@ alter table public.ereignisse add  constraint ereignisse_spalten_pruefen
       when 'add_to_cart'      then produkt_id is not null and menge is not null and wert_cent is not null and anzahl_artikel is null
       when 'remove_from_cart' then produkt_id is not null and menge is not null and wert_cent is null     and anzahl_artikel is null
       when 'view_cart'        then produkt_id is null     and menge is null     and wert_cent is not null and anzahl_artikel is not null
-      when 'purchase'         then produkt_id is null     and menge is null     and wert_cent is not null and anzahl_artikel is not null
+      when 'begin_checkout'   then produkt_id is null     and menge is null     and wert_cent is not null and anzahl_artikel is not null
+      when 'purchase'       then produkt_id is null     and menge is null     and wert_cent is not null and anzahl_artikel is not null
       else false
     end
   );
@@ -848,6 +849,7 @@ begin
            bool_or(ereignis = 'view_item')   as hat_view_item,
            bool_or(ereignis = 'add_to_cart') as hat_add_to_cart,
            bool_or(ereignis = 'view_cart')   as hat_view_cart,
+           bool_or(ereignis = 'begin_checkout') as hat_begin_checkout,   -- Bonus: Kasse geöffnet
            bool_or(ereignis = 'purchase')    as hat_purchase
     from public.ereignisse
     group by sitzung
@@ -858,6 +860,7 @@ begin
            count(*) filter (where hat_view_item)                   as mit_view_item,
            count(*) filter (where hat_add_to_cart)                 as mit_add_to_cart,
            count(*) filter (where hat_view_cart)                   as mit_view_cart,
+           count(*) filter (where hat_begin_checkout)              as mit_begin_checkout,
            count(*) filter (where hat_purchase)                    as mit_purchase,
            count(*) filter (where hat_add_to_cart and not hat_purchase) as abgebrochen
     from je_sitzung
@@ -888,6 +891,7 @@ begin
       jsonb_build_object('schritt', 'view_item',   'anzahl', z.mit_view_item,   'anteil', round(100.0 * z.mit_view_item   / nullif(z.sitzungen, 0), 1)),
       jsonb_build_object('schritt', 'add_to_cart', 'anzahl', z.mit_add_to_cart, 'anteil', round(100.0 * z.mit_add_to_cart / nullif(z.sitzungen, 0), 1)),
       jsonb_build_object('schritt', 'view_cart',   'anzahl', z.mit_view_cart,   'anteil', round(100.0 * z.mit_view_cart   / nullif(z.sitzungen, 0), 1)),
+      jsonb_build_object('schritt', 'begin_checkout', 'anzahl', z.mit_begin_checkout, 'anteil', round(100.0 * z.mit_begin_checkout / nullif(z.sitzungen, 0), 1)),
       jsonb_build_object('schritt', 'purchase',    'anzahl', z.mit_purchase,    'anteil', round(100.0 * z.mit_purchase    / nullif(z.sitzungen, 0), 1))
     ),
     'produkte', coalesce((

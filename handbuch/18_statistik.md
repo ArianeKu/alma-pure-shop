@@ -23,7 +23,7 @@ Entscheidungen steht in `implementierungsplan.md`.
 
 Dazu kommt der **Trichter**: Wie viele Besuche schaffen jeden Schritt?
 50 Besuche → 20 sehen ein Produkt an → 12 legen etwas in den Warenkorb → 10 öffnen den Warenkorb →
-3 bestellen. Jeder Schritt ist schmaler als der vorige, deshalb heißt das Bild „Trichter“.
+5 öffnen die Kasse (seit dem Bonus, siehe unten) → 3 bestellen. Jeder Schritt ist schmaler als der vorige, deshalb heißt das Bild „Trichter“.
 
 ## Der Weg eines Ereignisses
 
@@ -51,7 +51,7 @@ Karte „Statistik“                                     (rechnet, nur für Adm
 
 Klappt das Senden nicht, merkt die Besucherin nichts: Der Shop läuft einfach weiter.
 
-## Die sechs Ereignisse
+## Die sieben Ereignisse (sechs aus dem Plan, eines als Bonus)
 
 Die Namen sind dieselben wie bei Google Analytics. So bliebe später ein Wechsel möglich.
 
@@ -62,6 +62,7 @@ Die Namen sind dieselben wie bei Google Analytics. So bliebe später ein Wechsel
 | `add_to_cart` | Artikel liegt wirklich im Warenkorb | Produkt, Menge, Wert | `warenkorb.js` |
 | `remove_from_cart` | Artikel wurde herausgenommen | Produkt, Menge | `warenkorb.js` |
 | `view_cart` | Warenkorbseite mit Inhalt | Anzahl Artikel, Summe | `warenkorbseite.js` |
+| `begin_checkout` (Bonus) | Kasse ist geladen, Warenkorb nicht leer | Anzahl Artikel, Summe | `kasse.js` |
 | `purchase` | Datenbank hat die Bestellung bestätigt | Anzahl Artikel, Summe | `kasse.js` |
 
 - **Beträge in Cent und ohne Versand.** So bedeutet der Wert überall dasselbe (Wert der Produkte).
@@ -161,11 +162,32 @@ Produkte und Bestellungen trotzdem.
 Der alte Satz „keine Analyse-Werkzeuge“ wurde richtiggestellt: „keine **fremden**
 Analyse-Werkzeuge“.
 
+## Bonus: „Kasse geöffnet“ (`begin_checkout`)
+
+Im Trichter fehlte eine Stufe zwischen Warenkorb und Bestellung. Man sah nicht, ob jemand schon im
+Warenkorb aufhört oder erst im Formular der Kasse. Darum zählt die Kasse jetzt einmal, sobald sie
+mit gefülltem Warenkorb geladen ist. Mitgeschickt werden nur Anzahl Artikel und Warenwert, keine
+Formulareingaben.
+
+Eine neue Zählung braucht vier Schritte, **in dieser Reihenfolge**:
+
+| Nr. | Wo | Was |
+|---|---|---|
+| 1 | `implementierungsplan.md` | Messplan und Trichter ergänzen, Entscheidung mit Begründung |
+| 2 | `datenmodell.md` (+ Übersichtsseite) | erlaubter Name und welche Spalten gefüllt sind; mit der Betreiberin abstimmen |
+| 3 | `supabase/schema.sql` | Prüfregeln für Name und Spalten, Trichter in `statistik_auswerten()`; Tests anpassen; im SQL Editor ausführen |
+| 4 | `js/kasse.js`, `js/verwaltung.js` | zählen (mit `typeof zaehleEreignis === "function"`) und den Namen der Stufe anzeigen |
+
+Der Banner-Text blieb gleich (keine neue Version): Er sagt schon, dass gezählt wird, welche
+**Seiten** angesehen werden, und die Kasse ist eine Seite. Die Datenschutzseite nennt die Kasse
+jetzt ausdrücklich. Das ist eine Abwägung; in einem echten Shop würde man sie mit der
+Datenschutzberatung klären.
+
 ## So testen Sie es selbst
 
 1. **SQL Editor:** `schema.sql` ausführen. Die Kontrolle am Ende zeigt 21 × „ok“.
-2. **`test_ereignisse.sql`** (Rechte der Tabelle) und **`test_statistik.sql`** (Rechnung mit 50 /
-   20 / 12 / 10 / 3 Besuchen) je in einem neuen Fenster („New query“) ausführen. Die **rote Meldung
+2. **`test_ereignisse.sql`** (Rechte der Tabelle, Test 23 = Bonus) und **`test_statistik.sql`** (Rechnung mit 50 /
+   20 / 12 / 10 / 5 / 3 Besuchen) je in einem neuen Fenster („New query“) ausführen. Die **rote Meldung
    ist gewollt**: Die Tests nehmen am Ende alles zurück. In der Meldung steht bei jedem Punkt „ok“.
 3. **Browser, abgemeldet:** Banner erscheint. „Alle akzeptieren“ → Produkt ansehen, in den Warenkorb,
    Warenkorb öffnen, bestellen. Im *Table Editor* stehen die Ereignisse, ohne Namen.
@@ -204,5 +226,7 @@ Analyse-Werkzeuge“.
 - Warum heißt die Statistik „pseudonym“ und nicht „anonym“?
 - Warum ging „view_cart“ nur online und nur beim ersten Besuch verloren, und warum fiel das auf
   dem eigenen Rechner nicht auf?
+- Warum musste beim Bonus die Datenbank **vor** dem Code geändert werden? (Tipp: Was hätte die
+  Prüfregel mit einem `begin_checkout` gemacht, das schon online gesendet wird?)
 
 [← Bestellen als Gast](17_bestellen_als_gast.md) · [Übersicht](README.md)

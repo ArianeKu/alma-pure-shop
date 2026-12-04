@@ -128,6 +128,9 @@ begin
         select 'view_cart', '/warenkorb.html', '00000000-0000-4000-8000-' || lpad(i::text, 12, '0'), 2990, 1
         from generate_series(1, 10) as i;                                   -- 10 sehen den Warenkorb an
       insert into public.ereignisse (ereignis, seite, sitzung, wert_cent, anzahl_artikel)
+        select 'begin_checkout', '/kasse.html', '00000000-0000-4000-8000-' || lpad(i::text, 12, '0'), 2990, 1
+        from generate_series(1, 5) as i;                                    -- 5 öffnen die Kasse (Bonus)
+      insert into public.ereignisse (ereignis, seite, sitzung, wert_cent, anzahl_artikel)
         select 'purchase', '/kasse.html', '00000000-0000-4000-8000-' || lpad(i::text, 12, '0'), 2990, 1
         from generate_series(1, 3) as i;                                    -- 3 bestellen
     exception when others then
@@ -145,11 +148,11 @@ begin
       t := r->'trichter';
       p := r->'produkte'->0;
 
-      -- Test 4: Zahl der Einträge und Besuche (50 + 20 + 12 + 2 + 10 + 3 = 97 Einträge)
-      if (r->>'eintraege')::int = 97 and (r->>'sitzungen')::int = 50 then
-        ergebnis := ergebnis || E'\n 4 ok: 97 Einträge, 50 Sitzungen';
+      -- Test 4: Zahl der Einträge und Besuche (50 + 20 + 12 + 2 + 10 + 5 + 3 = 102 Einträge)
+      if (r->>'eintraege')::int = 102 and (r->>'sitzungen')::int = 50 then
+        ergebnis := ergebnis || E'\n 4 ok: 102 Einträge, 50 Sitzungen';
       else
-        ergebnis := ergebnis || E'\n 4 FEHLER: ' || (r->>'eintraege') || ' Einträge, ' || (r->>'sitzungen') || ' Sitzungen (erwartet 97 und 50)';
+        ergebnis := ergebnis || E'\n 4 FEHLER: ' || (r->>'eintraege') || ' Einträge, ' || (r->>'sitzungen') || ' Sitzungen (erwartet 102 und 50)';
       end if;
 
       -- Test 5: Kennzahlen wie in der Testrechnung (Folie 11)
@@ -164,13 +167,14 @@ begin
           || ', Abbruch ' || coalesce(r->>'abbruch_quote', 'leer') || ' (erwartet 24.0, 6.0, 75.0)';
       end if;
 
-      -- Test 6: Trichter 50 → 20 → 12 → 10 → 3 mit Anteilen 100 / 40 / 24 / 20 / 6 %
+      -- Test 6: Trichter 50 → 20 → 12 → 10 → 5 → 3 mit Anteilen 100 / 40 / 24 / 20 / 10 / 6 %
       if (t->0->>'anzahl')::int = 50 and (t->0->>'anteil')::numeric = 100.0
-         and t->1->>'schritt' = 'view_item'   and (t->1->>'anzahl')::int = 20 and (t->1->>'anteil')::numeric = 40.0
-         and t->2->>'schritt' = 'add_to_cart' and (t->2->>'anzahl')::int = 12 and (t->2->>'anteil')::numeric = 24.0
-         and t->3->>'schritt' = 'view_cart'   and (t->3->>'anzahl')::int = 10 and (t->3->>'anteil')::numeric = 20.0
-         and t->4->>'schritt' = 'purchase'    and (t->4->>'anzahl')::int = 3  and (t->4->>'anteil')::numeric = 6.0 then
-        ergebnis := ergebnis || E'\n 6 ok: Trichter 50 → 20 → 12 → 10 → 3 (100 / 40 / 24 / 20 / 6 %)';
+         and t->1->>'schritt' = 'view_item'      and (t->1->>'anzahl')::int = 20 and (t->1->>'anteil')::numeric = 40.0
+         and t->2->>'schritt' = 'add_to_cart'    and (t->2->>'anzahl')::int = 12 and (t->2->>'anteil')::numeric = 24.0
+         and t->3->>'schritt' = 'view_cart'      and (t->3->>'anzahl')::int = 10 and (t->3->>'anteil')::numeric = 20.0
+         and t->4->>'schritt' = 'begin_checkout' and (t->4->>'anzahl')::int = 5  and (t->4->>'anteil')::numeric = 10.0
+         and t->5->>'schritt' = 'purchase'       and (t->5->>'anzahl')::int = 3  and (t->5->>'anteil')::numeric = 6.0 then
+        ergebnis := ergebnis || E'\n 6 ok: Trichter 50 → 20 → 12 → 10 → 5 → 3 (100 / 40 / 24 / 20 / 10 / 6 %)';
       else
         ergebnis := ergebnis || E'\n 6 FEHLER: Trichter sieht so aus: ' || t::text;
       end if;

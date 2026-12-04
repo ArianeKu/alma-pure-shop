@@ -164,7 +164,7 @@ Grundlage: `implementierungsplan.md`, Abschnitte 3 bis 6.
 |---|---|---|---|
 | `id` | bigint | **Primärschlüssel**; automatisch fortlaufend | 1 |
 | `zeitpunkt` | timestamptz | Pflichtfeld; Standard: jetzt, **auf die volle Stunde abgerundet**; **nur die Datenbank setzt ihn**, der Browser darf diese Spalte nicht füllen | 04.12.2026, 10:00 Uhr |
-| `ereignis` | text | Pflichtfeld; nur `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase` | add_to_cart |
+| `ereignis` | text | Pflichtfeld; nur `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout`, `purchase` | add_to_cart |
 | `seite` | text | Pflichtfeld; nur der Pfad; beginnt mit `/`; **nur Buchstaben (ohne Umlaute), Ziffern, `.`, `_`, `-`, `/`**, kein `//`; höchstens 200 Zeichen | /produkt.html |
 | `sitzung` | text | Pflichtfeld; Zufallsnummer aus dem Browser (sessionStorage, `crypto.randomUUID()`); **nur genau dieses Format** (36 Zeichen, Kleinbuchstaben a–f, Ziffern, Bindestriche) | 6f1c2b3a-…-e2a9 |
 | `produkt_id` | integer | darf leer sein; Fremdschlüssel → `produkte.id`; Löschen des Produkts wird verhindert | 2 |
@@ -182,7 +182,10 @@ Diese Tabelle ist eine **Prüfregel**: „ja“ heißt Pflicht, „–“ heißt
 | `add_to_cart` | ja | ja | Preis × Menge | – |
 | `remove_from_cart` | ja | ja | – | – |
 | `view_cart` | – | – | Warenwert im Warenkorb | ja (Stück im Warenkorb, auch 0) |
+| `begin_checkout` | – | – | Warenwert im Warenkorb | ja (Stück im Warenkorb) |
 | `purchase` | – | – | Warenwert der Bestellung | ja (Stück in der Bestellung) |
+
+- **Neu (04.12.2026, Bonus): `begin_checkout` = „Kasse geöffnet“.** Gezählt, wenn die Kasse mit gefülltem Warenkorb geladen ist (bei leerem Warenkorb nicht). Gleiche Spalten wie `view_cart`, keine Formulareingaben. Zweck: eine Stufe im Trichter zwischen Warenkorb und Bestellung, um zu sehen, ob Besucher im Warenkorb oder erst in der Kasse aufhören.
 
 - **`wert_cent` immer ohne Versand** (entschieden am 04.12.2026): Die Versandkosten stehen erst fest, wenn der Warenkorb vollständig ist (ab 79,00 € entfallen sie). Ohne Versand bedeutet `wert_cent` bei jedem Ereignis dasselbe, nämlich den Wert der Produkte, und die Zahlen lassen sich vom Warenkorb bis zur Bestellung vergleichen. So zählt auch Google Analytics. Den Versand einer Bestellung zeigt die Verwaltung (`bestellungen.versand_cent`).
 
@@ -206,7 +209,7 @@ Rechnet aus allen gespeicherten Ereignissen (also höchstens den letzten 30 Tage
 |---|---|
 | `von`, `bis`, `eintraege` | erster und letzter Zeitpunkt, Anzahl Einträge |
 | `sitzungen` | verschiedene Sitzungsnummern |
-| `trichter` | Sitzungen insgesamt → mit `view_item` → mit `add_to_cart` → mit `view_cart` → mit `purchase`; je Schritt Anzahl und Anteil an allen Sitzungen (%) |
+| `trichter` | Sitzungen insgesamt → mit `view_item` → mit `add_to_cart` → mit `view_cart` → mit `begin_checkout` → mit `purchase`; je Schritt Anzahl und Anteil an allen Sitzungen (%) |
 | `warenkorb_quote` | Sitzungen mit `add_to_cart` ÷ alle Sitzungen (%) |
 | `bestellquote` | Sitzungen mit `purchase` ÷ alle Sitzungen (%) |
 | `abbruch_quote` | Sitzungen mit `add_to_cart`, aber ohne `purchase` ÷ Sitzungen mit `add_to_cart` (%) |

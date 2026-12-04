@@ -13,6 +13,7 @@
 --     Teil B: angemeldete Kundin (erfundene ID, kein echtes Konto)
 --     Teil C: Admin (nimmt ein vorhandenes Admin-Konto; gibt es keins,
 --             wird Teil C übersprungen)
+--     Bonus:  begin_checkout („Kasse geöffnet“, Test 23, steht vor Teil D)
 --     Teil D: Zeit auf volle Stunde? Greift die Tagesgrenze (10 000)?
 --             Ist der Lösch-Job für 30 Tage eingerichtet?
 --
@@ -311,6 +312,35 @@ begin
 
     reset role;
   end if;
+
+  -- ===================================================================
+  -- BONUS (Schritt 12): begin_checkout = „Kasse geöffnet“, als Besucher
+  -- Steht vor Teil D, weil Test 21 den Tag bis zur Tagesgrenze füllt;
+  -- danach ginge kein Eintrag mehr durch.
+  -- ===================================================================
+  perform set_config('request.jwt.claims', '', true);   -- Admin-Kennung aus Teil C entfernen
+  set local role anon;
+
+  -- Test 23: begin_checkout richtig (Warenwert und Anzahl) wird angenommen,
+  --          begin_checkout mit Produkt wird abgelehnt (falsche Spalten)
+  begin
+    insert into public.ereignisse (ereignis, seite, sitzung, wert_cent, anzahl_artikel)
+    values ('begin_checkout', '/kasse.html', sitzung_nr, 2990, 1);
+    begin
+      insert into public.ereignisse (ereignis, seite, sitzung, produkt_id, wert_cent, anzahl_artikel)
+      values ('begin_checkout', '/kasse.html', sitzung_nr, 5, 2990, 1);
+      ergebnis := ergebnis || E'\n23 FEHLER: begin_checkout mit Produkt wurde angenommen!';
+    exception
+      when check_violation then
+        ergebnis := ergebnis || E'\n23 ok: begin_checkout angenommen, mit Produkt abgelehnt';
+      when others then
+        ergebnis := ergebnis || E'\n23 FEHLER: unerwartete Meldung: ' || sqlerrm;
+    end;
+  exception when others then
+    ergebnis := ergebnis || E'\n23 FEHLER: gültiges begin_checkout abgelehnt: ' || sqlerrm;
+  end;
+
+  reset role;
 
   -- ===================================================================
   -- TEIL D: Zeit, Tagesgrenze und Lösch-Job (als Datenbank-Besitzer)

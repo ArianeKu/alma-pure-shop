@@ -131,6 +131,7 @@ const SCHRITT_NAMEN = {
   view_item: "Produkt angesehen",
   add_to_cart: "In den Warenkorb gelegt",
   view_cart: "Warenkorb angesehen",
+  begin_checkout: "Kasse geöffnet",
   purchase: "Bestellt"
 };
 
