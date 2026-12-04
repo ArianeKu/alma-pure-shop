@@ -16,7 +16,7 @@ Stand: 04.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
 | `profiles` | Name, Adresse und Rolle der angemeldeten Personen (früher `kunden`) | `id` (die ID aus dem Login) |
 | `bestellungen` | wer (Kundenkonto oder Gast) wann was bestellt hat, E-Mail, Rechnungs- und Lieferadresse, Versand, Summe | `id` (Bestellnummer ab 1001) |
 | `bestellpositionen` | welches Produkt in welcher Menge zu welchem Preis | `bestellung_id` + `produkt_id` |
-| `ereignisse` | **neu (04.12.2026):** Statistik-Ereignisse ohne Personenbezug, nur nach Einwilligung, 30 Tage aufbewahrt | `id` (automatisch fortlaufend) |
+| `ereignisse` | **neu (04.12.2026):** Statistik-Ereignisse, pseudonym (ohne Namen, Konto oder Bestellnummer), nur nach Einwilligung, 30 Tage aufbewahrt | `id` (automatisch fortlaufend) |
 
 **Namensregel:** Tabellen und Spalten klein, ohne Umlaute und Leerzeichen, Wörter mit Unterstrich.
 
@@ -155,7 +155,7 @@ Niemand schreibt direkt in `bestellungen` oder `bestellpositionen`, weder Gäste
 | `menge` | integer | 1 bis 10 (wie im Warenkorb) | 1 |
 | `einzelpreis_cent` | integer | mindestens 0; Preis beim Kauf, übernommen aus `produkte`, nicht aus dem Browser | 4490 |
 
-### ereignisse (neu, 04.12.2026, Entwurf zur Abstimmung)
+### ereignisse (neu, 04.12.2026)
 
 Eine Zeile pro gezählter Handlung im Shop (Seite angesehen, Produkt in den Warenkorb usw.).
 Grundlage: `implementierungsplan.md`, Abschnitte 3 bis 6.
@@ -163,16 +163,17 @@ Grundlage: `implementierungsplan.md`, Abschnitte 3 bis 6.
 | Spalte | Datentyp | Regel | Beispiel |
 |---|---|---|---|
 | `id` | bigint | **Primärschlüssel**; automatisch fortlaufend | 1 |
-| `zeitpunkt` | timestamptz | Pflichtfeld; Standard: jetzt (setzt die Datenbank, nicht der Browser) | 04.12.2026, 10:15 Uhr |
+| `zeitpunkt` | timestamptz | Pflichtfeld; Standard: jetzt, **auf die volle Stunde abgerundet**; **nur die Datenbank setzt ihn**, der Browser darf diese Spalte nicht füllen | 04.12.2026, 10:00 Uhr |
 | `ereignis` | text | Pflichtfeld; nur `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase` | add_to_cart |
-| `seite` | text | Pflichtfeld; nur der Pfad, ohne Zusatz nach `?`; beginnt mit `/`; höchstens 200 Zeichen | /produkt.html |
-| `sitzung` | text | Pflichtfeld; Zufallsnummer aus dem Browser (sessionStorage); höchstens 64 Zeichen | 6f1c…e2a9 |
+| `seite` | text | Pflichtfeld; nur der Pfad; beginnt mit `/`; **nur Buchstaben (ohne Umlaute), Ziffern, `.`, `_`, `-`, `/`**, kein `//`; höchstens 200 Zeichen | /produkt.html |
+| `sitzung` | text | Pflichtfeld; Zufallsnummer aus dem Browser (sessionStorage, `crypto.randomUUID()`); **nur genau dieses Format** (36 Zeichen, Kleinbuchstaben a–f, Ziffern, Bindestriche) | 6f1c2b3a-…-e2a9 |
 | `produkt_id` | integer | darf leer sein; Fremdschlüssel → `produkte.id`; Löschen des Produkts wird verhindert | 2 |
 | `menge` | integer | darf leer sein; 1 bis 10 (wie im Warenkorb) | 1 |
 | `wert_cent` | integer | darf leer sein; 0 bis 1 000 000 (10 000 €) | 4490 |
 | `anzahl_artikel` | integer | darf leer sein; 0 bis 200 (höchstens 20 Produkte × 10 Stück) | 1 |
 
-**Welches Ereignis füllt welche Spalten?** (aus dem Messplan; `id`, `zeitpunkt`, `ereignis`, `seite`, `sitzung` immer)
+**Welches Ereignis füllt welche Spalten?** (aus dem Messplan; `id`, `zeitpunkt`, `ereignis`, `seite`, `sitzung` immer).
+Diese Tabelle ist eine **Prüfregel**: „ja“ heißt Pflicht, „–“ heißt muss leer sein. Passt ein Eintrag nicht dazu, lehnt die Datenbank ihn ab.
 
 | Ereignis | `produkt_id` | `menge` | `wert_cent` | `anzahl_artikel` |
 |---|---|---|---|---|
@@ -187,11 +188,15 @@ Grundlage: `implementierungsplan.md`, Abschnitte 3 bis 6.
 
 - **Bewusst nicht gespeichert:** Konto-ID, Bestellnummer, Name, E-Mail, Adresse, IP-Adresse, Formulareingaben, Besucherkennung. Darum gibt es **keinen Verweis** auf `profiles` oder `bestellungen`. Die Sitzungsnummer gilt nur für einen Besuch (nach 30 Minuten ohne Aktivität eine neue); es gibt keine Wiedererkennung über mehrere Besuche.
 - **Keine Bestellnummer bei `purchase`** (entschieden am 04.12.2026): Über die Bestellnummer käme man zu Name, Adresse und E-Mail der Bestellung. Dann wäre die ganze Sitzung einer Person zuzuordnen.
-- **Nur nach Einwilligung:** Ereignisse werden erst nach „Alle akzeptieren“ im Banner gesendet. Der Admin wird nicht gezählt.
-- **Speicherdauer 30 Tage:** Danach löscht die Datenbank die Zeilen automatisch. Wie (geplanter Datenbank-Job), wird in Schritt 2 geprüft.
+- **Nur nach Einwilligung:** Ereignisse werden erst nach „Alle akzeptieren“ im Banner gesendet.
+- **Der Admin wird nicht gezählt:** Die Website sendet für den Admin nichts, und die Datenbank lehnt Einträge vom Admin zusätzlich selbst ab (Regel über `ist_admin()`).
+- **Speicherdauer 30 Tage:** Ein Datenbank-Job (Supabase Cron, `pg_cron`, auch im kostenlosen Tarif) löscht **jede volle Stunde** alle Ereignisse, die älter als 30 Tage sind. Einschränkung: Ein kostenloses Projekt wird nach etwa einer Woche ohne Nutzung pausiert; dann läuft auch der Job nicht. Der nächste Lauf nach dem Aufwachen löscht alles Alte nach.
 - **Auswertung:** Kennzahlen, Trichter und Zahlen je Produkt rechnet die Datenbank (Ansicht oder Funktion), nicht JavaScript.
 - **Pfad online:** Auf GitHub Pages beginnt der Pfad mit dem Namen des Repositorys (z. B. `/repo-name/produkt.html`). Dafür reichen 200 Zeichen.
-- **Grenze der Prüfregeln:** Erlaubte Namen und Höchstwerte halten Unfug und Tippfehler auf. Wer den öffentlichen Schlüssel nutzt, kann trotzdem erfundene, aber gültige Ereignisse eintragen. Für den Demo-Shop vermutlich ausreichend; entschieden wird nach der Angreifer-Prüfung in Schritt 2 (siehe Offene Fragen).
+- **Pseudonym, nicht anonym** (entschieden am 04.12.2026 nach der Angreifer-Prüfung): Die Tabelle enthält keine Namen, kein Konto und keine Bestellnummer. Wer aber auch die Bestellungen lesen darf (der Admin), könnte ein `purchase` über Uhrzeit und Warenwert einer Bestellung zuordnen und über die Sitzungsnummer den ganzen Besuch dieser Person sehen. Darum speichert die Datenbank die Zeit **nur auf die volle Stunde abgerundet**. Das erschwert die Zuordnung, schließt sie bei wenig Betrieb aber nicht aus. Deshalb heißt es ehrlich „pseudonym“ (schwer zuzuordnen) und nicht „ohne Personenbezug“. Die Datenschutzseite (Schritt 6) muss das genauso sagen.
+- **Erlaubte Zeichen** (entschieden am 04.12.2026): `seite` und `sitzung` lassen nur die Zeichen zu, die die Website wirklich schickt. So passen dort keine Namen, E-Mail-Adressen oder Schadcode hinein. Die Website zeigt Werte aus der Tabelle trotzdem immer mit `textContent` an, nie als Link oder mit `innerHTML`.
+- **Tagesgrenze** (entschieden am 04.12.2026): höchstens **10 000 Ereignisse pro Kalendertag** (Zeitzone der Datenbank, UTC). Danach lehnt die Datenbank weitere Einträge bis Mitternacht ab. Schlimmstenfalls ist die Statistik dann einen Tag lückenhaft, aber die Datenbank läuft nicht voll und das Bestellen geht weiter. In 30 Tagen höchstens 300 000 Zeilen (etwa 120 MB).
+- **Grenze des Schutzes:** Wer den öffentlichen Schlüssel nutzt, kann trotzdem erfundene, aber gültige Ereignisse eintragen und so die Statistik verfälschen oder die Tagesgrenze ausschöpfen. Ein echter Shop bräuchte dafür einen eigenen Server mit Zugriffsbegrenzung. Für den Demo-Shop angemessen.
 
 ## Bewusste Ausnahmen (Denormalisierung)
 
@@ -349,7 +354,7 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 - **Admin** ist, wer in `profiles.rolle` den Wert `admin` hat. Vergeben wird die Rolle nur im SQL Editor.
 - **Bestellen** (Bestellung und Positionen anlegen) geht **nur** über die Funktion `bestellung_anlegen` (siehe oben). Auf die Tabellen `bestellungen` und `bestellpositionen` hat niemand ein Schreibrecht (`insert`, `update`, `delete`), auch nicht der Admin über die Website.
 - Produkte werden nie gelöscht, sondern mit `aktiv = falsch` ausgeblendet.
-- **Ereignisse:** Besucher und Kunden dürfen nur **eintragen**, nie lesen, ändern oder löschen. Beim Eintragen fordert die Website keine Antwort an (sonst bräuchte sie ein Leserecht). Lesen und Löschen erlaubt die Regel nur, wenn die Hilfsfunktion `ist_admin()` „ja“ sagt. Ändern darf niemand.
+- **Ereignisse:** Besucher und Kunden dürfen nur **eintragen**, nie lesen, ändern oder löschen. Eintragen ist **spaltengenau** erlaubt (ohne `id` und `zeitpunkt`). Beim Eintragen fordert die Website keine Antwort an (sonst bräuchte sie ein Leserecht). Lesen und Löschen erlaubt die Regel nur, wenn die Hilfsfunktion `ist_admin()` „ja“ sagt; Eintragen erlaubt sie Angemeldeten nur, wenn sie „nein“ sagt. Ändern darf niemand.
 
 ## Beispieldaten (erfunden, Summen geprüft)
 
@@ -433,14 +438,14 @@ Rechnungs- und Lieferadresse bei 1001 bis 1003 wie im Kundenprofil zum Zeitpunkt
 
 | id | zeitpunkt | ereignis | seite | sitzung | produkt_id | menge | wert_cent | anzahl_artikel |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 04.12.2026, 10:15 | page_view | /produkte.html | 6f1c…e2a9 | – | – | – | – |
-| 2 | 04.12.2026, 10:16 | view_item | /produkt.html | 6f1c…e2a9 | 5 | – | 2990 | – |
-| 3 | 04.12.2026, 10:16 | add_to_cart | /produkt.html | 6f1c…e2a9 | 5 | 1 | 2990 | – |
-| 4 | 04.12.2026, 10:17 | view_cart | /warenkorb.html | 6f1c…e2a9 | – | – | 2990 | 1 |
-| 5 | 04.12.2026, 10:19 | purchase | /kasse.html | 6f1c…e2a9 | – | – | 2990 | 1 |
+| 1 | 04.12.2026, 10:00 | page_view | /produkte.html | 6f1c…e2a9 | – | – | – | – |
+| 2 | 04.12.2026, 10:00 | view_item | /produkt.html | 6f1c…e2a9 | 5 | – | 2990 | – |
+| 3 | 04.12.2026, 10:00 | add_to_cart | /produkt.html | 6f1c…e2a9 | 5 | 1 | 2990 | – |
+| 4 | 04.12.2026, 10:00 | view_cart | /warenkorb.html | 6f1c…e2a9 | – | – | 2990 | 1 |
+| 5 | 04.12.2026, 10:00 | purchase | /kasse.html | 6f1c…e2a9 | – | – | 2990 | 1 |
 
 Nachgerechnet: Augenpflege 1 × 2990 Cent = Warenwert 2990, vom Warenkorb bis zur Bestellung gleich. Die 490 Cent Versand zählen nicht mit. (Welche Bestellung das war, steht absichtlich nirgends.)
-`page_view` gibt es auf jeder Seite; hier ist zur Übersicht nur der erste gezeigt.
+`page_view` gibt es auf jeder Seite; hier ist zur Übersicht nur der erste gezeigt. Alle Zeiten stehen auf der vollen Stunde, weil die Datenbank sie abrundet.
 
 ## Bewusst weggelassen
 
@@ -460,8 +465,8 @@ Nachgerechnet: Augenpflege 1 × 2990 Cent = Warenwert 2990, vom Warenkorb bis zu
 7. ~~Rechnungs- und Lieferadresse~~ → entschieden: eigene Spalten `rechnung_…` in `bestellungen`.
 8. **Schutz vor Bots:** Die Bremse in `bestellung_anlegen` reicht für den Demo-Shop. Ein echter Shop bräuchte einen eigenen Server mit CAPTCHA und Zugriffsbegrenzung.
 9. **Bestätigungs-E-Mail:** Wird nicht verschickt (Demo). Ein echter Shop bräuchte dafür einen E-Mail-Dienst.
-10. **Statistik, Missbrauchsschutz:** Reichen erlaubte Namen und Höchstwerte in `ereignisse` für den Demo-Shop? Entscheidung nach der Angreifer-Prüfung (Schritt 2 im Implementierungsplan).
-11. **Statistik, Löschen nach 30 Tagen:** Geplant ist ein Datenbank-Job. Erlaubt der Supabase-Tarif das? Sonst eine andere Lösung besprechen (Schritt 2).
+10. ~~**Statistik, Missbrauchsschutz:** Reichen erlaubte Namen und Höchstwerte?~~ → entschieden nach der Angreifer-Prüfung: strenge Zeichenregeln für `seite` und `sitzung`, Zeit auf die volle Stunde, Tagesgrenze 10 000 (siehe `ereignisse`). Mehr Schutz ginge nur mit eigenem Server.
+11. ~~**Statistik, Löschen nach 30 Tagen:** Erlaubt der Supabase-Tarif einen Datenbank-Job?~~ → ja, Supabase Cron (`pg_cron`) gibt es auch im kostenlosen Tarif; Job läuft stündlich (siehe `ereignisse`).
 12. **Statistik, Bonus-Ereignis:** Welche zusätzliche Zählung kommt dazu (z. B. Beginn der Kasse)? Erst hier eintragen, dann Prüfregel erweitern (Schritt 12).
 
 ### Erledigt (03.12.2026)

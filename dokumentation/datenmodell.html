@@ -304,7 +304,7 @@
           <text class="spalte" x="12" y="140">wofuer</text>
         </g>
 
-        <!-- Tabelle ereignisse (Statistik, ohne Bezug zu Personen) -->
+        <!-- Tabelle ereignisse (Statistik, pseudonym) -->
         <g transform="translate(360 620)">
           <rect class="box" width="290" height="282"/>
           <rect class="kopf" width="290" height="40"/>
@@ -521,7 +521,7 @@
         <h3><code>ereignisse</code></h3>
         <p class="zweck">Die Statistik des Shops: eine Zeile pro gezählter Handlung (Seite angesehen, Produkt angesehen,
           in den Warenkorb gelegt, entfernt, Warenkorb angesehen, bestellt). Nur nach Einwilligung im Banner,
-          <strong>ohne Bezug zu Personen</strong> (kein Name, keine E-Mail, kein Konto, keine Bestellnummer), nach 30 Tagen gelöscht.
+          <strong>pseudonym</strong>: kein Name, keine E-Mail, kein Konto, keine Bestellnummer, die Zeit nur auf die volle Stunde. Höchstens 10 000 Einträge pro Tag, nach 30 Tagen gelöscht.
           Beträge immer ohne Versand.</p>
         <details>
           <summary>Alle Spalten anzeigen</summary>
@@ -529,10 +529,10 @@
             <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
             <tbody>
               <tr><td>id</td><td>bigint</td><td>Primärschlüssel; automatisch fortlaufend</td><td>1</td></tr>
-              <tr><td>zeitpunkt</td><td>timestamptz</td><td>Pflicht; setzt die Datenbank (jetzt)</td><td>04.12.2026, 10:15</td></tr>
+              <tr><td>zeitpunkt</td><td>timestamptz</td><td>Pflicht; setzt nur die Datenbank (jetzt, auf die volle Stunde abgerundet), nie der Browser</td><td>04.12.2026, 10:00</td></tr>
               <tr><td>ereignis</td><td>text</td><td>Pflicht; nur page_view, view_item, add_to_cart, remove_from_cart, view_cart, purchase</td><td>add_to_cart</td></tr>
-              <tr><td>seite</td><td>text</td><td>Pflicht; nur der Pfad, beginnt mit /, höchstens 200 Zeichen</td><td>/produkt.html</td></tr>
-              <tr><td>sitzung</td><td>text</td><td>Pflicht; Zufallsnummer für einen Besuch, höchstens 64 Zeichen</td><td>6f1c…e2a9</td></tr>
+              <tr><td>seite</td><td>text</td><td>Pflicht; nur der Pfad, beginnt mit /; nur Buchstaben ohne Umlaute, Ziffern, . _ - /; kein //; höchstens 200 Zeichen</td><td>/produkt.html</td></tr>
+              <tr><td>sitzung</td><td>text</td><td>Pflicht; Zufallsnummer für einen Besuch, nur im Format von crypto.randomUUID() (36 Zeichen)</td><td>6f1c2b3a-…</td></tr>
               <tr><td>produkt_id</td><td>integer</td><td>darf leer sein; verweist auf produkte; Löschen verhindert</td><td>5</td></tr>
               <tr><td>menge</td><td>integer</td><td>darf leer sein; 1 bis 10</td><td>1</td></tr>
               <tr><td>wert_cent</td><td>integer</td><td>darf leer sein; 0 bis 1 000 000; Warenwert ohne Versand</td><td>2990</td></tr>
@@ -558,7 +558,7 @@
           <tr><td>Preis, Versand, Summe, Rechnungs- und Lieferadresse werden beim Kauf festgehalten</td><td>Alte Bestellungen bleiben richtig, auch wenn sich Preise, Regeln oder Adressen ändern.</td></tr>
           <tr><td>Produkte und Profile mit Bestellungen werden nicht gelöscht</td><td>Sonst würden alte Bestellungen unvollständig.</td></tr>
           <tr><td>Keine Passwörter, kein Geburtsdatum, keine Zahlungsdaten</td><td>Datenminimierung und Sicherheit</td></tr>
-          <tr><td>Statistik nur nach Einwilligung, ohne Bezug zu Personen, nach 30 Tagen gelöscht</td><td>Datenschutz: Man sieht, <em>was</em> im Shop passiert, aber nicht, <em>wer</em> es getan hat.</td></tr>
+          <tr><td>Statistik nur nach Einwilligung, pseudonym (ohne Namen, Konto, Bestellnummer; Zeit nur auf die volle Stunde), nach 30 Tagen gelöscht</td><td>Datenschutz: Man sieht, <em>was</em> im Shop passiert, aber nicht, <em>wer</em> es getan hat. Die Zuordnung zu einer Bestellung ist bewusst erschwert.</td></tr>
         </tbody>
       </table>
     </div>

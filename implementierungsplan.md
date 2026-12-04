@@ -152,9 +152,13 @@ Regeln aus der CLAUDE.md, die dabei gelten: keine Skript-Blöcke im HTML, nur ei
 - **Neu (04.12.2026): Keine Bestellnummer im purchase-Ereignis.** Begründung: Die Bestellnummer führt zu einer Bestellung mit Name, Adresse und E-Mail (auch bei Gästen). Mit ihr ließe sich die ganze Sitzung einer Person zuordnen, und die Statistik wäre nicht mehr ohne Personenbezug. purchase speichert deshalb nur Summe und Anzahl der Artikel; die Einzelartikel stehen in der Bestellung.
 - **Neu (04.12.2026): Alle Beträge in der Statistik ohne Versand.** Begründung: Die Versandkosten stehen erst fest, wenn der Warenkorb vollständig ist (ab 79,00 € entfallen sie). Ohne Versand bedeutet der Betrag bei jedem Ereignis dasselbe (Wert der Produkte), und Warenkorb und Bestellung lassen sich vergleichen. So zählt auch Google Analytics.
 
+- **Neu (04.12.2026), nach der Angreifer-Prüfung in Schritt 2:**
+  - **Erlaubte Zeichen:** `seite` nur Buchstaben ohne Umlaute, Ziffern, `.`, `_`, `-`, `/` (kein `//`); `sitzung` nur im Format von `crypto.randomUUID()`. So passen dort keine Namen, E-Mail-Adressen oder Schadcode hinein.
+  - **Zeit nur auf die volle Stunde:** Sonst ließe sich ein purchase über Uhrzeit und Warenwert einer Bestellung zuordnen. Die Statistik heißt deshalb ehrlich **„pseudonym“** (schwer zuzuordnen) statt „ohne Personenbezug“; Banner und Datenschutzseite sagen das genauso.
+  - **Tagesgrenze:** höchstens 10 000 Ereignisse pro Tag, damit niemand die Datenbank vollschreiben und so das Bestellen lahmlegen kann. Mehr Schutz ginge nur mit eigenem Server.
+
 **Noch offen** (im Plan-Modus mit Claude Code klären):
 
-- Umfang des Missbrauchsschutzes: Nach der Angreifer-Prüfung entscheiden, ob die Prüfregeln (erlaubte Namen, Längen) für den Demo-Shop genügen. Ein echter Shop bräuchte mehr.
 - Bonus: Welche zusätzliche Zählung wollen Sie ergänzen? (Eigene Idee, z. B. Beginn der Kasse.)
 
 ## 10. Abgleich mit dem Projekt (04.12.2026)
@@ -167,3 +171,14 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 - **`produkt_id`** passt zu `produkte.id` (ganze Zahl). Löschregel „verhindern“ wie bei den anderen Tabellen (Produkte werden nie gelöscht, nur ausgeblendet).
 - **Speicher-Schlüssel `alma-pure-einwilligung`** passt zu `alma-pure-anmeldung`. Der Warenkorb heißt anders (`almaPureWarenkorb`); das bleibt so.
 - **Region:** Der ursprüngliche Plan nannte Frankfurt. Im Supabase-Dashboard (*Project Settings* → *General*) steht aber **eu-west-1 = Irland (Dublin)**, geprüft am 04.12.2026. Frankfurt wäre eu-central-1. Irland liegt ebenfalls in der EU, die DSGVO gilt dort genauso. Ein Umzug ist nicht nötig (in Supabase ginge das ohnehin nur über ein neues Projekt). Wichtig ist nur, dass Datenschutzseite und Banner später „Irland“ nennen.
+
+## 11. Hinweise aus der Angreifer-Prüfung für spätere Schritte (04.12.2026)
+
+- **Schritt 4 (tracking.js):**
+  - Sitzungsnummer mit `crypto.randomUUID()` erzeugen; die Datenbank nimmt nur dieses Format an.
+  - Als `seite` nur den Pfad schicken (`location.pathname`), ohne `?` und `#`. **Achtung lokal:** Wird der Shop als Datei geöffnet (`file://`), enthält der Pfad den Windows-Benutzernamen und einen Doppelpunkt (`/C:/Users/…`). Die Datenbank lehnt das ab; das Skript soll dann nur den Dateinamen schicken (z. B. `/produkt.html`).
+  - Beim Eintragen **keine Antwort anfordern** (kein `.select()` nach `.insert()`), sonst scheitert es am fehlenden Leserecht.
+  - Lehnt die Datenbank ab (z. B. Tagesgrenze), still weitermachen: Der Shop muss ohne Statistik genauso funktionieren.
+- **Schritt 6 (Datenschutzseite) und Banner:** „pseudonym“, Zeit auf die volle Stunde, Region Irland, 30 Tage, Tagesgrenze erwähnen.
+- **Schritt 7 (Auswertung), wichtig:** In Supabase bekommen neue Ansichten und Funktionen im Schema `public` automatisch Rechte für Besucher (`anon`). Eine einfache Ansicht über `ereignisse` umginge den Zeilen-Schutz und wäre für jeden lesbar. Darum: Ansicht nur mit `security_invoker = true` **oder** Funktion mit `security definer`, Admin-Prüfung über `ist_admin()` und `revoke … from public, anon` (wie bei den übrigen Funktionen). Werte im Statistik-Tab nur mit `textContent` anzeigen, nie als Link.
+- **Bewusst hingenommen:** Wer den öffentlichen Schlüssel hat, kann gültige, erfundene Ereignisse eintragen und so die Statistik verfälschen. Über die Produktnummer lässt sich herausfinden, welche Nummern es gibt (harmlos). Ein Admin, der vor dem Anmelden surft, wird mitgezählt; deshalb vor dem Start die Testdaten löschen (Schritt 10).

@@ -6,6 +6,8 @@
 -- So benutzen:
 --   In Supabase links "SQL Editor" öffnen, den ganzen Inhalt dieser Datei
 --   einfügen und auf "Run" klicken. Danach supabase/seed.sql ausführen.
+--   Prüfen: supabase/test_bestellung.sql und supabase/test_ereignisse.sql
+--   (jeweils in einem neuen Abfragefenster; beide nehmen alles zurück).
 --
 -- Die Datei darf MEHRFACH laufen: Was schon da ist, wird übersprungen
 -- oder ersetzt. Achtung: "create table if not exists" ändert eine schon
@@ -188,10 +190,120 @@ alter table public.bestellungen add  constraint bestellungen_laengen_pruefen
     and char_length(rechnung_ort)        <= 100 and char_length(liefer_ort)        <= 100
   );
 
+-- 1h) ereignisse: Statistik des Shops (neu 04.12.2026), PSEUDONYM
+--     Eine Zeile pro gezählter Handlung, nur nach "Alle akzeptieren" im Banner.
+--     Bewusst KEIN Verweis auf profiles oder bestellungen: keine Konto-ID,
+--     keine Bestellnummer, kein Name, keine E-Mail, keine IP-Adresse.
+--     Die Zeit wird nur auf die volle Stunde gespeichert, damit sich ein
+--     Ereignis schwer einer Bestellung zuordnen lässt ("pseudonym", nicht anonym).
+--     Beträge in Cent, immer OHNE Versand.
+--     Höchstens 10 000 Ereignisse pro Tag (Trigger unten).
+--     Nach 30 Tagen löscht ein Datenbank-Job die Zeilen (Teil 9).
+create table if not exists public.ereignisse (
+  id              bigint      generated always as identity primary key,  -- zählt die Datenbank selbst
+  zeitpunkt       timestamptz not null default date_trunc('hour', now(), 'UTC'),  -- volle Stunde (UTC); setzt nur die Datenbank (Rechte in Teil 5)
+  ereignis        text        not null,
+  seite           text        not null,
+  sitzung         text        not null,
+  produkt_id      integer
+                  references public.produkte (id) on delete restrict,  -- Produkt: Löschen verhindern
+  menge           integer,
+  wert_cent       integer,
+  anzahl_artikel  integer
+);
+
+-- Falls die Tabelle schon mit genauer Uhrzeit angelegt war: auf volle Stunde umstellen
+alter table public.ereignisse alter column zeitpunkt set default date_trunc('hour', now(), 'UTC');
+
+-- Prüfregeln: erst löschen (falls vorhanden), dann neu anlegen.
+-- So gelten sie auch, wenn die Tabelle schon da ist.
+
+-- Nur die sechs Namen aus dem Messplan
+alter table public.ereignisse drop constraint if exists ereignisse_name_pruefen;
+alter table public.ereignisse add  constraint ereignisse_name_pruefen
+  check (ereignis in ('page_view', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'purchase'));
+
+-- Seite: nur der Pfad, beginnt mit /, höchstens 200 Zeichen.
+-- Erlaubt sind nur Buchstaben ohne Umlaute, Ziffern, Punkt, Unterstrich, Bindestrich
+-- und Schrägstrich, aber kein "//". So passen hier kein Adresszusatz (?…),
+-- keine E-Mail-Adresse (@), kein fremder Link und kein Schadcode (< > " ') hinein.
+alter table public.ereignisse drop constraint if exists ereignisse_seite_pruefen;
+alter table public.ereignisse add  constraint ereignisse_seite_pruefen
+  check (char_length(seite) <= 200 and seite ~ '^/[A-Za-z0-9._/-]*$' and position('//' in seite) = 0);
+
+-- Sitzung: nur das Format der Zufallsnummer, die der Browser mit crypto.randomUUID()
+-- erzeugt (z. B. 6f1c2b3a-9d4e-4c1f-8a2b-0e5d7c9a1b3f). Namen und E-Mail-Adressen
+-- passen nicht hinein.
+alter table public.ereignisse drop constraint if exists ereignisse_sitzung_pruefen;
+alter table public.ereignisse add  constraint ereignisse_sitzung_pruefen
+  check (sitzung ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
+
+-- Zahlen: Menge 1 bis 10 (wie im Warenkorb), Wert 0 bis 10 000 €, höchstens 200 Artikel
+alter table public.ereignisse drop constraint if exists ereignisse_zahlen_pruefen;
+alter table public.ereignisse add  constraint ereignisse_zahlen_pruefen
+  check (
+        (menge          is null or menge          between 1 and 10)
+    and (wert_cent      is null or wert_cent      between 0 and 1000000)
+    and (anzahl_artikel is null or anzahl_artikel between 0 and 200)
+  );
+
+-- Welches Ereignis füllt welche Spalten? (Tabelle in datenmodell.md)
+-- "is not null" = Pflicht, "is null" = muss leer sein.
+alter table public.ereignisse drop constraint if exists ereignisse_spalten_pruefen;
+alter table public.ereignisse add  constraint ereignisse_spalten_pruefen
+  check (
+    case ereignis
+      --                        Produkt                 Menge                 Wert                      Anzahl Artikel
+      when 'page_view'        then produkt_id is null     and menge is null     and wert_cent is null     and anzahl_artikel is null
+      when 'view_item'        then produkt_id is not null and menge is null     and wert_cent is not null and anzahl_artikel is null
+      when 'add_to_cart'      then produkt_id is not null and menge is not null and wert_cent is not null and anzahl_artikel is null
+      when 'remove_from_cart' then produkt_id is not null and menge is not null and wert_cent is null     and anzahl_artikel is null
+      when 'view_cart'        then produkt_id is null     and menge is null     and wert_cent is not null and anzahl_artikel is not null
+      when 'purchase'         then produkt_id is null     and menge is null     and wert_cent is not null and anzahl_artikel is not null
+      else false
+    end
+  );
+
+-- Tagesgrenze: höchstens 10 000 Ereignisse pro Kalendertag (Zeitzone der Datenbank, UTC).
+-- Ein "Trigger" ist eine Prüfung, die die Datenbank vor JEDEM neuen Eintrag selbst
+-- ausführt. Ist die Grenze erreicht, wird der Eintrag abgelehnt. So kann niemand mit
+-- Millionen Einträgen die Datenbank füllen (und damit auch das Bestellen lahmlegen).
+-- "security definer": Die Prüfung darf zählen, obwohl Besucher selbst nicht lesen dürfen.
+-- Das "Schloss" (pg_advisory_xact_lock) sorgt dafür, dass gleichzeitige Einträge kurz
+-- nacheinander geprüft werden. Sonst könnten viele gleichzeitige Anfragen die Grenze
+-- überlisten, weil keine die anderen beim Zählen schon sieht.
+-- Der Tag wird fest in UTC gerechnet, damit niemand über eine andere Zeitzone
+-- den Tagesbeginn verschieben kann.
+create or replace function public.ereignisse_tagesgrenze()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('ereignisse_tagesgrenze'));
+  if (select count(*) from public.ereignisse
+      where zeitpunkt >= date_trunc('day', now(), 'UTC')) >= 10000 then
+    raise exception 'Die Statistik hat für heute genug Einträge.';
+  end if;
+  return new;
+end;
+$$;
+
+-- Niemand darf diese Funktion direkt aufrufen, nur der Trigger
+revoke all on function public.ereignisse_tagesgrenze() from public, anon, authenticated;
+
+drop trigger if exists ereignisse_tagesgrenze_pruefen on public.ereignisse;
+create trigger ereignisse_tagesgrenze_pruefen
+  before insert on public.ereignisse
+  for each row execute function public.ereignisse_tagesgrenze();
+
 -- Verzeichnisse (Indizes) für Fremdschlüssel: machen Suchen und Rechte-Prüfungen schneller
 create index if not exists set_inhalte_produkt_id_idx       on public.set_inhalte (produkt_id);
 create index if not exists bestellungen_kunden_id_idx       on public.bestellungen (kunden_id);
 create index if not exists bestellpositionen_produkt_id_idx on public.bestellpositionen (produkt_id);
+create index if not exists ereignisse_produkt_id_idx        on public.ereignisse (produkt_id);
+create index if not exists ereignisse_zeitpunkt_idx         on public.ereignisse (zeitpunkt);  -- für Löschen und Auswertung
 
 -- Kurze Beschreibungen, die Supabase im Tabelleneditor anzeigt
 comment on table public.produkte              is 'Alle Produkte des Demo-Shops, auch das Set. Löschen = aktiv auf false.';
@@ -200,6 +312,7 @@ comment on table public.produkt_inhaltsstoffe is 'Inhaltsstoffe je Produkt mit k
 comment on table public.profiles              is 'Profil je Login-Konto: Name, Adresse, Rolle. Rolle nur im SQL Editor ändern.';
 comment on table public.bestellungen          is 'Bestellungen (Demo, keine echten Bestellungen). kunden_id leer = Gast. Adressen als Kopie beim Kauf. Anlegen nur über bestellung_anlegen().';
 comment on table public.bestellpositionen     is 'Positionen einer Bestellung mit Preis beim Kauf.';
+comment on table public.ereignisse            is 'Statistik, pseudonym (ohne Namen, Konto, Bestellnummer; Zeit auf volle Stunde), nur nach Einwilligung. Beträge ohne Versand. Höchstens 10 000 pro Tag, nach 30 Tagen gelöscht.';
 
 
 -- ---------------------------------------------------------------------
@@ -291,6 +404,7 @@ alter table public.produkt_inhaltsstoffe enable row level security;
 alter table public.profiles              enable row level security;
 alter table public.bestellungen          enable row level security;
 alter table public.bestellpositionen     enable row level security;
+alter table public.ereignisse            enable row level security;
 
 
 -- ---------------------------------------------------------------------
@@ -311,7 +425,8 @@ revoke all on table
   public.produkt_inhaltsstoffe,
   public.profiles,
   public.bestellungen,
-  public.bestellpositionen
+  public.bestellpositionen,
+  public.ereignisse
 from anon, authenticated;
 
 -- Produktdaten: alle dürfen lesen (Regeln filtern auf aktive Produkte)
@@ -335,6 +450,14 @@ grant update (vorname, nachname, strasse, hausnummer, plz, ort)
 -- Anlegen geht NUR über die Funktion bestellung_anlegen (Teil 7).
 -- Darum gibt es hier für niemanden insert, update oder delete.
 grant select on table public.bestellungen, public.bestellpositionen to authenticated;
+
+-- Statistik (ereignisse): Besucher und Angemeldete dürfen nur EINTRAGEN, und zwar
+-- Spalte für Spalte. id und zeitpunkt fehlen absichtlich: die setzt die Datenbank.
+grant insert (ereignis, seite, sitzung, produkt_id, menge, wert_cent, anzahl_artikel)
+  on table public.ereignisse to anon, authenticated;
+-- Lesen und Löschen: nur Angemeldete, und die Regeln lassen nur den Admin durch.
+-- Ändern (update) darf niemand.
+grant select, delete on table public.ereignisse to authenticated;
 
 
 -- ---------------------------------------------------------------------
@@ -437,6 +560,28 @@ create policy positionen_eigene_lesen on public.bestellpositionen
 drop policy if exists positionen_admin_lesen on public.bestellpositionen;
 create policy positionen_admin_lesen on public.bestellpositionen
   for select to authenticated
+  using ((select public.ist_admin()));
+
+-- 6g) ereignisse (Statistik): eintragen ja (außer Admin), lesen und löschen nur Admin
+--     WAS eingetragen werden darf, prüfen die Prüfregeln der Tabelle (Teil 1h).
+drop policy if exists ereignisse_besucher_eintragen on public.ereignisse;
+create policy ereignisse_besucher_eintragen on public.ereignisse
+  for insert to anon
+  with check (true);   -- gewollt: jeder Besucher darf zählen (nur nach Einwilligung, das prüft die Website)
+
+drop policy if exists ereignisse_kunden_eintragen on public.ereignisse;
+create policy ereignisse_kunden_eintragen on public.ereignisse
+  for insert to authenticated
+  with check (not (select public.ist_admin()));   -- der Admin zählt sich nicht selbst
+
+drop policy if exists ereignisse_admin_lesen on public.ereignisse;
+create policy ereignisse_admin_lesen on public.ereignisse
+  for select to authenticated
+  using ((select public.ist_admin()));
+
+drop policy if exists ereignisse_admin_loeschen on public.ereignisse;
+create policy ereignisse_admin_loeschen on public.ereignisse
+  for delete to authenticated
   using ((select public.ist_admin()));
 
 
@@ -644,38 +789,79 @@ grant execute on function public.bestellung_anlegen(jsonb, text, jsonb, jsonb, t
 
 
 -- ---------------------------------------------------------------------
--- 9) KONTROLLE (nur lesen): Welche Regeln gibt es jetzt?
+-- 9) AUFRÄUMEN: Statistik nach 30 Tagen automatisch löschen
+--    pg_cron ist der Zeitplaner der Datenbank ("Supabase Cron", auch im
+--    kostenlosen Tarif). Der Job läuft jede volle Stunde ('0 * * * *')
+--    und löscht alle Ereignisse, die älter als 30 Tage sind.
+--    Läuft diese Datei noch einmal, ersetzt der gleiche Name den alten Job
+--    (es entsteht kein zweiter).
+--    Hinweis: Ein kostenloses Projekt wird nach etwa einer Woche ohne
+--    Nutzung pausiert. Dann läuft auch der Job nicht; der nächste Lauf
+--    nach dem Aufwachen löscht alles Alte nach.
+-- ---------------------------------------------------------------------
+create extension if not exists pg_cron with schema pg_catalog;
+
+select cron.schedule(
+  'ereignisse-aufraeumen',
+  '0 * * * *',
+  $$delete from public.ereignisse where zeitpunkt < now() - interval '30 days'$$
+);
+
+
+-- ---------------------------------------------------------------------
+-- 10) KONTROLLE (nur lesen): Welche Regeln gibt es jetzt?
 --    Dieses Skript löscht und erneuert nur SEINE EIGENEN Regeln.
 --    Regeln, die jemand von Hand im Dashboard angelegt hat, bleiben
 --    bestehen und könnten mehr erlauben als gewollt.
---    Erwartet: 15 Zeilen, alle mit herkunft = "ok".
---    Steht irgendwo "PRÜFEN", stammt die Regel nicht aus dieser Datei:
---    ansehen und, wenn sie nicht gebraucht wird, im Dashboard löschen.
+--    Erwartet: 20 Zeilen (19 Regeln und der Lösch-Job), alle mit herkunft = "ok".
+--    Steht irgendwo "PRÜFEN", stammt die Regel nicht aus dieser Datei
+--    (ansehen und, wenn sie nicht gebraucht wird, im Dashboard löschen)
+--    oder der Lösch-Job fehlt.
 -- ---------------------------------------------------------------------
-select
-  p.tablename  as tabelle,
-  p.policyname as regel,
-  p.cmd        as aktion,
-  p.roles      as fuer,
-  case when e.regel is null then 'PRÜFEN: nicht aus schema.sql' else 'ok' end as herkunft
-from pg_policies p
-left join (values
-  ('produkte',              'produkte_aktive_lesen'),
-  ('produkte',              'produkte_admin_lesen'),
-  ('produkte',              'produkte_admin_anlegen'),
-  ('produkte',              'produkte_admin_aendern'),
-  ('set_inhalte',           'set_inhalte_lesen'),
-  ('set_inhalte',           'set_inhalte_admin_pflegen'),
-  ('produkt_inhaltsstoffe', 'inhaltsstoffe_lesen'),
-  ('produkt_inhaltsstoffe', 'inhaltsstoffe_admin_pflegen'),
-  ('profiles',              'profil_eigenes_lesen'),
-  ('profiles',              'profil_eigenes_aendern'),
-  ('profiles',              'profil_admin_lesen'),
-  ('bestellungen',          'bestellungen_eigene_lesen'),
-  ('bestellungen',          'bestellungen_admin_lesen'),
-  ('bestellpositionen',     'positionen_eigene_lesen'),
-  ('bestellpositionen',     'positionen_admin_lesen')
-) as e (tabelle, regel)
-  on e.tabelle = p.tablename and e.regel = p.policyname
-where p.schemaname = 'public'
-order by (e.regel is null) desc, p.tablename, p.policyname;   -- Auffälliges steht oben
+select tabelle, regel, aktion, fuer, herkunft
+from (
+  select
+    p.tablename::text  as tabelle,
+    p.policyname::text as regel,
+    p.cmd::text        as aktion,
+    p.roles::text      as fuer,
+    case when e.regel is null then 'PRÜFEN: nicht aus schema.sql' else 'ok' end as herkunft,
+    (e.regel is null)  as auffaellig
+  from pg_policies p
+  left join (values
+    ('produkte',              'produkte_aktive_lesen'),
+    ('produkte',              'produkte_admin_lesen'),
+    ('produkte',              'produkte_admin_anlegen'),
+    ('produkte',              'produkte_admin_aendern'),
+    ('set_inhalte',           'set_inhalte_lesen'),
+    ('set_inhalte',           'set_inhalte_admin_pflegen'),
+    ('produkt_inhaltsstoffe', 'inhaltsstoffe_lesen'),
+    ('produkt_inhaltsstoffe', 'inhaltsstoffe_admin_pflegen'),
+    ('profiles',              'profil_eigenes_lesen'),
+    ('profiles',              'profil_eigenes_aendern'),
+    ('profiles',              'profil_admin_lesen'),
+    ('bestellungen',          'bestellungen_eigene_lesen'),
+    ('bestellungen',          'bestellungen_admin_lesen'),
+    ('bestellpositionen',     'positionen_eigene_lesen'),
+    ('bestellpositionen',     'positionen_admin_lesen'),
+    ('ereignisse',            'ereignisse_besucher_eintragen'),
+    ('ereignisse',            'ereignisse_kunden_eintragen'),
+    ('ereignisse',            'ereignisse_admin_lesen'),
+    ('ereignisse',            'ereignisse_admin_loeschen')
+  ) as e (tabelle, regel)
+    on e.tabelle = p.tablename and e.regel = p.policyname
+  where p.schemaname = 'public'
+
+  union all
+
+  -- Lösch-Job aus Teil 9: genau einmal vorhanden, stündlich, eingeschaltet
+  select
+    'ereignisse', 'Lösch-Job ereignisse-aufraeumen', 'jede volle Stunde', 'pg_cron',
+    case when j.anzahl = 1 then 'ok'
+         when j.anzahl = 0 then 'PRÜFEN: Lösch-Job fehlt oder ist falsch eingestellt'
+         else 'PRÜFEN: Lösch-Job ist mehrfach vorhanden' end,
+    j.anzahl <> 1
+  from (select count(*) as anzahl from cron.job
+        where jobname = 'ereignisse-aufraeumen' and schedule = '0 * * * *' and active) as j
+) as kontrolle
+order by auffaellig desc, tabelle, regel;   -- Auffälliges steht oben
