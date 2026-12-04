@@ -1,7 +1,7 @@
 # Handbuch: Alma Pure – Demo-Shop mit HTML, CSS und JavaScript
 
 Dieses Handbuch beschreibt Schritt für Schritt, wie der Demo-Shop **Alma Pure** entstanden ist
-(Stand: 03.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
+(Stand: 04.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
 
 ## Worum geht es?
 
@@ -36,6 +36,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 15 | [Adresse, Kasse und Lieferadresse (Tag 49)](15_adresse_kasse_lieferadresse.md) | Freiwillige Adresse, Kasse füllt Kontodaten aus, abweichende Lieferadresse per Checkbox |
 | 16 | [Verwaltung, Prüfen und Veröffentlichen (Tag 49)](16_verwaltung_und_veroeffentlichen.md) | Admin-Rolle, Verwaltungsseite, Prüfung vor dem Push, Online-Test als Besucher |
 | 17 | [Bestellen als Gast (Tag 49, Bonus)](17_bestellen_als_gast.md) | Bestellungen in der Datenbank, Funktion `bestellung_anlegen`, Test im SQL Editor, Spalte „Bestellt als“ |
+| 18 | [Statistik mit Einwilligung (Tag 50)](18_statistik.md) | Einwilligungsbanner, sechs Ereignisse, Tabelle `ereignisse`, Funktion `statistik_auswerten`, Karte „Statistik“ |
 
 ## Ablauf auf einen Blick
 
@@ -48,6 +49,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → Adresse in Registrierung und Kasse, abweichende Lieferadresse
    → Verwaltung für Admins → alles prüfen → veröffentlichen und online testen
    → Bestellen als Gast (Bestellungen über eine Datenbank-Funktion speichern)
+   → Statistik mit Einwilligung (Banner, Ereignisse zählen, Auswertung für Admins)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)
@@ -65,6 +67,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 02.12.2026 | SQL für Supabase, Website lädt Produktdaten aus der Datenbank, Kundenkonto |
 | 03.12.2026 | Freiwillige Adresse, Kasse mit Kontodaten und Lieferadresse, Verwaltung für Admins, veröffentlicht |
 | 03.12.2026 | Bestellen als Gast: Funktion `bestellung_anlegen`, Kasse speichert Bestellungen |
+| 04.12.2026 | Statistik mit Einwilligung: Banner, Ereignisse, Datenschutzseite, Karte „Statistik“ für Admins |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

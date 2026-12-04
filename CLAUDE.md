@@ -16,10 +16,14 @@
     philosophie.html
   - Kundenkonto (Supabase Auth): registrieren.html, anmelden.html, konto.html ("Mein Konto":
     Name und E-Mail, Adresse ändern, abmelden). Im Menü jeder Seite "Anmelden" bzw. "Mein Konto".
-  - Verwaltung (nur Admins, profiles.rolle = 'admin'): verwaltung.html (Übersicht Kundenkonten,
-    Produkte, Bestellungen; nur lesen). Link nur auf "Mein Konto" für Admins. Schutz über RLS.
-  - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter),
-    bildnachweis.html (Herkunft und Lizenz aller Bilder)
+  - Verwaltung (nur Admins, profiles.rolle = 'admin'): verwaltung.html (Statistik mit Kennzahlen,
+    Trichter und Zahlen je Produkt; Übersicht Kundenkonten, Produkte, Bestellungen; die Seite liest nur).
+    Link nur auf "Mein Konto" für Admins. Schutz über RLS. Laut RLS darf der Admin Ereignisse
+    löschen (Testdaten); das geschieht im Supabase-Dashboard, nicht auf der Seite.
+  - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter,
+    mit Abschnitt Statistik und Tabelle "Was Ihr Browser speichert"),
+    bildnachweis.html (Herkunft und Lizenz aller Bilder). Im Fuß jeder Seite außerdem der Link
+    "Datenschutz-Einstellungen" (öffnet den Einwilligungsbanner wieder).
   - css/style.css (das gesamte CSS für alle Seiten)
   - js/app.js (Menü-Button fürs Handy, Bestseller auf der Startseite; auf allen Seiten als letztes Skript)
   - js/produkte.js (Produktdaten als gespeicherter Stand, Bilder, Texte, Inhaltsstoffe, Produktkarten),
@@ -32,24 +36,56 @@
   - Seitenskripte: js/produktuebersicht.js (produkte.html), js/produktseite.js (produkt.html),
     js/warenkorbseite.js (warenkorb.html), js/kasse.js (kasse.html), js/kontakt.js (kontakt.html),
     js/registrieren.js, js/anmelden.js, js/kontoseite.js (konto.html), js/verwaltung.js (verwaltung.html)
-  - js/konto.js (auf allen Seiten vor app.js: Menüpunkt Anmelden/Mein Konto, Verbindung zu
+  - js/konto.js (auf allen Seiten: Menüpunkt Anmelden/Mein Konto, Verbindung zu
     Supabase Auth, deutsche Fehlermeldungen; Anmeldung liegt im localStorage unter
     "alma-pure-anmeldung", nie das Passwort)
+  - Statistik: js/einwilligung.js (Einwilligungsbanner, Entscheidung im localStorage unter
+    "alma-pure-einwilligung", Widerruf über den Fußlink "Datenschutz-Einstellungen"),
+    js/tracking.js (zaehleEreignis(): sendet ein Ereignis an die Tabelle ereignisse, nur mit
+    Einwilligung, nie für Admins; Sitzungsnummer im sessionStorage unter "alma-pure-sitzung")
+  - Skript-Reihenfolge auf jeder Seite: supabase-js und js/supabase-config.js laden auf allen
+    Seiten; danach js/einwilligung.js, js/konto.js, js/tracking.js direkt hintereinander;
+    js/app.js immer zuletzt. Seitenskripte, die etwas zählen, rufen zaehleEreignis nur mit
+    der Prüfung typeof zaehleEreignis === "function" auf.
   - bilder/ (fertige Bilder, Produktbilder in bilder/produkte/), fonts/ (lokale Schriften, Quellen in fonts/QUELLEN.txt)
   - Sicherung des ursprünglichen Entwurfs: sicherung/index_entwurf.html (nicht verändern).
   - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln),
     bildliste.md (interne Bildliste), bilder-original/ (Originale und Lizenz-PDFs, NICHT im Repository),
     handbuch/ (Schritt-für-Schritt-Handbuch zum Projekt; nach größeren Änderungen das passende Kapitel ergänzen),
     datenmodell.md (Bauplan der Datenbank: Tabellen, Schlüssel, ER-Diagramm, offene Fragen),
+    implementierungsplan.md (Plan der Statistik: Kennzahlen, Messplan, Entscheidungen,
+    Nachweis des Einwilligungsbanners),
     supabase/ (SQL für Supabase: schema.sql = Tabellen, Prüfregeln, Rechte, RLS und
-    Registrierungs-Trigger, Funktion bestellung_anlegen; seed.sql = Produktdaten aus js/produkte.js;
+    Registrierungs-Trigger, Funktion bestellung_anlegen, Tabelle ereignisse mit Lösch-Job nach
+    30 Tagen, Funktion statistik_auswerten; seed.sql = Produktdaten aus js/produkte.js;
     beide dürfen mehrfach laufen, bei Änderungen an datenmodell.md nachziehen;
-    test_bestellung.sql = Test im SQL Editor, nimmt am Ende alles zurück),
+    test_bestellung.sql, test_ereignisse.sql, test_statistik.sql = Tests im SQL Editor,
+    nehmen am Ende alles zurück),
     dokumentation/datenmodell.html (Übersichtsseite zum Datenmodell fürs Onboarding; nicht Teil
     der Website; bei Änderungen an datenmodell.md nachziehen).
 - Datenmodell: Änderungen am Datenmodell (Tabellen, Spalten, Regeln, Beziehungen) immer
   zuerst in datenmodell.md eintragen und mit mir abstimmen, erst danach in der Datenbank
   oder im Code umsetzen.
+- Statistik (Einwilligung und Zählung, Details in implementierungsplan.md):
+  - Gezählt wird nur nach "Alle akzeptieren" (§ 25 TDDDG). Beide Buttons gleichwertig, nichts
+    vorausgewählt. Wird der Banner-Text geändert: EINWILLIGUNG_VERSION in js/einwilligung.js
+    erhöhen und den Nachweis in implementierungsplan.md (Abschnitt 12) ergänzen.
+  - Keine Cookies. Kommt ein neuer Eintrag im Browser-Speicher dazu, die Tabelle
+    "Was Ihr Browser speichert" in datenschutz.html nachziehen.
+  - Neue Ereignisse: zuerst in implementierungsplan.md (Messplan) und datenmodell.md,
+    dann in die Prüfregel in schema.sql, erst dann in den Code.
+  - Keine Personendaten in Ereignissen: keine Namen, E-Mail-Adressen, Bestellnummern.
+    Seite nur als Pfad, Beträge in Cent ohne Versand, Zeit nur auf die volle Stunde.
+    Die Statistik heißt deshalb "pseudonym", nicht "anonym".
+  - Admins werden nicht gezählt.
+  - Die Datenbank rechnet (Funktion statistik_auswerten), JavaScript zeigt nur an, und zwar
+    nur mit textContent.
+  - Neue Funktionen oder Ansichten im Schema public immer mit revoke … from public, anon
+    anlegen und die Admin-Prüfung über ist_admin() machen (Supabase gibt sonst automatisch
+    Rechte für Besucher).
+  - Die Statistik darf den Shop nie stören: Fehler still übergehen, Warenkorb und Bestellen
+    funktionieren auch ohne Statistik.
+  - Vor dem Start (und nach Tests) die Testdaten in ereignisse löschen.
 - Gestaltung: ruhig, hell, erwachsen, viel Weißraum. Farben: Creme #faf6f0,
   Salbei #6b7f5e, helles Salbei #e9efe3, Text dunkelgrau #3a3a3a.
   Schrift: Überschriften Georgia (Serifenschrift), Fließtext Arial.

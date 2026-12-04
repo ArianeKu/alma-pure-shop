@@ -1,6 +1,6 @@
 # 17. Bestellen als Gast (Tag 49, Bonus)
 
-[← Verwaltung, Prüfen und Veröffentlichen](16_verwaltung_und_veroeffentlichen.md) · [Übersicht](README.md)
+[← Verwaltung, Prüfen und Veröffentlichen](16_verwaltung_und_veroeffentlichen.md) · [Übersicht](README.md) · [Statistik →](18_statistik.md)
 
 ## Die Idee
 
@@ -175,4 +175,4 @@ b.kunden_id ? "Kundenkonto" : "Gast",   // keine Kundennummer = Gastbestellung
   stehen?
 - Warum ist die rote Meldung beim SQL-Test ein gutes Zeichen?
 
-[← Verwaltung, Prüfen und Veröffentlichen](16_verwaltung_und_veroeffentlichen.md) · [Übersicht](README.md)
+[← Verwaltung, Prüfen und Veröffentlichen](16_verwaltung_und_veroeffentlichen.md) · [Übersicht](README.md) · [Statistik →](18_statistik.md)

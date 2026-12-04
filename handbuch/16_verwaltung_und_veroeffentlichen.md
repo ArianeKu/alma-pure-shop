@@ -15,7 +15,7 @@ Die Datenbank war darauf schon vorbereitet (Kapitel 12): die Spalte `profiles.ro
 | Datei | Aufgabe |
 |---|---|
 | `verwaltung.html` | die Seite mit drei Tabellen; gleiche Kopf- und Fußzeile und CSP wie alle Seiten, dazu `noindex` |
-| `js/verwaltung.js` | prüft Anmeldung und Rolle, lädt die drei Übersichten |
+| `js/verwaltung.js` | prüft Anmeldung und Rolle, lädt die drei Übersichten (seit Kapitel 18 auch die Statistik) |
 | `konto.html`, `js/kontoseite.js` | Kasten „Verwaltung“ mit Link, nur für Admins sichtbar |
 | `css/style.css` | Tabellen; auf dem Handy lässt sich die Tabelle in ihrem Kasten seitlich verschieben |
 
