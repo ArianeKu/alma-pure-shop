@@ -182,3 +182,19 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 - **Schritt 6 (Datenschutzseite) und Banner:** „pseudonym“, Zeit auf die volle Stunde, Region Irland, 30 Tage, Tagesgrenze erwähnen.
 - **Schritt 7 (Auswertung), wichtig:** In Supabase bekommen neue Ansichten und Funktionen im Schema `public` automatisch Rechte für Besucher (`anon`). Eine einfache Ansicht über `ereignisse` umginge den Zeilen-Schutz und wäre für jeden lesbar. Darum: Ansicht nur mit `security_invoker = true` **oder** Funktion mit `security definer`, Admin-Prüfung über `ist_admin()` und `revoke … from public, anon` (wie bei den übrigen Funktionen). Werte im Statistik-Tab nur mit `textContent` anzeigen, nie als Link.
 - **Bewusst hingenommen:** Wer den öffentlichen Schlüssel hat, kann gültige, erfundene Ereignisse eintragen und so die Statistik verfälschen. Über die Produktnummer lässt sich herausfinden, welche Nummern es gibt (harmlos). Ein Admin, der vor dem Anmelden surft, wird mitgezählt; deshalb vor dem Start die Testdaten löschen (Schritt 10).
+
+## 12. Nachweis: Einwilligungsbanner (Version 1, gültig ab 04.12.2026)
+
+**Ablauf:** Beim ersten Besuch erscheint der Banner unter der Kopfzeile. Bis zur Entscheidung wird nichts gezählt. „Alles ablehnen“ und „Alle akzeptieren“ sind gleich groß und gleich gestaltet, nichts ist vorausgewählt, es gibt kein Schließen-Kreuz. Gespeichert wird nur die Entscheidung (localStorage `alma-pure-einwilligung`: `statistik`, `zeitpunkt`, `version`), ohne Kennung. Ablehnen oder Widerrufen löscht die Sitzungsnummer (sessionStorage `alma-pure-sitzung`). Der Link „Datenschutz-Einstellungen“ im Fuß jeder Seite öffnet den Banner wieder und zeigt die aktuelle Wahl. Umgesetzt in `website/js/einwilligung.js` (Konstante `EINWILLIGUNG_VERSION = 1`).
+
+**Banner-Text (wörtlich):**
+
+> **Ihre Zustimmung zur Statistik**
+>
+> Wir möchten verstehen, wie unser Demo-Shop genutzt wird, um ihn zu verbessern. Dafür würden wir zählen, welche Seiten und Produkte angesehen, in den Warenkorb gelegt und bestellt werden. Ihren Namen, Ihre E-Mail-Adresse oder Ihr Kundenkonto speichern wir dabei nicht. Ihr Browser merkt sich dafür nur für die Dauer des Besuchs eine Zufallsnummer.
+>
+> Die Angaben liegen bei unserem Datenbank-Anbieter Supabase in Irland (EU), der in unserem Auftrag arbeitet. Einsehen können sie nur wir als Betreiber. Nach 30 Tagen werden sie gelöscht. Ihre Wahl können Sie jederzeit unter „Datenschutz-Einstellungen“ im Fuß jeder Seite ändern. Mehr dazu in der Datenschutzerklärung.
+>
+> [Alles ablehnen] [Alle akzeptieren]
+
+**Bei Änderungen:** Text in `einwilligung.js` ändern, `EINWILLIGUNG_VERSION` um 1 erhöhen (dann fragt der Banner alle noch einmal) und hier eine neue Version mit Datum ergänzen. Die alte Fassung bleibt als Nachweis stehen.

@@ -622,3 +622,28 @@ button.button { font-family: inherit; cursor: pointer; }
 .verwaltung-tabelle td.zahl { text-align: right; white-space: nowrap; }
 /* Ausgeblendete Produkte: grau hinterlegt, Text bleibt gut lesbar */
 .verwaltung-tabelle tr.inaktiv td { background: #f2f2f2; }
+
+/* ===== 23. NEU: Einwilligungsbanner (Statistik, js/einwilligung.js) =====
+   Steht im Seitenfluss unter der Kopfzeile, nicht schwebend:
+   So verdeckt er nichts, auch nicht beim Tippen mit der Tastatur. */
+section.einwilligung { padding: 1.5rem 0; background: var(--salbei-hell); }
+.einwilligung-karte {
+  max-width: 48rem;
+  margin: 0 auto;
+  background: var(--weiss);
+  border: 2px solid var(--salbei);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+.einwilligung h2 { font-size: 1.4rem; margin-bottom: .75rem; }
+/* Die Überschrift bekommt beim Öffnen über die Fußzeile den Fokus: sichtbar machen */
+.einwilligung h2:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 3px; }
+.einwilligung-stand { font-weight: bold; }
+/* Beide Buttons gleich groß und gleich gestaltet; auf schmalen Bildschirmen untereinander */
+.einwilligung-buttons { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .5rem; }
+.einwilligung-button { flex: 1 1 12rem; font-family: inherit; cursor: pointer; }
+/* Nach der Wahl springt der Fokus an den Anfang des Inhalts: dort keinen Rahmen zeigen */
+main[tabindex="-1"]:focus { outline: none; }
+@media (max-width: 500px) {
+  .einwilligung-karte { padding: 1.1rem; }
+}
