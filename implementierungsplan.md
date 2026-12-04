@@ -180,6 +180,17 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
   - Beim Eintragen **keine Antwort anfordern** (kein `.select()` nach `.insert()`), sonst scheitert es am fehlenden Leserecht.
   - Lehnt die Datenbank ab (z. B. Tagesgrenze), still weitermachen: Der Shop muss ohne Statistik genauso funktionieren.
 - **Schritt 6 (Datenschutzseite) und Banner:** „pseudonym“, Zeit auf die volle Stunde, Region Irland, 30 Tage, Tagesgrenze erwähnen.
+- **Schritt 6, Speicher im Browser (geprüft am 04.12.2026):**
+  - Der Shop setzt **keine Cookies**. Er nutzt nur localStorage und sessionStorage. § 25 TDDDG gilt dafür genauso wie für Cookies.
+  - **Satz korrigieren:** In `datenschutz.html` (Abschnitt „Keine fremden Dienste“) steht, es würden „keine Analyse-Werkzeuge“ geladen. Mit der Statistik ab Schritt 4 stimmt das nicht mehr.
+  - **Alle vier Einträge erklären**, je mit Zweck, Speicherdauer und ob eine Zustimmung nötig ist:
+
+    | Eintrag | Ablage | Zweck | Zustimmung nötig? |
+    |---|---|---|---|
+    | `almaPureWarenkorb` | localStorage | Warenkorb (js/warenkorb.js) | Nein, die Besucherin möchte den Warenkorb nutzen |
+    | `alma-pure-anmeldung` | localStorage | Anmeldung am Kundenkonto (js/konto.js) | Nein, die Besucherin meldet sich selbst an |
+    | `alma-pure-einwilligung` | localStorage | Die Entscheidung im Banner (js/einwilligung.js) | Nein, sonst müsste der Banner jedes Mal neu fragen |
+    | `alma-pure-sitzung` | sessionStorage | Zufallsnummer der Statistik, bis der Tab geschlossen wird (js/tracking.js, Schritt 4) | **Ja**, wird nur nach „Alle akzeptieren“ angelegt |
 - **Schritt 7 (Auswertung), wichtig:** In Supabase bekommen neue Ansichten und Funktionen im Schema `public` automatisch Rechte für Besucher (`anon`). Eine einfache Ansicht über `ereignisse` umginge den Zeilen-Schutz und wäre für jeden lesbar. Darum: Ansicht nur mit `security_invoker = true` **oder** Funktion mit `security definer`, Admin-Prüfung über `ist_admin()` und `revoke … from public, anon` (wie bei den übrigen Funktionen). Werte im Statistik-Tab nur mit `textContent` anzeigen, nie als Link.
 - **Bewusst hingenommen:** Wer den öffentlichen Schlüssel hat, kann gültige, erfundene Ereignisse eintragen und so die Statistik verfälschen. Über die Produktnummer lässt sich herausfinden, welche Nummern es gibt (harmlos). Ein Admin, der vor dem Anmelden surft, wird mitgezählt; deshalb vor dem Start die Testdaten löschen (Schritt 10).
 
