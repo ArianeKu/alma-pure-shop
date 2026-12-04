@@ -7,7 +7,14 @@
 //                 einwilligung.js (istStatistikErlaubt, SITZUNG_SPEICHER),
 //                 konto.js (holeKontoVerbindung, istAnmeldungGespeichert)
 //
-// So wird gezählt (ab Schritt 5 an den passenden Stellen im Shop):
+// So wird gezählt (die sechs Ereignisse aus dem Messplan, implementierungsplan.md Abschnitt 3):
+//   page_view        hier unten (jede Seite) und in einwilligung.js (nach "Alle akzeptieren")
+//   view_item        produktseite.js
+//   add_to_cart,
+//   remove_from_cart warenkorb.js (alle Buttons laufen dort durch)
+//   view_cart        warenkorbseite.js
+//   purchase         kasse.js
+// Beispiele:
 //   zaehleEreignis("page_view");
 //   zaehleEreignis("view_item", { produktId: 3, wertCent: 2490 });
 //   zaehleEreignis("add_to_cart", { produktId: 3, menge: 1, wertCent: 2490 });
@@ -114,6 +121,12 @@ function ganzeZahlOderLeer(wert) {
   return Number.isInteger(wert) ? wert : null;
 }
 
+// Euro in Cent umrechnen und runden (44.9 -> 4490). Die Datenbank speichert Beträge
+// in Cent, weil der Computer bei Kommazahlen manchmal winzig daneben liegt.
+function euroInCent(euro) {
+  return Math.round(euro * 100);
+}
+
 
 // ===== 3. Admin ausnehmen =====
 // Die Datenbank lehnt Einträge des Admins ohnehin ab (Regel in schema.sql).
@@ -176,3 +189,9 @@ async function zaehleEreignis(ereignis, angaben) {
     return false;
   }
 }
+
+
+// ===== 5. Start: Diese Seite wurde angesehen =====
+// Ohne Einwilligung passiert hier nichts (siehe zaehleEreignis).
+// Wer erst auf dieser Seite "Alle akzeptieren" klickt: Dann zählt einwilligung.js die Seite.
+zaehleEreignis("page_view");

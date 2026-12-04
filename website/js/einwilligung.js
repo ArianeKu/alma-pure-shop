@@ -208,8 +208,16 @@ function oeffneEinwilligung(link) {
 
 // Ein Button wurde gedrückt
 function entscheideStatistik(erlaubt) {
+  const vorherErlaubt = istStatistikErlaubt();
   speichereEinwilligung(erlaubt);
   einwilligungsBanner.hidden = true;
+
+  // Gerade erst zugestimmt? Dann zählt auch die Seite, auf der man gerade ist
+  // (sonst fehlte die erste Seite jedes neuen Besuchs). Wer nur noch einmal
+  // bestätigt, wird nicht doppelt gezählt.
+  if (erlaubt && !vorherErlaubt && typeof zaehleEreignis === "function") {
+    zaehleEreignis("page_view");
+  }
 
   if (einwilligungsLink) {
     // Zurück dorthin, wo man herkam

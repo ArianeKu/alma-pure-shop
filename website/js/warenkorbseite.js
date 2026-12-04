@@ -106,6 +106,21 @@ bereich.addEventListener("click", function (ereignis) {
   (gleicherButton || andererButton || document.getElementById("seitentitel")).focus();
 });
 
+// Statistik (js/tracking.js): Warenkorb wurde angesehen. Nur beim ersten Anzeigen
+// (nicht nach "+" oder "−") und nur, wenn etwas drin ist. Gezählt werden die
+// Stückzahl und der Warenwert OHNE Versand. Ob gezählt werden darf, prüft tracking.js.
+function zaehleWarenkorbAnsicht() {
+  if (typeof zaehleEreignis !== "function") return;
+  const anzahl = ladeWarenkorb()
+    .filter(function (e) { return findeProdukt(e.id); })
+    .reduce(function (summe, e) { return summe + e.menge; }, 0);
+  if (anzahl === 0) return;
+  zaehleEreignis("view_cart", { anzahlArtikel: anzahl, wertCent: euroInCent(berechneSumme()) });
+}
+
 // Start: erst Ladehinweis, dann den Warenkorb zeigen, sobald die Preise da sind
 bereich.innerHTML = '<p class="lade-hinweis">Warenkorb wird geladen …</p>';
-produkteBereit.then(zeigeWarenkorb);
+produkteBereit.then(function () {
+  zeigeWarenkorb();
+  zaehleWarenkorbAnsicht();
+});

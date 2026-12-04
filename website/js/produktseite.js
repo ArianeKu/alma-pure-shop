@@ -115,6 +115,12 @@ produkteBereit.then(function () {
       ${inhaltHtml}
     </div>`;
 
+  // Statistik (js/tracking.js): Produkt wurde angesehen, mit Preis in Cent.
+  // Ob gezählt werden darf, prüft tracking.js.
+  if (typeof zaehleEreignis === "function") {
+    zaehleEreignis("view_item", { produktId: produkt.id, wertCent: euroInCent(produkt.preis) });
+  }
+
   // Produkt in den Warenkorb legen und Rückmeldung zeigen.
   // Gibt true zurück, wenn es geklappt hat (wird vom großen Button und von der Handy-Leiste genutzt).
   const meldung = document.getElementById("warenkorb-meldung");

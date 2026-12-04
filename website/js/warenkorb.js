@@ -54,6 +54,7 @@ function fuegeHinzu(id) {
 
   speichereWarenkorb(warenkorb);
   aktualisiereZaehler();
+  zaehleWarenkorbAenderung("add_to_cart", id, 1);
   return true;
 }
 
@@ -90,18 +91,40 @@ function setzeMenge(id, menge) {
   const warenkorb = ladeWarenkorb();
   const eintrag = warenkorb.find(function (e) { return e.id === Number(id); });
   if (eintrag) {
+    const unterschied = menge - eintrag.menge;   // z. B. +1 bei "+", -1 bei "−"
     eintrag.menge = menge;
     speichereWarenkorb(warenkorb);
     aktualisiereZaehler();
+    if (unterschied > 0) zaehleWarenkorbAenderung("add_to_cart", id, unterschied);
+    if (unterschied < 0) zaehleWarenkorbAenderung("remove_from_cart", id, -unterschied);
   }
 }
 
 // Nimmt ein Produkt komplett aus dem Warenkorb.
 // filter behält alle Einträge, die NICHT die gesuchte Nummer haben.
 function entferneProdukt(id) {
+  const vorher = ladeWarenkorb().find(function (e) { return e.id === Number(id); });
   const warenkorb = ladeWarenkorb().filter(function (e) { return e.id !== Number(id); });
   speichereWarenkorb(warenkorb);
   aktualisiereZaehler();
+  if (vorher) zaehleWarenkorbAenderung("remove_from_cart", id, vorher.menge);
+}
+
+// Statistik (js/tracking.js): meldet "hineingelegt" oder "herausgenommen".
+// Alle Warenkorb-Buttons des Shops laufen über die Funktionen oben, darum wird
+// nur HIER gezählt. Ob überhaupt gezählt werden darf, prüft tracking.js.
+// leereWarenkorb() (nach der Bestellung) meldet bewusst nichts.
+function zaehleWarenkorbAenderung(ereignis, id, menge) {
+  if (typeof zaehleEreignis !== "function") return;   // Statistik nicht geladen
+
+  const angaben = { produktId: Number(id), menge: menge };
+  if (ereignis === "add_to_cart") {
+    // Beim Hineinlegen geht der Wert mit (Preis × Menge, in Cent, ohne Versand)
+    const produkt = typeof findeProdukt === "function" ? findeProdukt(id) : null;
+    if (!produkt) return;
+    angaben.wertCent = euroInCent(produkt.preis) * menge;
+  }
+  zaehleEreignis(ereignis, angaben);
 }
 
 // Berechnet die Gesamtsumme. Die Preise kommen aus js/produkte.js,

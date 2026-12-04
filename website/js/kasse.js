@@ -181,6 +181,15 @@ async function bestellen() {
     if (antwort.error) throw antwort.error;
 
     // 3a. Geschafft: Die Datenbank hat die Bestellung gespeichert
+    // Statistik (js/tracking.js): Bestellung zählen, BEVOR der Warenkorb geleert wird.
+    // Nur Stückzahl und Warenwert ohne Versand, KEINE Bestellnummer, keine Angaben
+    // aus dem Formular. Ob gezählt werden darf, prüft tracking.js.
+    if (typeof zaehleEreignis === "function") {
+      zaehleEreignis("purchase", {
+        anzahlArtikel: warenkorb.reduce(function (summe, e) { return summe + e.menge; }, 0),
+        wertCent: euroInCent(berechneSumme())
+      });
+    }
     leereWarenkorb();
     zeigeBestaetigung(angaben, antwort.data);
   } catch (fehler) {
