@@ -6,7 +6,7 @@
 //
 // Was steckt hier drin?
 //   1. Menüpunkt "Anmelden" oder "Mein Konto" (auf jeder Seite)
-//   2. Die Verbindung zum Login-Dienst (nur auf den Konto-Seiten, die supabase-js laden)
+//   2. Die Verbindung zum Login-Dienst (nutzen die Konto-Seiten und tracking.js)
 //   3. Fehlermeldungen des Login-Dienstes auf Deutsch
 //   4. Button "Bitte warten …", solange der Login-Dienst antwortet
 //

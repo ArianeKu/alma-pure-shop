@@ -16,7 +16,7 @@
 //   { "statistik": true oder false, "zeitpunkt": "...", "version": 1 }
 //   Keine Kennung, kein Name, keine Sitzungsnummer.
 //
-// Was bekommt die Statistik (js/tracking.js, Schritt 4)?
+// Was bekommt die Statistik (js/tracking.js)?
 //   Die Frage istStatistikErlaubt(). Sie sagt nur dann "ja", wenn ausdrücklich
 //   zugestimmt wurde, und zwar zum aktuellen Banner-Text (Version).
 //
@@ -31,7 +31,7 @@
 const EINWILLIGUNG_SPEICHER = "alma-pure-einwilligung";
 const EINWILLIGUNG_VERSION = 1;
 
-// Name der Sitzungsnummer im sessionStorage (legt js/tracking.js in Schritt 4 an).
+// Name der Sitzungsnummer im sessionStorage (legt js/tracking.js an, erst nach "Alle akzeptieren").
 // Hier steht er, weil sie beim Ablehnen oder Widerrufen gelöscht werden muss.
 const SITZUNG_SPEICHER = "alma-pure-sitzung";
 
