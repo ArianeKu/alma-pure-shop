@@ -44,9 +44,12 @@
     js/tracking.js (zaehleEreignis(): sendet ein Ereignis an die Tabelle ereignisse, nur mit
     Einwilligung, nie für Admins; Sitzungsnummer im sessionStorage unter "alma-pure-sitzung")
   - Skript-Reihenfolge auf jeder Seite: supabase-js und js/supabase-config.js laden auf allen
-    Seiten; danach js/einwilligung.js, js/konto.js, js/tracking.js direkt hintereinander;
-    js/app.js immer zuletzt. Seitenskripte, die etwas zählen, rufen zaehleEreignis nur mit
-    der Prüfung typeof zaehleEreignis === "function" auf.
+    Seiten; danach js/einwilligung.js, js/konto.js, js/tracking.js direkt hintereinander,
+    dann das Seitenskript (z. B. js/warenkorbseite.js), js/app.js immer zuletzt.
+    Seitenskripte stehen nie vor tracking.js, sonst kann beim ersten Besuch ein Ereignis
+    verloren gehen (Daten aus der Datenbank kommen an, bevor tracking.js geladen ist).
+    Seitenskripte, die etwas zählen, rufen zaehleEreignis trotzdem nur mit der Prüfung
+    typeof zaehleEreignis === "function" auf.
   - bilder/ (fertige Bilder, Produktbilder in bilder/produkte/), fonts/ (lokale Schriften, Quellen in fonts/QUELLEN.txt)
   - Sicherung des ursprünglichen Entwurfs: sicherung/index_entwurf.html (nicht verändern).
   - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln),

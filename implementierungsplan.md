@@ -236,3 +236,26 @@ Geprüft im Browser-Bereich von Claude Code mit zwei Adressen: `127.0.0.1:8000` 
 - **Bewusst behalten (offener Punkt):** Kundenkonten und Bestellungen anderer Testpersonen (1006, 1007 und die danach eingegangenen ab 1009). Darin können echte Angaben stehen. Vor der Präsentation klären, ob sie gelöscht werden (Konten: Dashboard → Authentication → Users).
 - **Online:** Die Seite ist erreichbar (HTTP 200), und die Dateien online stimmen mit `website/` überein. Die beiden letzten Läufe von „Website veröffentlichen“ (nur Dokumentation) sind auf GitHub fehlgeschlagen: Beim Schritt „Veröffentlichen“ hat GitHub das gerade hochgeladene Paket nicht gefunden. Das ist eine Störung bei GitHub, kein Fehler im Shop, denn in `website/` hatte sich nichts geändert. Beim nächsten Push prüfen; schlägt es wieder fehl, den Lauf im Reiter **Actions** mit **Re-run jobs** neu starten.
 - **Ab jetzt:** Online nur als angemeldete Admin surfen oder „Alles ablehnen“ wählen, sonst zählt man sich selbst mit.
+
+## 15. Ergebnis des Online-Tests (Schritt 11, 04.12.2026)
+
+Geprüft im Browser-Bereich von Claude Code auf https://arianeku.github.io/alma-pure-shop/ (Test 7 und beide Testkonten).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Banner und „Alles ablehnen“ | ✅ Banner erscheint; nach dem Ablehnen nur die Entscheidung gespeichert, keine Sitzungsnummer, nichts gesendet; Produkte laden trotzdem |
+| Zählen online | ✅ page_view, view_item, add_to_cart, view_cart, remove_from_cart kommen an; Seite als `/alma-pure-shop/…`, Beträge in Cent. Siehe Beobachtung unten |
+| Widerruf | ✅ danach nichts mehr gesendet |
+| Konsole | ✅ keine Meldung zur Content-Security-Policy; rote 401/403 nur von absichtlich abgelehnten Abfragen |
+| 320 Pixel | ✅ Startseite, Produkte, Produktseite, Warenkorb, Datenschutz: nichts ragt seitlich heraus, kleinste Schrift 16 px, Tabelle seitlich verschiebbar, Banner-Buttons vollständig sichtbar |
+| Tastatur | ✅ „Datenschutz-Einstellungen“ per Tab erreichbar, Enter öffnet den Banner (Fokus auf der Überschrift), Tab erreicht Link und beide Buttons mit sichtbarem Rahmen (3 px), nach der Wahl springt der Fokus zurück zum Link |
+| Webbkoll (webbkoll.5july.net, 04.12.2026 12:43 UTC) | ✅ 0 Cookies, kein localStorage beim ersten Besuch, HTTPS mit HSTS, CSP „Gute Richtlinie“, einziger fremder Server `yxcaqhcbugavmklsafku.supabase.co` (2 Anfragen = Produktdaten) |
+| Kundin | ✅ Rolle „kunde“, kein Link „Verwaltung“, `verwaltung.html` zeigt „Kein Zugriff“, Statistik → „Nur für Admins.“, Lesen → leer |
+| Admin | ✅ Statistik-Karte sichtbar; trotz Einwilligung keine Anfrage an `ereignisse`, keine Sitzungsnummer |
+| Aufräumen | ✅ die eigene Test-Sitzung gezielt gelöscht (8 Einträge, 13:48 Uhr); 2 Einträge einer anderen Testperson bleiben. Einwilligung im Test-Browser wieder auf „abgelehnt“ |
+
+Ändern und Löschen als Kundin wurden online bewusst **nicht** noch einmal versucht: Auf der echten Datenbank wäre das bei einer Verwechslung mit dem Admin-Konto gefährlich. Geprüft ist es in Schritt 9 auf derselben Datenbank.
+
+**Gefundener Fehler (behoben am 04.12.2026):** Beim ersten Öffnen des Warenkorbs kam online nur `page_view` an, `view_cart` fehlte. Beim erneuten Laden kamen beide. Lokal (Schritt 9) fehlte nichts. **Ursache:** Auf `warenkorb.html` und `produkt.html` stand das Seitenskript vor `tracking.js`. Beim ersten Besuch kamen die Produktdaten aus der Datenbank an, bevor der Browser `tracking.js` geladen hatte; die Zählfunktion fehlte noch, und die Sicherung `typeof zaehleEreignis …` ließ den Eintrag still ausfallen (betroffen: `view_cart`, möglich auch `view_item`). Lokal kommen die Dateien so schnell, dass es nicht auffiel. **Lösung:** Auf allen Seiten steht das Seitenskript jetzt hinter `tracking.js`, direkt vor `app.js` (`warenkorb.html`, `produkt.html`, `produkte.html`, `kontakt.html` umgestellt; Regel in CLAUDE.md genauer gefasst).
+
+**Hinweise von Webbkoll (keine Fehler, mögliche Verbesserung):** `style-src 'unsafe-inline'` in der CSP, kein Schutz gegen Einbetten in fremde Seiten (`frame-ancestors` geht nur als HTTP-Kopfzeile, die GitHub Pages nicht setzen lässt) und keine eigene Referrer-Regel.

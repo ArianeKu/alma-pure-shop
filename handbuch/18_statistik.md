@@ -180,6 +180,7 @@ Analyse-Werkzeuge“.
 | Ein Ereignis kommt nicht an | Der Browser zeigt noch die alte JavaScript-Datei | **Strg + F5** |
 | Verwaltung schickt zur Anmeldung, obwohl angemeldet | Die Anmeldung gilt nur für **eine Adresse in einem Browser** (Datei, `localhost:8000` und GitHub Pages sind getrennt) | auf genau dieser Adresse anmelden |
 | Ein Besuch mehr als erwartet | Eigener Besuch, **bevor** Sie sich als Admin angemeldet haben | bewusst hingenommen; vor dem Start Testdaten löschen |
+| Online fehlt beim **ersten** Öffnen des Warenkorbs „view_cart“, beim Neuladen klappt es (gefunden im Online-Test) | Das Seitenskript stand **vor** `tracking.js`. Beim ersten Besuch kamen die Produktdaten an, bevor `tracking.js` geladen war; die Zählfunktion gab es noch nicht, und die Sicherung `typeof …` ließ den Eintrag still ausfallen. Lokal sind die Dateien zu schnell, um es zu bemerken | Seitenskripte stehen jetzt auf allen Seiten **hinter** `tracking.js`, direkt vor `app.js` |
 
 ## Grenzen (ehrlich gesagt)
 
@@ -201,5 +202,7 @@ Analyse-Werkzeuge“.
 - Was sähe eine Kundin, wenn in `statistik_auswerten()` die Admin-Prüfung fehlte? (Tipp: RLS und
   `security invoker`)
 - Warum heißt die Statistik „pseudonym“ und nicht „anonym“?
+- Warum ging „view_cart“ nur online und nur beim ersten Besuch verloren, und warum fiel das auf
+  dem eigenen Rechner nicht auf?
 
 [← Bestellen als Gast](17_bestellen_als_gast.md) · [Übersicht](README.md)
