@@ -209,3 +209,22 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 > [Alles ablehnen] [Alle akzeptieren]
 
 **Bei Änderungen:** Text in `einwilligung.js` ändern, `EINWILLIGUNG_VERSION` um 1 erhöhen (dann fragt der Banner alle noch einmal) und hier eine neue Version mit Datum ergänzen. Die alte Fassung bleibt als Nachweis stehen.
+
+## 13. Ergebnis der Gesamtprüfung (Schritt 9, 04.12.2026)
+
+Geprüft im Browser-Bereich von Claude Code mit zwei Adressen: `127.0.0.1:8000` als „neues privates Fenster“ (erst Besucherin, dann Kundinnen-Testkonto), `localhost:8000` als Admin. Datenbank: das echte Supabase-Projekt.
+
+| Nr. | Prüfung | Ergebnis |
+|---|---|---|
+| 1 | Erster Besuch | ✅ Banner sichtbar, Browser-Speicher leer, keine Cookies, keine Anfrage an `ereignisse` |
+| 2 | „Alles ablehnen“ | ✅ Warenkorb funktioniert; gespeichert nur `alma-pure-einwilligung` (statistik: false) und `almaPureWarenkorb`; keine Sitzungsnummer, nichts gesendet |
+| 3 | „Alle akzeptieren“, jedes Ereignis einmal | ✅ Sitzung `9c23281e…`: 4 × page_view (Start, Produkt, Warenkorb, Kasse), je 1 × view_item, add_to_cart, view_cart, remove_from_cart, purchase. Beträge in Cent ohne Versand (view_cart 7480 = 29,90 € + 44,90 €; purchase 4490, obwohl die Bestellung mit Versand 49,80 € kostete). Keine Namen, E-Mail-Adressen oder Bestellnummer. Uhrzeit bei allen 58 Einträgen auf der vollen Stunde |
+| 4 | Widerruf über den Fuß | ✅ Banner zeigt die aktuelle Wahl; nach „Alle akzeptieren“ sofort page_view; nach „Alles ablehnen“ Sitzungsnummer gelöscht, danach nichts mehr gesendet |
+| 5 | Nachrechnen | ✅ Eigene Rechnung aus allen Einträgen = Ergebnis von `statistik_auswerten` = Anzeige auf der Karte (58 Einträge, 10 Besuche, Warenkorb-Quote 40,0 %, Bestellquote 40,0 %, Abbruch 50,0 %, Trichter 10 / 2 / 4 / 4 / 4, Zahlen je Produkt gleich) |
+| 6 | Rechte | ✅ Besucherin: `verwaltung.html` leitet zur Anmeldung. Kundin: kein Link „Verwaltung“, Seite zeigt „Kein Zugriff“, keine Statistik-Abfrage. Admin: Karte sichtbar; trotz Einwilligung keine Anfrage an `ereignisse`, keine Sitzungsnummer |
+| 8 | Angreifer-Test mit dem öffentlichen Schlüssel | ✅ Besucherin: Statistik abrufen, lesen, ändern, löschen, eigene Uhrzeit → „permission denied“; unbekanntes Ereignis, 300 Zeichen langer Pfad, E-Mail-Adresse als Seite, Name als Sitzung → Prüfregel greift. Kundin: Statistik → „Nur für Admins.“, lesen → leer, löschen → 0 Zeilen (RLS), ändern und eigene Uhrzeit → „permission denied“, unbekanntes Ereignis und langer Text → Prüfregel |
+| – | Konsole | ✅ Keine Meldung zur Content-Security-Policy. Die roten 400/401/403-Meldungen stammen von den absichtlich abgelehnten Angriffsversuchen und von älteren Tests |
+
+**Beobachtung (kein Fehler):** Im Trichter stehen „In den Warenkorb gelegt: 4“ und „Bestellt: 4“, der Abbruch ist aber 2 von 4. Zwei Besuche auf der Online-Seite haben bestellt, ohne in **diesem** Besuch etwas in den Warenkorb zu legen: Der Warenkorb war schon von einem früheren Besuch gefüllt (er bleibt im Browser gespeichert, die Sitzungsnummer nicht). Gezählt wird je Besuch, deshalb muss der Trichter nicht immer schmaler werden. Das gehört in die Präsentation als Grenze der Kennzahlen.
+
+**Testdaten, die für Schritt 10 übrig sind:** 58 Einträge in `ereignisse` (darunter Besuche auf der Online-Seite) und Testbestellungen, zuletzt Nr. 1008 (Gast, erfundene Angaben).
