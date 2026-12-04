@@ -228,3 +228,11 @@ Geprüft im Browser-Bereich von Claude Code mit zwei Adressen: `127.0.0.1:8000` 
 **Beobachtung (kein Fehler):** Im Trichter stehen „In den Warenkorb gelegt: 4“ und „Bestellt: 4“, der Abbruch ist aber 2 von 4. Zwei Besuche auf der Online-Seite haben bestellt, ohne in **diesem** Besuch etwas in den Warenkorb zu legen: Der Warenkorb war schon von einem früheren Besuch gefüllt (er bleibt im Browser gespeichert, die Sitzungsnummer nicht). Gezählt wird je Besuch, deshalb muss der Trichter nicht immer schmaler werden. Das gehört in die Präsentation als Grenze der Kennzahlen.
 
 **Testdaten, die für Schritt 10 übrig sind:** 58 Einträge in `ereignisse` (darunter Besuche auf der Online-Seite) und Testbestellungen, zuletzt Nr. 1008 (Gast, erfundene Angaben).
+
+## 14. Start der Statistik (Schritt 10, 04.12.2026, 13:19 Uhr)
+
+- **Gelöscht:** alle 72 Einträge in `ereignisse` (als Admin über die Website-Bibliothek, Recht laut RLS). Danach: 0 Einträge, die Verwaltung zeigt „Noch keine Einträge“. Ab diesem Zeitpunkt zählt die Statistik von null.
+- **Gelöscht:** die eigenen Testbestellungen 1003, 1004, 1005 und 1008 samt Positionen (im SQL Editor, denn der Admin darf Bestellungen nur lesen).
+- **Bewusst behalten (offener Punkt):** Kundenkonten und Bestellungen anderer Testpersonen (1006, 1007 und die danach eingegangenen ab 1009). Darin können echte Angaben stehen. Vor der Präsentation klären, ob sie gelöscht werden (Konten: Dashboard → Authentication → Users).
+- **Online:** Die Seite ist erreichbar (HTTP 200), und die Dateien online stimmen mit `website/` überein. Die beiden letzten Läufe von „Website veröffentlichen“ (nur Dokumentation) sind auf GitHub fehlgeschlagen: Beim Schritt „Veröffentlichen“ hat GitHub das gerade hochgeladene Paket nicht gefunden. Das ist eine Störung bei GitHub, kein Fehler im Shop, denn in `website/` hatte sich nichts geändert. Beim nächsten Push prüfen; schlägt es wieder fehl, den Lauf im Reiter **Actions** mit **Re-run jobs** neu starten.
+- **Ab jetzt:** Online nur als angemeldete Admin surfen oder „Alles ablehnen“ wählen, sonst zählt man sich selbst mit.
