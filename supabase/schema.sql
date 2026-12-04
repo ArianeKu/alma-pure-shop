@@ -6,8 +6,9 @@
 -- So benutzen:
 --   In Supabase links "SQL Editor" öffnen, den ganzen Inhalt dieser Datei
 --   einfügen und auf "Run" klicken. Danach supabase/seed.sql ausführen.
---   Prüfen: supabase/test_bestellung.sql und supabase/test_ereignisse.sql
---   (jeweils in einem neuen Abfragefenster; beide nehmen alles zurück).
+--   Prüfen: supabase/test_bestellung.sql, supabase/test_ereignisse.sql und
+--   supabase/test_statistik.sql (jeweils in einem neuen Abfragefenster;
+--   alle nehmen alles zurück).
 --
 -- Die Datei darf MEHRFACH laufen: Was schon da ist, wird übersprungen
 -- oder ersetzt. Achtung: "create table if not exists" ändert eine schon
@@ -809,14 +810,116 @@ select cron.schedule(
 
 
 -- ---------------------------------------------------------------------
+-- 9b) STATISTIK AUSWERTEN (neu 04.12.2026): Funktion statistik_auswerten()
+--    Rechnet Kennzahlen, Trichter und Zahlen je Produkt aus allen
+--    gespeicherten Ereignissen (höchstens 30 Tage). Die Website zeigt das
+--    Ergebnis nur an (Karte "Statistik" in verwaltung.html).
+--    Heraus kommen NUR Summen, keine Sitzungsnummern, keine Einzeleinträge.
+--
+--    Nur für den Admin, doppelt geschützt:
+--      1. Erste Zeile: ist_admin() sagt nicht "ja" -> Abbruch.
+--      2. "security invoker" = KEINE erweiterten Rechte. Die Funktion liest
+--         mit den Rechten der aufrufenden Person; die Zeilen-Regeln (RLS)
+--         gelten weiter. Ohne Prüfung 1 sähe ein Nicht-Admin nur Nullen.
+--    Achtung: Supabase gibt neuen Funktionen automatisch Rechte für
+--    Besucher (anon). Darum unten erst alles wegnehmen, dann nur
+--    Angemeldeten das Aufrufen erlauben.
+--    Quoten in Prozent mit einer Nachkommastelle; ist die Grundlage 0,
+--    bleibt die Quote leer (nullif verhindert "Teilen durch 0").
+-- ---------------------------------------------------------------------
+create or replace function public.statistik_auswerten()
+returns jsonb
+language plpgsql
+stable
+security invoker
+set search_path = ''
+as $$
+declare
+  ergebnis jsonb;
+begin
+  -- Schutz 1: nur der Admin
+  if not coalesce((select public.ist_admin()), false) then
+    raise exception 'Nur für Admins.' using errcode = '42501';
+  end if;
+
+  with je_sitzung as (
+    -- Eine Zeile pro Besuch: Was ist in diesem Besuch passiert?
+    select sitzung,
+           bool_or(ereignis = 'view_item')   as hat_view_item,
+           bool_or(ereignis = 'add_to_cart') as hat_add_to_cart,
+           bool_or(ereignis = 'view_cart')   as hat_view_cart,
+           bool_or(ereignis = 'purchase')    as hat_purchase
+    from public.ereignisse
+    group by sitzung
+  ),
+  zahlen as (
+    -- Wie viele Besuche haben welchen Schritt erreicht?
+    select count(*)                                                as sitzungen,
+           count(*) filter (where hat_view_item)                   as mit_view_item,
+           count(*) filter (where hat_add_to_cart)                 as mit_add_to_cart,
+           count(*) filter (where hat_view_cart)                   as mit_view_cart,
+           count(*) filter (where hat_purchase)                    as mit_purchase,
+           count(*) filter (where hat_add_to_cart and not hat_purchase) as abgebrochen
+    from je_sitzung
+  ),
+  je_produkt as (
+    -- Zahlen je Produkt (Name aus produkte, auch für ausgeblendete Produkte)
+    select e.produkt_id,
+           p.name,
+           count(*) filter (where e.ereignis = 'view_item')                     as angesehen,
+           coalesce(sum(e.menge) filter (where e.ereignis = 'add_to_cart'), 0)      as hineingelegt,
+           coalesce(sum(e.menge) filter (where e.ereignis = 'remove_from_cart'), 0) as entfernt
+    from public.ereignisse e
+    left join public.produkte p on p.id = e.produkt_id
+    where e.produkt_id is not null
+    group by e.produkt_id, p.name
+  )
+  select jsonb_build_object(
+    'von',             (select min(zeitpunkt) from public.ereignisse),
+    'bis',             (select max(zeitpunkt) from public.ereignisse),
+    'eintraege',       (select count(*) from public.ereignisse),
+    'sitzungen',       z.sitzungen,
+    'warenkorb_quote', round(100.0 * z.mit_add_to_cart / nullif(z.sitzungen, 0), 1),
+    'bestellquote',    round(100.0 * z.mit_purchase    / nullif(z.sitzungen, 0), 1),
+    'abbruch_quote',   round(100.0 * z.abgebrochen     / nullif(z.mit_add_to_cart, 0), 1),
+    'abgebrochen',     z.abgebrochen,
+    'trichter', jsonb_build_array(
+      jsonb_build_object('schritt', 'sitzungen',   'anzahl', z.sitzungen,       'anteil', round(100.0 * z.sitzungen       / nullif(z.sitzungen, 0), 1)),
+      jsonb_build_object('schritt', 'view_item',   'anzahl', z.mit_view_item,   'anteil', round(100.0 * z.mit_view_item   / nullif(z.sitzungen, 0), 1)),
+      jsonb_build_object('schritt', 'add_to_cart', 'anzahl', z.mit_add_to_cart, 'anteil', round(100.0 * z.mit_add_to_cart / nullif(z.sitzungen, 0), 1)),
+      jsonb_build_object('schritt', 'view_cart',   'anzahl', z.mit_view_cart,   'anteil', round(100.0 * z.mit_view_cart   / nullif(z.sitzungen, 0), 1)),
+      jsonb_build_object('schritt', 'purchase',    'anzahl', z.mit_purchase,    'anteil', round(100.0 * z.mit_purchase    / nullif(z.sitzungen, 0), 1))
+    ),
+    'produkte', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'id', produkt_id, 'name', name, 'angesehen', angesehen,
+               'hineingelegt', hineingelegt, 'entfernt', entfernt)
+             order by angesehen desc, produkt_id)
+      from je_produkt), '[]'::jsonb)
+  )
+  into ergebnis
+  from zahlen z;
+
+  return ergebnis;
+end;
+$$;
+
+-- Rechte: erst allen wegnehmen, dann nur Angemeldeten das Aufrufen erlauben
+-- (die Funktion selbst lässt dann nur den Admin durch)
+revoke all on function public.statistik_auswerten() from public, anon, authenticated;
+grant execute on function public.statistik_auswerten() to authenticated;
+
+
+-- ---------------------------------------------------------------------
 -- 10) KONTROLLE (nur lesen): Welche Regeln gibt es jetzt?
 --    Dieses Skript löscht und erneuert nur SEINE EIGENEN Regeln.
 --    Regeln, die jemand von Hand im Dashboard angelegt hat, bleiben
 --    bestehen und könnten mehr erlauben als gewollt.
---    Erwartet: 20 Zeilen (19 Regeln und der Lösch-Job), alle mit herkunft = "ok".
+--    Erwartet: 21 Zeilen (19 Regeln, der Lösch-Job und die Rechte der
+--    Statistik-Funktion), alle mit herkunft = "ok".
 --    Steht irgendwo "PRÜFEN", stammt die Regel nicht aus dieser Datei
---    (ansehen und, wenn sie nicht gebraucht wird, im Dashboard löschen)
---    oder der Lösch-Job fehlt.
+--    (ansehen und, wenn sie nicht gebraucht wird, im Dashboard löschen),
+--    der Lösch-Job fehlt oder Besucher dürfen die Statistik abrufen.
 -- ---------------------------------------------------------------------
 select tabelle, regel, aktion, fuer, herkunft
 from (
@@ -863,5 +966,18 @@ from (
     j.anzahl <> 1
   from (select count(*) as anzahl from cron.job
         where jobname = 'ereignisse-aufraeumen' and schedule = '0 * * * *' and active) as j
+
+  union all
+
+  -- Statistik-Funktion aus Teil 9b: Besucher dürfen sie NICHT aufrufen, Angemeldete schon
+  select
+    'ereignisse', 'Funktion statistik_auswerten', 'aufrufen', 'nur authenticated',
+    case when has_function_privilege('anon', 'public.statistik_auswerten()', 'execute')
+           then 'PRÜFEN: Besucher dürfen die Statistik abrufen'
+         when not has_function_privilege('authenticated', 'public.statistik_auswerten()', 'execute')
+           then 'PRÜFEN: Angemeldete (Admin) können die Statistik nicht abrufen'
+         else 'ok' end,
+    has_function_privilege('anon', 'public.statistik_auswerten()', 'execute')
+      or not has_function_privilege('authenticated', 'public.statistik_auswerten()', 'execute')
 ) as kontrolle
 order by auffaellig desc, tabelle, regel;   -- Auffälliges steht oben

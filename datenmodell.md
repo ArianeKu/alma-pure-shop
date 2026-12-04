@@ -191,12 +191,31 @@ Diese Tabelle ist eine **Prüfregel**: „ja“ heißt Pflicht, „–“ heißt
 - **Nur nach Einwilligung:** Ereignisse werden erst nach „Alle akzeptieren“ im Banner gesendet.
 - **Der Admin wird nicht gezählt:** Die Website sendet für den Admin nichts, und die Datenbank lehnt Einträge vom Admin zusätzlich selbst ab (Regel über `ist_admin()`).
 - **Speicherdauer 30 Tage:** Ein Datenbank-Job (Supabase Cron, `pg_cron`, auch im kostenlosen Tarif) löscht **jede volle Stunde** alle Ereignisse, die älter als 30 Tage sind. Einschränkung: Ein kostenloses Projekt wird nach etwa einer Woche ohne Nutzung pausiert; dann läuft auch der Job nicht. Der nächste Lauf nach dem Aufwachen löscht alles Alte nach.
-- **Auswertung:** Kennzahlen, Trichter und Zahlen je Produkt rechnet die Datenbank (Ansicht oder Funktion), nicht JavaScript.
+- **Auswertung:** Kennzahlen, Trichter und Zahlen je Produkt rechnet die Datenbank, nicht JavaScript: Funktion `statistik_auswerten()` (siehe unten).
 - **Pfad online:** Auf GitHub Pages beginnt der Pfad mit dem Namen des Repositorys (z. B. `/repo-name/produkt.html`). Dafür reichen 200 Zeichen.
 - **Pseudonym, nicht anonym** (entschieden am 04.12.2026 nach der Angreifer-Prüfung): Die Tabelle enthält keine Namen, kein Konto und keine Bestellnummer. Wer aber auch die Bestellungen lesen darf (der Admin), könnte ein `purchase` über Uhrzeit und Warenwert einer Bestellung zuordnen und über die Sitzungsnummer den ganzen Besuch dieser Person sehen. Darum speichert die Datenbank die Zeit **nur auf die volle Stunde abgerundet**. Das erschwert die Zuordnung, schließt sie bei wenig Betrieb aber nicht aus. Deshalb heißt es ehrlich „pseudonym“ (schwer zuzuordnen) und nicht „ohne Personenbezug“. Die Datenschutzseite (Schritt 6) muss das genauso sagen.
 - **Erlaubte Zeichen** (entschieden am 04.12.2026): `seite` und `sitzung` lassen nur die Zeichen zu, die die Website wirklich schickt. So passen dort keine Namen, E-Mail-Adressen oder Schadcode hinein. Die Website zeigt Werte aus der Tabelle trotzdem immer mit `textContent` an, nie als Link oder mit `innerHTML`.
 - **Tagesgrenze** (entschieden am 04.12.2026): höchstens **10 000 Ereignisse pro Kalendertag** (Zeitzone der Datenbank, UTC). Danach lehnt die Datenbank weitere Einträge bis Mitternacht ab. Schlimmstenfalls ist die Statistik dann einen Tag lückenhaft, aber die Datenbank läuft nicht voll und das Bestellen geht weiter. In 30 Tagen höchstens 300 000 Zeilen (etwa 120 MB).
 - **Grenze des Schutzes:** Wer den öffentlichen Schlüssel nutzt, kann trotzdem erfundene, aber gültige Ereignisse eintragen und so die Statistik verfälschen oder die Tagesgrenze ausschöpfen. Ein echter Shop bräuchte dafür einen eigenen Server mit Zugriffsbegrenzung. Für den Demo-Shop angemessen.
+
+### Funktion `statistik_auswerten()` (neu 04.12.2026, Auswertung nur für den Admin)
+
+Rechnet aus allen gespeicherten Ereignissen (also höchstens den letzten 30 Tagen) die Kennzahlen aus `implementierungsplan.md`, Abschnitt 2. Die Website (Karte „Statistik“ in `verwaltung.html`) zeigt das Ergebnis nur an.
+
+| Angabe im Ergebnis | Rechnung |
+|---|---|
+| `von`, `bis`, `eintraege` | erster und letzter Zeitpunkt, Anzahl Einträge |
+| `sitzungen` | verschiedene Sitzungsnummern |
+| `trichter` | Sitzungen insgesamt → mit `view_item` → mit `add_to_cart` → mit `view_cart` → mit `purchase`; je Schritt Anzahl und Anteil an allen Sitzungen (%) |
+| `warenkorb_quote` | Sitzungen mit `add_to_cart` ÷ alle Sitzungen (%) |
+| `bestellquote` | Sitzungen mit `purchase` ÷ alle Sitzungen (%) |
+| `abbruch_quote` | Sitzungen mit `add_to_cart`, aber ohne `purchase` ÷ Sitzungen mit `add_to_cart` (%) |
+| `produkte` | je Produkt mit mindestens einem Ereignis: Name, wie oft angesehen (`view_item`), Stück hineingelegt (Summe `menge` bei `add_to_cart`), Stück entfernt (Summe `menge` bei `remove_from_cart`); sortiert nach „angesehen“ |
+
+- Prozent mit einer Nachkommastelle. Ist die Grundlage 0 (z. B. leere Tabelle), ist die Quote **leer** (kein Fehler durch Teilen durch 0).
+- Heraus kommen **nur Summen**, keine Sitzungsnummern und keine einzelnen Einträge.
+- **Nur für den Admin**, doppelt geschützt: Die Funktion prüft als Erstes `ist_admin()` und bricht sonst mit „Nur für Admins.“ ab. Außerdem läuft sie mit den Rechten der aufrufenden Person (`security invoker`, keine erweiterten Rechte): Auch ohne die Prüfung sähe ein Nicht-Admin wegen RLS nur leere Zahlen.
+- Aufrufen dürfen nur Angemeldete (`grant execute … to authenticated`), Besucher (`anon`) nicht. Supabase gibt neuen Funktionen sonst automatisch Rechte für Besucher; darum vorher `revoke all … from public, anon, authenticated`.
 
 ## Bewusste Ausnahmen (Denormalisierung)
 
@@ -348,6 +367,7 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | `bestellpositionen` | – | eigene lesen | alle lesen |
 | Funktion `bestellung_anlegen` | aufrufen (Gastbestellung) | aufrufen | aufrufen |
 | `ereignisse` (neu) | eintragen (nur nach Einwilligung) | eintragen (nur nach Einwilligung) | alle lesen, löschen (nicht ändern); eigene Besuche werden nicht gezählt |
+| Funktion `statistik_auswerten` (neu) | – | – (wird abgelehnt) | aufrufen |
 
 - **RLS** (Row Level Security, Zeilen-Schutz) ist auf allen Tabellen eingeschaltet: Ohne passende Regel sieht niemand eine Zeile.
 - Die Rechte werden **ausdrücklich** mit `grant` vergeben, vorher nimmt `revoke` alle Standardrechte weg. Das Ändern im Profil ist **spaltengenau** erlaubt (nur `vorname`, `nachname`, `strasse`, `hausnummer`, `plz`, `ort`).

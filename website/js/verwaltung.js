@@ -1,12 +1,12 @@
 // js/verwaltung.js
 // Skript der Seite verwaltung.html (nur für Admins):
-// Übersicht über Kundenkonten, Produkte und Bestellungen. Hier wird nur gelesen, nichts geändert.
+// Statistik und Übersicht über Kundenkonten, Produkte und Bestellungen. Hier wird nur gelesen, nichts geändert.
 // Braucht vorher: vendor/supabase-js-2.119.0.js, supabase-config.js, konto.js
 //
 // Wer darf was sehen?
 //   1. Nicht angemeldet       -> weiter zur Anmeldung
 //   2. Angemeldet, kein Admin -> Hinweis "Kein Zugriff"
-//   3. Admin                  -> die drei Übersichten
+//   3. Admin                  -> Statistik und die drei Übersichten
 // Wichtig: Diese Prüfung im Browser ist nur Bequemlichkeit (die richtige Anzeige).
 // Der echte Schutz ist die Datenbank (RLS, siehe supabase/schema.sql):
 // Sie gibt fremde Profile und Bestellungen nur heraus, wenn profiles.rolle = 'admin' ist.
@@ -120,6 +120,111 @@ function zeigeBestellungen(bestellungen) {
 }
 
 
+// ---------- 2b. Statistik ----------
+// Alle Zahlen rechnet die Datenbank (Funktion statistik_auswerten, supabase/schema.sql Teil 9b).
+// Hier wird NICHTS gerechnet, nur schön geschrieben (z. B. 24 -> "24,0 %").
+// Werte kommen immer mit textContent auf die Seite, nie mit innerHTML.
+
+// Namen der Trichter-Schritte (die Datenbank liefert die Fachbegriffe aus dem Messplan)
+const SCHRITT_NAMEN = {
+  sitzungen: "Besuche insgesamt",
+  view_item: "Produkt angesehen",
+  add_to_cart: "In den Warenkorb gelegt",
+  view_cart: "Warenkorb angesehen",
+  purchase: "Bestellt"
+};
+
+// 24 -> "24,0 %"; leer (Grundlage war 0) -> "–"
+function alsProzent(wert) {
+  if (wert === null || wert === undefined) return "–";
+  return Number(wert).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
+}
+
+// Trichter-Zeile: Schritt, Anzahl und Anteil mit einem schmalen Balken
+function fuegeTrichterZeileAn(tabelle, schritt) {
+  const zeile = fuegeZeileAn(tabelle, [
+    SCHRITT_NAMEN[schritt.schritt] || schritt.schritt,
+    String(schritt.anzahl),
+    ""
+  ], [1]);
+  const zelle = zeile.lastChild;
+  const anteil = document.createElement("span");
+  anteil.className = "trichter-anteil";
+  const text = document.createElement("span");
+  text.textContent = alsProzent(schritt.anteil);
+  // Der Balken ist nur Schmuck (aria-hidden): Die Zahl steht ja daneben
+  const balken = document.createElement("span");
+  balken.className = "trichter-balken";
+  balken.setAttribute("aria-hidden", "true");
+  const fuellung = document.createElement("span");
+  fuellung.style.width = (Number(schritt.anteil) || 0) + "%";
+  balken.appendChild(fuellung);
+  anteil.appendChild(text);
+  anteil.appendChild(balken);
+  zelle.appendChild(anteil);
+}
+
+function zeigeStatistik(s) {
+  const zeitraum = document.getElementById("statistik-zeitraum");
+  if (s.eintraege === 0) {
+    zeitraum.textContent = "Noch keine Einträge. Sobald Besucher der Statistik zustimmen, erscheinen hier die Zahlen.";
+    return;
+  }
+
+  zeitraum.textContent = "Zeitraum: " + alsDatum(s.von) + " bis " + alsDatum(s.bis) + " · " +
+    anzahlText(s.eintraege, "Eintrag", "Einträge") + " aus " + anzahlText(s.sitzungen, "Besuch", "Besuchen");
+
+  // Die drei Kennzahlen, dazu in Worten, woraus sie bestehen
+  const trichter = {};
+  s.trichter.forEach(function (schritt) { trichter[schritt.schritt] = schritt.anzahl; });
+  document.getElementById("kennzahl-warenkorb").textContent = alsProzent(s.warenkorb_quote);
+  document.getElementById("erklaerung-warenkorb").textContent =
+    "Bei " + trichter.add_to_cart + " von " + s.sitzungen + " Besuchen kam etwas in den Warenkorb.";
+  document.getElementById("kennzahl-bestellung").textContent = alsProzent(s.bestellquote);
+  document.getElementById("erklaerung-bestellung").textContent =
+    "Bei " + trichter.purchase + " von " + s.sitzungen + " Besuchen wurde bestellt.";
+  document.getElementById("kennzahl-abbruch").textContent = alsProzent(s.abbruch_quote);
+  document.getElementById("erklaerung-abbruch").textContent =
+    "Bei " + s.abgebrochen + " von " + trichter.add_to_cart + " Besuchen mit Warenkorb wurde nicht bestellt.";
+
+  // Trichter
+  const trichterTabelle = document.getElementById("trichter-liste");
+  s.trichter.forEach(function (schritt) { fuegeTrichterZeileAn(trichterTabelle, schritt); });
+
+  // Zahlen je Produkt
+  const produktTabelle = document.getElementById("statistik-produkte-liste");
+  if (s.produkte.length === 0) {
+    zeigeLeer(produktTabelle, 4, "Noch keine Produkte angesehen oder in den Warenkorb gelegt.");
+  } else {
+    s.produkte.forEach(function (p) {
+      fuegeZeileAn(produktTabelle, [
+        p.name || "Produkt " + p.id,
+        String(p.angesehen),
+        String(p.hineingelegt),
+        String(p.entfernt)
+      ], [1, 2, 3]);
+    });
+  }
+
+  document.getElementById("statistik-inhalt").hidden = false;
+}
+
+// Lädt die Statistik GETRENNT von den anderen Übersichten:
+// Klappt sie nicht, erscheinen Kunden, Produkte und Bestellungen trotzdem.
+async function ladeStatistik(verbindung) {
+  try {
+    const antwort = await verbindung.rpc("statistik_auswerten");
+    if (antwort.error) throw antwort.error;
+    zeigeStatistik(antwort.data);
+  } catch (fehler) {
+    console.warn("Statistik konnte nicht geladen werden:", fehler);
+    document.getElementById("statistik-zeitraum").textContent = "";
+    document.getElementById("statistik-fehler").textContent =
+      "Die Statistik konnte gerade nicht geladen werden. Bitte versuchen Sie es später noch einmal.";
+  }
+}
+
+
 // ---------- 3. Kein Zugriff ----------
 function zeigeKeinZugriff() {
   verwaltungLaden.hidden = true;
@@ -154,6 +259,9 @@ async function ladeVerwaltung() {
     zeigeKeinZugriff();
     return;
   }
+
+  // Statistik startet sofort und läuft nebenher (eigene Fehlermeldung, siehe 2b)
+  ladeStatistik(verbindung);
 
   // Alle drei Übersichten gleichzeitig laden (schneller als nacheinander)
   const antworten = await Promise.all([

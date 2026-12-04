@@ -54,7 +54,7 @@
       <div class="container">
         <span class="ueberzeile">Nur für Admins</span>
         <h1 id="seitentitel">Verwaltung</h1>
-        <p class="einleitung">Überblick über Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
+        <p class="einleitung">Überblick über Statistik, Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
       </div>
     </section>
 
@@ -72,6 +72,66 @@
              Der eigentliche Schutz ist die Datenbank (RLS): Wer kein Admin ist,
              bekommt von ihr keine fremden Daten, auch wenn er diesen Bereich sichtbar macht. -->
         <div id="verwaltung-bereich" hidden>
+
+          <!-- STATISTIK: Die Zahlen rechnet die Datenbank (Funktion statistik_auswerten,
+               supabase/schema.sql Teil 9b). js/verwaltung.js zeigt sie nur an. -->
+          <div class="konto-karte">
+            <h2 id="statistik-titel">Statistik</h2>
+            <p class="wk-hinweis" id="statistik-zeitraum">Statistik wird geladen …</p>
+            <p class="fehler-text" id="statistik-fehler" role="alert"></p>
+
+            <div id="statistik-inhalt" hidden>
+              <!-- Die drei Kennzahlen aus dem Implementierungsplan (Abschnitt 2) -->
+              <ul class="kennzahlen">
+                <li>
+                  <span class="kennzahl-wert" id="kennzahl-warenkorb">–</span>
+                  <span class="kennzahl-name">Warenkorb-Quote</span>
+                  <span class="kennzahl-erklaerung" id="erklaerung-warenkorb"></span>
+                </li>
+                <li>
+                  <span class="kennzahl-wert" id="kennzahl-bestellung">–</span>
+                  <span class="kennzahl-name">Bestellquote</span>
+                  <span class="kennzahl-erklaerung" id="erklaerung-bestellung"></span>
+                </li>
+                <li>
+                  <span class="kennzahl-wert" id="kennzahl-abbruch">–</span>
+                  <span class="kennzahl-name">Abbruch im Warenkorb</span>
+                  <span class="kennzahl-erklaerung" id="erklaerung-abbruch"></span>
+                </li>
+              </ul>
+
+              <h3 id="trichter-titel">Vom Besuch zur Bestellung</h3>
+              <div class="tabelle-wrap" role="region" aria-labelledby="trichter-titel" tabindex="0">
+                <table class="verwaltung-tabelle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Schritt</th>
+                      <th scope="col">Besuche</th>
+                      <th scope="col">Anteil an allen Besuchen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trichter-liste"></tbody>
+                </table>
+              </div>
+
+              <h3 id="statistik-produkte-titel">Zahlen je Produkt</h3>
+              <div class="tabelle-wrap" role="region" aria-labelledby="statistik-produkte-titel" tabindex="0">
+                <table class="verwaltung-tabelle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Produkt</th>
+                      <th scope="col">Angesehen</th>
+                      <th scope="col">Stück in den Warenkorb</th>
+                      <th scope="col">Stück entfernt</th>
+                    </tr>
+                  </thead>
+                  <tbody id="statistik-produkte-liste"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <p class="wk-hinweis">Gezählt werden nur Besuche mit Einwilligung, Besuche des Admins zählen nicht. Einträge werden nach 30 Tagen automatisch gelöscht, Zeiten sind auf die volle Stunde gerundet.</p>
+          </div>
 
           <!-- KUNDENKONTEN -->
           <div class="konto-karte">

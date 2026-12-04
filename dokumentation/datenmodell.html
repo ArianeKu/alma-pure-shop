@@ -582,6 +582,7 @@
           <tr><td>bestellungen, bestellpositionen</td><td>– (auch die eigene Gastbestellung nicht)</td><td>eigene lesen</td><td>alle lesen</td></tr>
           <tr><td>Funktion bestellung_anlegen</td><td>aufrufen (Gastbestellung)</td><td>aufrufen</td><td>aufrufen</td></tr>
           <tr><td>ereignisse (Statistik)</td><td>nur eintragen (nach Einwilligung)</td><td>nur eintragen (nach Einwilligung)</td><td>alle lesen, löschen (nicht ändern); Admin-Besuche werden nicht gezählt</td></tr>
+          <tr><td>Funktion statistik_auswerten</td><td>–</td><td>– (wird abgelehnt)</td><td>aufrufen</td></tr>
         </tbody>
       </table>
     </div>
@@ -589,6 +590,11 @@
       Bestellen geht nur über die Funktion <code>bestellung_anlegen</code>, auch als Gast ohne Konto. Niemand schreibt direkt
       in die Tabellen. Die Funktion prüft alle Angaben, nimmt die Preise aus <code>produkte</code> (nie aus dem Browser),
       setzt die Kundennummer aus dem Login und bremst Massenbestellungen (5 pro E-Mail und Stunde, 50 Gastbestellungen pro Tag).
+    </p>
+    <p class="einleitung">
+      Die Statistik wertet die Funktion <code>statistik_auswerten</code> aus: Kennzahlen, Trichter vom Besuch bis zur Bestellung
+      und Zahlen je Produkt, nur als Summen. Aufrufen darf sie nur der Admin; sie prüft das selbst und läuft ohne erweiterte Rechte,
+      sodass die Zeilen-Regeln weiter gelten.
     </p>
   </section>
 

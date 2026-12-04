@@ -647,3 +647,38 @@ main[tabindex="-1"]:focus { outline: none; }
 @media (max-width: 500px) {
   .einwilligung-karte { padding: 1.1rem; }
 }
+
+/* ===== 24. NEU: Statistik in der Verwaltung (verwaltung.html, js/verwaltung.js) =====
+   Die Zahlen rechnet die Datenbank; hier geht es nur ums Aussehen. */
+.konto-karte h3 { margin-top: 1.5rem; }
+/* Drei Kennzahlen nebeneinander, auf dem Handy untereinander */
+.kennzahlen {
+  list-style: none;
+  margin: 1rem 0 .5rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+.kennzahlen li { background: var(--salbei-hell); border-radius: 10px; padding: 1rem; }
+.kennzahl-wert {
+  display: block;
+  font-family: var(--schrift-titel);
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--salbei-dunkel);   /* Kontrast auf hellem Salbei etwa 5 : 1 */
+}
+.kennzahl-name { display: block; font-weight: bold; }
+.kennzahl-erklaerung { display: block; }
+/* Trichter: Prozentzahl und daneben ein schmaler Balken (nur Schmuck, die Zahl zählt) */
+.trichter-anteil { display: flex; align-items: center; gap: .75rem; }
+.trichter-anteil > span:first-child { min-width: 4.5rem; text-align: right; white-space: nowrap; }
+.trichter-balken {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  height: .75rem;
+  background: var(--salbei-hell);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.trichter-balken span { display: block; height: 100%; background: var(--salbei); }
