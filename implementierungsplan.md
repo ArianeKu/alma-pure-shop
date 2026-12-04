@@ -1,0 +1,169 @@
+# Implementierungsplan: Statistik für Alma Pure (DemoShop)
+
+Stand: 04.12.2026 · Status: abgestimmt, bereit zur Umsetzung (Bonus noch offen) · Grundlage: Kursunterlagen Tag 49 (Webanalyse im Shop), CLAUDE.md des Projekts
+
+> Hinweis: Dies ist ein Demo-Shop mit erfundenen Testdaten. Rechtliche Angaben sind keine Rechtsberatung und müssten für einen echten Shop geprüft werden.
+
+## 1. Ziele und Fragen
+
+Ziel: Verstehen, wie Besucherinnen den Demo-Shop nutzen, und erkennen, wo sie vor oder nach dem Warenkorb aussteigen.
+
+| Nr. | Frage | Beantwortet durch |
+|---|---|---|
+| F1 | Welche Produkte werden am häufigsten angesehen? | view_item |
+| F2 | Wie viele Besuche legen etwas in den Warenkorb, wie viele bestellen? | add_to_cart, purchase |
+| F3 | Wo steigen Besucherinnen aus? | Trichter aus view_item, add_to_cart, view_cart, purchase |
+| F4 | Welche Produkte werden aus dem Warenkorb wieder entfernt? | remove_from_cart |
+
+(Die Fragen sind ein Vorschlag. Bitte in eigenen Worten anpassen.)
+
+## 2. Kennzahlen
+
+Jede Quote braucht ihre Grundlage: Anteil wovon? Gezählt wird je Sitzung.
+
+| Kennzahl | Rechnung |
+|---|---|
+| Warenkorb-Quote | Sitzungen mit add_to_cart ÷ alle Sitzungen |
+| Bestellquote | Sitzungen mit purchase ÷ alle Sitzungen |
+| Abbruch im Warenkorb | Sitzungen mit add_to_cart, aber ohne purchase ÷ Sitzungen mit add_to_cart |
+| Trichter | Sitzungen insgesamt → mit view_item → mit add_to_cart → mit view_cart → mit purchase (jeweils Anzahl und Anteil) |
+| Zahlen je Produkt | je Produkt: wie oft angesehen (view_item), in den Warenkorb gelegt (add_to_cart), wieder entfernt (remove_from_cart) |
+
+Testrechnung (Folie 11): 50 Sitzungen, 12 mit Warenkorb, 3 mit Bestellung ergibt Warenkorb-Quote 24 %, Bestellquote 6 %, Abbruch 9 von 12 = 75 %.
+
+## 3. Messplan
+
+| Ereignis | Auslöser | Details | Frage |
+|---|---|---|---|
+| page_view | jede Seite ist geladen | Seite (nur Pfad, ohne Adresszusatz nach ?) | Grundlage für Sitzungen |
+| view_item | Produktseite zeigt ein Produkt | Produkt, Preis | F1 |
+| add_to_cart | Artikel liegt wirklich im Warenkorb | Produkt, Menge, Wert | F2 |
+| remove_from_cart | Artikel wurde aus dem Warenkorb genommen | Produkt, Menge | F4 |
+| view_cart | Warenkorbseite ist geladen | Anzahl Artikel, Summe (Warenwert ohne Versand) | F3 |
+| purchase | Demo-Bestellung wurde von der Datenbank bestätigt | Summe (Warenwert ohne Versand), Anzahl Artikel (**ohne Bestellnummer**, entschieden am 04.12.2026, siehe Abschnitt 9) | F2 |
+
+- Zu jedem Ereignis: Zeitpunkt (mit Zeitzone), Seite, Sitzungsnummer.
+- Namen: Standardnamen wie bei Google Analytics, damit ein späterer Werkzeugwechsel möglich bleibt. Gezählt wird erst, wenn die Handlung passiert ist.
+- Nicht erfasst werden: Namen, E-Mail-Adressen, IP-Adresse, Adressen, Eingaben in Formulare, Konto-ID, Besucherkennung, Bestellnummer. (Der Datenbank-Anbieter verarbeitet IP-Adressen ohnehin technisch für die Sicherheit, z. B. um Anmeldungen je IP-Adresse zu begrenzen. Das ist erlaubt, in die Statistik gehört sie nicht.) Es gibt keine Wiedererkennung über mehrere Besuche.
+- Nicht Teil des Plans (bewusst): Herkunft der Besucher, Geräteberichte, Scrolltiefe, Heatmaps, Kampagnen (Grenzen des Eigenbaus, Folie 18).
+
+## 4. Einwilligung und Datenschutz
+
+Grundlage: § 25 TDDDG. Auch localStorage und sessionStorage brauchen für Statistik eine Einwilligung, selbst wenn nichts den Browser verlässt.
+
+**Ohne Einwilligung** (bleibt wie bisher): Warenkorb (erst, wenn etwas hineingelegt wird), Anmeldung, die Banner-Entscheidung selbst (ohne Kennung).
+**Erst nach dem „Ja“:** Sitzungsnummer, alle Ereignisse, jede Übertragung an die Datenbank.
+
+Banner:
+
+- erscheint beim ersten Besuch, bis zur Entscheidung wird nichts gezählt
+- „Alles ablehnen“ und „Alle akzeptieren“ auf der ersten Ebene, gleich groß, gleich gestaltet
+- nichts vorausgewählt, kein Schließen-Kreuz, das als Zustimmung zählt
+- Information: Zweck (Statistik zur Shop-Verbesserung), Speicherdauer (30 Tage), wer Zugriff hat (nur Betreiber; Datenbank-Anbieter als Auftragsverarbeiter), Link zur Datenschutzseite
+- Barrierefrei: Kontrast, mindestens 16 px, per Tastatur bedienbar, auch bei 320 px Breite nutzbar
+- Ton: ruhig, respektvoll, Ansprache mit „Sie“
+
+- **Entscheidung speichern:** im localStorage, nur Wert und Zeitpunkt, ohne Kennung (Schlüssel z. B. `alma-pure-einwilligung`).
+- **Widerruf:** Link „Datenschutz-Einstellungen“ in der Fußzeile jeder Seite öffnet den Banner wieder. Nach Widerruf oder Ablehnen wird nichts mehr gezählt und die Sitzungsnummer gelöscht.
+- **Nachweis:** Ablauf und Banner-Text (mit Version und Datum) im Plan festhalten.
+
+**Datenschutzseite** (Platzhalter bleibt, Statistik-Teil muss zur Technik passen): Verantwortlicher (Platzhalter), Zweck, Rechtsgrundlage (Einwilligung), welche Daten, wo (Irland, EU; Supabase-Region eu-west-1) und wie lange (30 Tage), Empfänger (Datenbank-Anbieter), Rechte inkl. Widerruf und Beschwerde. Dazu ein Hinweis, dass der Datenbank-Anbieter IP-Adressen technisch für die Sicherheit verarbeitet, diese aber nicht in der Statistik stehen.
+
+## 5. Datenfluss und Speicherort
+
+- **Mit „Ja“:** Browser → Supabase-Tabelle `ereignisse` (Region eu-west-1, Irland) → Statistik-Tab nur für den Admin
+- **Mit „Nein“:** keine Ereignisse, nichts gesendet, gespeichert bleibt nur die Entscheidung
+- **Speicherdauer:** 30 Tage, danach automatisch löschen (Pflicht laut Aufgabe; geplanter Datenbank-Job, Claude Code prüft, ob der Tarif das erlaubt, sonst Alternative besprechen)
+- **Erlaubte Ereignisse:** zunächst nur die sechs aus dem Messplan (Prüfregel in der Tabelle); Erweiterungen nur über den Bonus-Schritt
+- **Sitzung:** eigene Zufallsnummer im sessionStorage, endet nach 30 Minuten ohne Aktivität, dann neue Nummer
+- **Zeit und Währung:** Zeit mit Zeitzone, Beträge in Cent
+
+Tabelle `ereignisse` (Entwurf, wird zuerst in datenmodell.md abgestimmt):
+
+| Spalte | Inhalt |
+|---|---|
+| id | automatische Nummer |
+| zeitpunkt | Zeit mit Zeitzone, Standard: jetzt |
+| ereignis | nur die sechs erlaubten Namen (Prüfregel) |
+| seite | Pfad, begrenzte Länge |
+| sitzung | zufällige Sitzungsnummer, begrenzte Länge |
+| produkt_id | optional, Verweis auf produkte |
+| menge | optional, ganze Zahl |
+| wert_cent | optional, ganze Zahl |
+| anzahl_artikel | optional, ganze Zahl |
+| ~~bestellnummer~~ | entfällt (entschieden am 04.12.2026, siehe Abschnitt 9) |
+
+## 6. Rollen und Rechte
+
+| Rolle | darf | darf nicht |
+|---|---|---|
+| Besucher (nicht angemeldet) | Ereignis eintragen (nur nach „Ja“) | lesen, ändern, löschen |
+| Kunde (angemeldet) | Ereignis eintragen (nur nach „Ja“) | Statistik sehen, lesen, ändern, löschen |
+| Admin | Statistik lesen, Ereignisse löschen (auch die Testdaten) | ändern |
+
+- **Technik:** grant nur das Nötigste, Row Level Security mit Regel „einfügen für alle, lesen und löschen nur Admin (profiles.rolle = 'admin')“. Beim Eintragen die Antwort nicht anfordern (kein Lesen nötig).
+- **Admin zählt sich nicht selbst:** Ereignisse werden nicht gesendet, wenn die angemeldete Person Admin ist. Testdaten vor dem „Start“ löschen.
+- **Geheimnisse:** Es wird kein neuer Schlüssel gebraucht. Nur der Publishable Key ist in der Website. Secret Key, service_role und Datenbank-Passwort kommen nie in Code oder auf GitHub. Taucht einer auf: sofort anhalten.
+
+## 7. Umsetzung in Schritten
+
+Arbeitsweise: ein Schritt, danach testen, danach Stand sichern. Planen und Texte hier im Projektchat, Dateien ändern im Claude-Code-Tab (erst Plan-Modus, Plan zeigen lassen).
+
+| Schritt | Inhalt | Wo | Test | Commit-Vorschlag |
+|---|---|---|---|---|
+| 0 | Plan abstimmen, als implementierungsplan.md speichern | Chat, dann Code | Offene Entscheidungen sind geklärt | „Implementierungsplan Statistik angelegt“ |
+| 1 | Tabelle ereignisse in datenmodell.md und dokumentation/datenmodell.html eintragen | Code | Sie können jede Spalte erklären | „Datenmodell um Ereignisse erweitert“ |
+| 2 | schema.sql: Tabelle, Prüfregeln, grant, RLS, Löschung nach 30 Tagen; Test-SQL; SQL von Claude wie ein Angreifer prüfen lassen (falsche Namen, zu lange Texte, Lesen, Ändern und Löschen als Besucher und Kunde); SQL im SQL Editor ausführen (macht Sie) | Code, dann SQL Editor | Test-SQL läuft, Rechte wie in Abschnitt 6, Angreifer-Prüfung ohne offenen Befund | „Statistik-Tabelle mit Rechten in schema.sql“ |
+| 3 | js/einwilligung.js: Banner, Entscheidung speichern, Widerruf; Fußzeilen-Link auf allen Seiten; CSS | Code | Test 1, 2, 4 | „Einwilligungsbanner mit Widerruf“ |
+| 4 | js/tracking.js: Einwilligung prüfen, Sitzung, Admin ausnehmen, Senden an Supabase | Code | Ein Testereignis erscheint im Table Editor, nur nach „Ja“ | „Tracking-Grundgerüst mit Einwilligungsprüfung“ |
+| 5 | Ereignisse einzeln einbauen: page_view, view_item, add_to_cart, remove_from_cart, view_cart, purchase | Code | Jedes Ereignis genau einmal im Table Editor | „Ereignisse nach Messplan eingebaut“ |
+| 6 | Datenschutzseite: Abschnitt Statistik | Chat (Text), Code (Einbau) | Text passt zu Banner und Technik | „Datenschutzseite: Angaben zur Statistik“ |
+| 7 | Statistik-Tab in verwaltung.html mit Kennzahlen, Trichter vom Besuch bis zur Bestellung und Zahlen je Produkt; die Datenbank rechnet (SQL-Ansicht oder Funktion), nicht JavaScript | Code | Test 3, 5, 6 | „Statistik-Tab für Admins“ |
+| 8 | Regeln in CLAUDE.md, Kapitel im handbuch/ ergänzen | Code | CLAUDE.md nennt neue Dateien und Regeln | „Dokumentation zur Statistik ergänzt“ |
+| 9 | Lokale Gesamtprüfung: Tests 1 bis 6 und 8 aus Abschnitt 8, Rechte mit beiden Testkonten | Chat und Browser | alle Erwartungen erfüllt | „Statistik lokal geprüft“ |
+| 10 | Testdaten löschen (als Admin), Shop veröffentlichen (GitHub Pages) | Code und Sie | Tabelle leer, Shop online erreichbar | „Statistik veröffentlicht“ |
+| 11 | Online testen: Test 7 mit Webbkoll, beide Testkonten noch einmal; danach nur die Shop-Adresse in die Kursgruppe geben und prüfen, ob das Dashboard die Besuche zeigt | Chat und Browser | Besuche der Gruppe erscheinen im Dashboard | – |
+| 12 | Bonus: eigene zusätzliche Zählung, erst in den Plan, dann in Tabelle (Prüfregel erweitern), dann in Code | Chat und Code | wie Schritte 1 bis 5 | „Bonus-Ereignis ergänzt“ |
+
+Regeln aus der CLAUDE.md, die dabei gelten: keine Skript-Blöcke im HTML, nur eigene Dateien in js/; neue Seiten und neue Dateien bekommen dieselbe CSP-Zeile und Fußzeile; neue Server nur mit Eintrag in connect-src (Supabase ist bereits der einzige Gesprächspartner); nichts von fremden Servern laden; Änderungen am Datenmodell zuerst in datenmodell.md; Commit und Push nur auf ausdrückliche Bitte, vorher Prüfung auf Geheimnisse und echte Personendaten.
+
+## 8. Testplan
+
+| Nr. | Prüfung | Erwartung |
+|---|---|---|
+| 1 | Erster Besuch (neues privates Fenster) | Banner sichtbar, in der Datenbank kein neues Ereignis |
+| 2 | „Alles ablehnen“ | Shop funktioniert, nichts wird gezählt, im Browser-Speicher nur die Entscheidung |
+| 3 | „Alle akzeptieren“, jedes Ereignis einmal auslösen | jedes Ereignis steht genau einmal in der Tabelle, ohne Personendaten |
+| 4 | Widerruf über den Fuß | erreichbar von jeder Seite, danach wird nichts mehr gezählt, Sitzungsnummer gelöscht |
+| 5 | Nachrechnen | Kennzahlen im Statistik-Tab stimmen mit der Handrechnung überein (z. B. Testrechnung aus Abschnitt 2) |
+| 6 | Rechte | ohne Login und als Kunde: kein Statistik-Tab, keine Daten, auch nicht über die Adresse; als Admin: sichtbar, Admin-Besuche zählen nicht |
+| 7 | Online | alles noch einmal, auch bei 320 Pixel Breite und mit Tastatur; Webbkoll zeigt nur Supabase und die eigene Seite; keine Fehler in der Konsole (CSP) |
+| 8 | Angreifer-Test: mit dem öffentlichen Schlüssel direkt versuchen, ein unbekanntes Ereignis oder einen sehr langen Text einzutragen und als Besucher oder Kunde zu lesen, zu ändern und zu löschen | alles wird abgelehnt |
+
+## 9. Entscheidungen
+
+**Entschieden:**
+
+- Die Auswertung rechnet die Datenbank (SQL-Ansicht oder Funktion), nicht JavaScript.
+- Ereignisse werden nach 30 Tagen automatisch gelöscht.
+- Der Admin darf lesen und löschen, nicht ändern.
+- Die IP-Adresse gehört nicht in die Statistik. Der Datenbank-Anbieter verarbeitet sie technisch für die Sicherheit; das steht als Hinweis im Datenschutz-Platzhalter.
+- begin_checkout ist kein Muss. Zusätzliche Zählungen kommen als Bonus am Ende (Schritt 12).
+- **Neu (04.12.2026): Keine Bestellnummer im purchase-Ereignis.** Begründung: Die Bestellnummer führt zu einer Bestellung mit Name, Adresse und E-Mail (auch bei Gästen). Mit ihr ließe sich die ganze Sitzung einer Person zuordnen, und die Statistik wäre nicht mehr ohne Personenbezug. purchase speichert deshalb nur Summe und Anzahl der Artikel; die Einzelartikel stehen in der Bestellung.
+- **Neu (04.12.2026): Alle Beträge in der Statistik ohne Versand.** Begründung: Die Versandkosten stehen erst fest, wenn der Warenkorb vollständig ist (ab 79,00 € entfallen sie). Ohne Versand bedeutet der Betrag bei jedem Ereignis dasselbe (Wert der Produkte), und Warenkorb und Bestellung lassen sich vergleichen. So zählt auch Google Analytics.
+
+**Noch offen** (im Plan-Modus mit Claude Code klären):
+
+- Umfang des Missbrauchsschutzes: Nach der Angreifer-Prüfung entscheiden, ob die Prüfregeln (erlaubte Namen, Längen) für den Demo-Shop genügen. Ein echter Shop bräuchte mehr.
+- Bonus: Welche zusätzliche Zählung wollen Sie ergänzen? (Eigene Idee, z. B. Beginn der Kasse.)
+
+## 10. Abgleich mit dem Projekt (04.12.2026)
+
+Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
+
+- **`profiles.rolle = 'admin'`** passt. In `supabase/schema.sql` gibt es dafür schon die Funktion `public.ist_admin()`. Die RLS-Regeln für `ereignisse` nutzen sie, wie die übrigen Tabellen.
+- **`verwaltung.html`** gibt es, sie hat aber **keine Reiter (Tabs)**, sondern drei Karten untereinander (Kundenkonten, Produkte, Bestellungen). „Statistik-Tab“ heißt deshalb: eine vierte Karte oder neu gebaute Reiter. Entscheidung in Schritt 7.
+- **Verwaltung „nur lesen“:** So steht es in der CLAUDE.md. Weil der Admin Ereignisse löschen darf, wird die CLAUDE.md in Schritt 8 angepasst.
+- **`produkt_id`** passt zu `produkte.id` (ganze Zahl). Löschregel „verhindern“ wie bei den anderen Tabellen (Produkte werden nie gelöscht, nur ausgeblendet).
+- **Speicher-Schlüssel `alma-pure-einwilligung`** passt zu `alma-pure-anmeldung`. Der Warenkorb heißt anders (`almaPureWarenkorb`); das bleibt so.
+- **Region:** Der ursprüngliche Plan nannte Frankfurt. Im Supabase-Dashboard (*Project Settings* → *General*) steht aber **eu-west-1 = Irland (Dublin)**, geprüft am 04.12.2026. Frankfurt wäre eu-central-1. Irland liegt ebenfalls in der EU, die DSGVO gilt dort genauso. Ein Umzug ist nicht nötig (in Supabase ginge das ohnehin nur über ein neues Projekt). Wichtig ist nur, dass Datenschutzseite und Banner später „Irland“ nennen.
