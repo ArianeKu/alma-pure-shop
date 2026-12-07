@@ -214,7 +214,7 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 
 **Bei Änderungen:** Text in `einwilligung.js` ändern, `EINWILLIGUNG_VERSION` um 1 erhöhen (dann fragt der Banner alle noch einmal) und hier eine neue Version mit Datum ergänzen. Die alte Fassung bleibt als Nachweis stehen.
 
-### Version 2 (Text vom 07.12.2026, gültig ab Veröffentlichung)
+### Version 2 (Text vom 07.12.2026, gültig ab 07.12.2026)
 
 **Anlass:** A/B-Test „Versandvorteil am Button“ (`ab-test.md`). Wer zustimmt, soll wissen, dass zufällig eine von zwei Fassungen gezeigt und die Fassung mitgezählt wird. Abgewogen gegen „Text bleibt“ (der Zweck „um ihn zu verbessern“ stand schon da); entschieden für den ehrlicheren Weg (07.12.2026).
 
@@ -232,7 +232,7 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 
 **Datenschutzseite** passend ergänzt: Absatz „Vergleich zweier Fassungen (A/B-Test)“, Punkt „Fassung“ in der Liste, Fassung beim Sitzungsspeicher und in der Tabelle „Was Ihr Browser speichert“.
 
-**Gültig ab:** _wird beim Veröffentlichen eingetragen (A/B-Test Schritt 9)._
+**Gültig ab:** 07.12.2026 (Veröffentlichung auf GitHub Pages, A/B-Test Schritt 9). Wer vorher nach Version 1 zugestimmt oder abgelehnt hat, wird beim nächsten Besuch einmal neu gefragt.
 
 ## 13. Ergebnis der Gesamtprüfung (Schritt 9, 04.12.2026)
 

@@ -1,6 +1,6 @@
 # A/B-Test: Versandvorteil am Button (Alma Pure, DemoShop)
 
-Stand: 07.12.2026 · Status: umgesetzt und lokal geprüft, noch nicht gestartet · Grundlage: Kursunterlagen (Folien 8 bis 18), implementierungsplan.md (Statistik mit Einwilligung), CLAUDE.md des Projekts
+Stand: 07.12.2026 · Status: gestartet am 07.12.2026, läuft bis 20.12.2026 · Grundlage: Kursunterlagen (Folien 8 bis 18), implementierungsplan.md (Statistik mit Einwilligung), CLAUDE.md des Projekts
 
 > Hinweis: Dies ist ein Demo-Shop mit erfundenen Testdaten. Die Besucherzahlen reichen für ein belastbares Ergebnis nicht aus (siehe Abschnitt 6). Der Test zeigt den vollständigen Ablauf, die Aussagekraft ist begrenzt.
 
@@ -135,8 +135,12 @@ Grundlage jeder Quote: **Sitzungen mit view_item** in der jeweiligen Variante (a
 | 07.12.2026 | `test_ab_test.sql` nach dem kompletten Lauf von `schema.sql`: 11 × „ok“ (auch Punkt 6 „leere Tabelle ergibt leere Quoten“ mit der neuen Begrenzung des Intervalls) |
 | 07.12.2026 | `test_statistik.sql`: 7 × „ok“, die bisherige Statistik rechnet unverändert |
 | 07.12.2026 | `test_ereignisse.sql`: 23 × „ok“ (Rechte, Prüfregeln, volle Stunde, Tagesgrenze, Lösch-Job). **Lokale Gesamtprüfung (Schritt 8) bestanden.** Die Testeinträge in `ereignisse` werden vor dem Start gelöscht |
-| – | Start: _noch offen_ |
-| – | Geplantes Ende (Start + 14 Tage): _noch offen_ |
+| 07.12.2026 | **Start:** Veröffentlichung auf GitHub Pages, danach Tag-1-Prüfung online, danach alle Testeinträge in `ereignisse` gelöscht. Erst die Ereignisse nach dem Löschen zählen |
+| 09.12.2026 | Prüfung Tag 3 (Zuteilung, Leitplanken): _offen_ |
+| 13.12.2026 | Prüfung Tag 7 (Zuteilung, Leitplanken): _offen_ |
+| 16.12.2026 | Prüfung Tag 10 (Zuteilung, Leitplanken): _offen_ |
+| 20.12.2026 | **Letzter Testtag** (14 Tage: 07.12. bis 20.12.2026) |
+| 21.12.2026 | **Auswertung** und Ergebnis in Abschnitt 11 eintragen, danach `AB_TEST_AKTIV = false` oder Fassung B fest übernehmen. Spätestens am 05.01.2027, denn ab 06.01.2027 löscht der Lösch-Job die ersten Testtage |
 
 ## 11. Ergebnis
 
