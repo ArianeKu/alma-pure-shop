@@ -17,7 +17,8 @@
   - Kundenkonto (Supabase Auth): registrieren.html, anmelden.html, konto.html ("Mein Konto":
     Name und E-Mail, Adresse ändern, abmelden). Im Menü jeder Seite "Anmelden" bzw. "Mein Konto".
   - Verwaltung (nur Admins, profiles.rolle = 'admin'): verwaltung.html (Statistik mit Kennzahlen,
-    Trichter und Zahlen je Produkt; Übersicht Kundenkonten, Produkte, Bestellungen; die Seite liest nur).
+    Trichter und Zahlen je Produkt; Karte "A/B-Test" mit Zuteilung, Kennzahlen je Fassung und
+    Ergebnis; Übersicht Kundenkonten, Produkte, Bestellungen; die Seite liest nur).
     Link nur auf "Mein Konto" für Admins. Schutz über RLS. Laut RLS darf der Admin Ereignisse
     löschen (Testdaten); das geschieht im Supabase-Dashboard, nicht auf der Seite.
   - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter,
@@ -33,7 +34,8 @@
     js/datenbank.js (holt Name, Preis, Kurztext und technische Daten der aktiven Produkte;
     antwortet die Datenbank nicht: Hinweis, "In den Warenkorb" und Bestellen gesperrt),
     js/vendor/supabase-js-2.119.0.js (Bibliothek, Lizenz und Quelle in js/vendor/)
-  - Seitenskripte: js/produktuebersicht.js (produkte.html), js/produktseite.js (produkt.html),
+  - Seitenskripte: js/produktuebersicht.js (produkte.html), js/produktseite.js (produkt.html;
+    zeigt in Fassung B des A/B-Tests die Zeile "Ab 79,00 € versandkostenfrei" unter dem Button),
     js/warenkorbseite.js (warenkorb.html), js/kasse.js (kasse.html), js/kontakt.js (kontakt.html),
     js/registrieren.js, js/anmelden.js, js/kontoseite.js (konto.html), js/verwaltung.js (verwaltung.html)
   - js/konto.js (auf allen Seiten: Menüpunkt Anmelden/Mein Konto, Verbindung zu
@@ -42,7 +44,9 @@
   - Statistik: js/einwilligung.js (Einwilligungsbanner, Entscheidung im localStorage unter
     "alma-pure-einwilligung", Widerruf über den Fußlink "Datenschutz-Einstellungen"),
     js/tracking.js (zaehleEreignis(): sendet ein Ereignis an die Tabelle ereignisse, nur mit
-    Einwilligung, nie für Admins; Sitzungsnummer im sessionStorage unter "alma-pure-sitzung")
+    Einwilligung, nie für Admins; Sitzungsnummer und Fassung des A/B-Tests im sessionStorage
+    unter "alma-pure-sitzung"; Schalter AB_TEST_AKTIV; holeTestVariante() gibt "a" oder "b",
+    ohne Einwilligung, für Admins und bei Fehlern immer "a")
   - Skript-Reihenfolge auf jeder Seite: supabase-js und js/supabase-config.js laden auf allen
     Seiten; danach js/einwilligung.js, js/konto.js, js/tracking.js direkt hintereinander,
     dann das Seitenskript (z. B. js/warenkorbseite.js), js/app.js immer zuletzt.
@@ -57,13 +61,16 @@
     handbuch/ (Schritt-für-Schritt-Handbuch zum Projekt; nach größeren Änderungen das passende Kapitel ergänzen),
     datenmodell.md (Bauplan der Datenbank: Tabellen, Schlüssel, ER-Diagramm, offene Fragen),
     implementierungsplan.md (Plan der Statistik: Kennzahlen, Messplan, Entscheidungen,
-    Nachweis des Einwilligungsbanners),
+    Nachweis des Einwilligungsbanners, Version 1 und 2),
+    ab-test.md (Konzept des A/B-Tests "Versandvorteil am Button": Hypothese, Kennzahlen,
+    Stichprobe, Prüfungen, Entscheidungsregel, Testprotokoll und Ergebnis),
     supabase/ (SQL für Supabase: schema.sql = Tabellen, Prüfregeln, Rechte, RLS und
-    Registrierungs-Trigger, Funktion bestellung_anlegen, Tabelle ereignisse mit Lösch-Job nach
-    30 Tagen, Funktion statistik_auswerten; seed.sql = Produktdaten aus js/produkte.js;
+    Registrierungs-Trigger, Funktion bestellung_anlegen, Tabelle ereignisse (mit Spalte variante)
+    mit Lösch-Job nach 30 Tagen, Funktion statistik_auswerten, Funktion ab_test_auswerten
+    (Teil 9c), Neuladen des Schema-Caches (Teil 9d); seed.sql = Produktdaten aus js/produkte.js;
     beide dürfen mehrfach laufen, bei Änderungen an datenmodell.md nachziehen;
-    test_bestellung.sql, test_ereignisse.sql, test_statistik.sql = Tests im SQL Editor,
-    nehmen am Ende alles zurück),
+    test_bestellung.sql, test_ereignisse.sql, test_statistik.sql, test_ab_test.sql = Tests im
+    SQL Editor, nehmen am Ende alles zurück),
     dokumentation/datenmodell.html (Übersichtsseite zum Datenmodell fürs Onboarding; nicht Teil
     der Website; bei Änderungen an datenmodell.md nachziehen).
 - Datenmodell: Änderungen am Datenmodell (Tabellen, Spalten, Regeln, Beziehungen) immer
@@ -89,6 +96,21 @@
   - Die Statistik darf den Shop nie stören: Fehler still übergehen, Warenkorb und Bestellen
     funktionieren auch ohne Statistik.
   - Vor dem Start (und nach Tests) die Testdaten in ereignisse löschen.
+- A/B-Test (Details in ab-test.md):
+  - Zuteilung zufällig 50 : 50 je Besuch (crypto.getRandomValues), die Fassung bleibt im
+    ganzen Besuch gleich. Ohne Einwilligung und für Admins immer Fassung A, nichts gespeichert.
+  - Nur eine Änderung pro Test. Während des Tests keine anderen Änderungen am Shop (Preise,
+    Texte, Versandgrenze); falls doch: im Testprotokoll in ab-test.md vermerken.
+  - Laufzeit und Entscheidungsregel stehen vorab fest. Nicht früher stoppen, nicht auf die
+    Hauptkennzahl schauen, um zu entscheiden ("kein Peeking"). Laufzeit unter 30 Tagen, weil
+    Ereignisse dann gelöscht werden; das Ergebnis sofort in ab-test.md festhalten.
+  - Die Datenbank rechnet (Funktion ab_test_auswerten), JavaScript zeigt nur an (textContent).
+  - Test beenden: AB_TEST_AKTIV in js/tracking.js auf false setzen oder Fassung B fest übernehmen.
+- SQL in Supabase: Nach jedem Lauf im SQL Editor mit einer kurzen Prüfabfrage nachsehen, ob die
+  Änderung wirklich in der Datenbank angekommen ist (Spalte, Regel, Funktion). Eine fehlende
+  Fehlermeldung allein ist kein Beweis.
+- Lokale Vorschau: .claude/launch.json, Eintrag "website" auf Port 8010
+  (Port 8000 ist von einem anderen Projekt belegt).
 - Gestaltung: ruhig, hell, erwachsen, viel Weißraum. Farben: Creme #faf6f0,
   Salbei #6b7f5e, helles Salbei #e9efe3, Text dunkelgrau #3a3a3a.
   Schrift: Überschriften Georgia (Serifenschrift), Fließtext Arial.

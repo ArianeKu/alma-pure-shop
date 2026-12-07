@@ -243,7 +243,7 @@ Rechnet die Kennzahlen aus `ab-test.md`, Abschnitte 5 bis 8, **je Variante**. Be
 | je Variante `bestellquote` | **Leitplanke 1:** Besuche mit `view_item` und `purchase` ÷ Besuche mit `view_item` (%) |
 | je Variante `entfernen_quote` | **Leitplanke 2:** Besuche mit `add_to_cart` und `remove_from_cart` ÷ Besuche mit `add_to_cart` (%) |
 | je Variante `bestellungen`, `warenwert_cent` | Nebenkennzahl: Anzahl `purchase` in Besuchen mit `view_item`, dazu Summe ihrer `wert_cent` ÷ ihre Anzahl (Ø Warenwert, ohne Versand, auf ganze Cent gerundet) |
-| `unterschied`, `intervall_unten`, `intervall_oben` | Warenkorb-Quote B minus A in Prozentpunkten, dazu das 95-%-Vertrauensintervall: Unterschied ± 1,96 × Standardfehler, Standardfehler = √(pA·(1−pA)/nA + pB·(1−pB)/nB) |
+| `unterschied`, `intervall_unten`, `intervall_oben` | Warenkorb-Quote B minus A in Prozentpunkten, dazu das 95-%-Vertrauensintervall: Unterschied ± 1,96 × Standardfehler, Standardfehler = √(pA·(1−pA)/nA + pB·(1−pB)/nB); die Grenzen werden auf −100 bis +100 begrenzt (bei sehr kleinen Zahlen ergäbe die Formel sonst unmögliche Werte) |
 
 - Prozent und Prozentpunkte mit einer Nachkommastelle; ist eine Grundlage 0, bleibt der Wert **leer**.
 - Das Vertrauensintervall ist eine Näherung. Bei wenigen Besuchen (unter etwa 30 je Variante) ist es ungenau; die Karte sagt das dazu.

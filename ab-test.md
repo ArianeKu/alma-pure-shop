@@ -1,6 +1,6 @@
 # A/B-Test: Versandvorteil am Button (Alma Pure, DemoShop)
 
-Stand: 07.12.2026 · Status: Konzept, noch nicht umgesetzt · Grundlage: Kursunterlagen (Folien 8 bis 18), implementierungsplan.md (Statistik mit Einwilligung), CLAUDE.md des Projekts
+Stand: 07.12.2026 · Status: umgesetzt und lokal geprüft, noch nicht gestartet · Grundlage: Kursunterlagen (Folien 8 bis 18), implementierungsplan.md (Statistik mit Einwilligung), CLAUDE.md des Projekts
 
 > Hinweis: Dies ist ein Demo-Shop mit erfundenen Testdaten. Die Besucherzahlen reichen für ein belastbares Ergebnis nicht aus (siehe Abschnitt 6). Der Test zeigt den vollständigen Ablauf, die Aussagekraft ist begrenzt.
 
@@ -130,6 +130,11 @@ Grundlage jeder Quote: **Sitzungen mit view_item** in der jeweiligen Variante (a
 | 07.12.2026 | `test_ab_test.sql`: Punkte 1 bis 10 ok; Punkt 11 war ein Zählfehler im Test selbst (102 statt 103 Besuche erwartet), Erwartung korrigiert |
 | 07.12.2026 | Fassung B auf der Produktseite umgesetzt und lokal geprüft: Zeile nur bei B, direkt unter dem Button, 16 px, Kontrast 5,76 : 1, bei 320 px ohne seitliches Überstehen; A und „ohne Einwilligung“ unverändert, ohne Einwilligung nichts gespeichert oder gesendet |
 | 07.12.2026 | Karte „A/B-Test“ in `verwaltung.html` umgesetzt und als Admin lokal geprüft: lädt fehlerfrei, meldet zu Recht 1 „uneinheitlichen“ Besuch (beim Test von Hand von B auf A umgestellt); mit den Zahlen aus `test_ab_test.sql` gleiche Werte wie die Handrechnung; Texte für „B besser“, „B schlechter“, „kein Nachweis“, „leer“ und das Warnzeichen zur Zuteilung geprüft; 320 px ohne seitliches Überstehen, Tabelle verschiebbar, Schrift mindestens 16 px; Admin ohne Sitzungsnummer (wird nicht gezählt) |
+| 07.12.2026 | **Gesamtprüfung im Browser** (als Besucherin ohne Anmeldung): Banner Version 2, ohne Einwilligung Fassung A und nichts gespeichert, mit Einwilligung beide Fassungen, Fassung bleibt im Besuch gleich, alle Ereignisse mit richtiger Fassung in der Datenbank, Handrechnung = `ab_test_auswerten()` = Karte, 320 px, keine neuen Konsolenfehler. **Fund:** Bei 3 und 2 Produktbesuchen zeigte das Intervall „−19,3 bis +119,3“; mehr als +100 ist unmöglich. Grenzen in `schema.sql` jetzt auf −100 bis +100 begrenzt |
+| 07.12.2026 | `schema.sql` komplett im SQL Editor ausgeführt: ohne Fehlermeldung, Kontrolle 22 × „ok“. Prüfung danach: Die Karte zeigt die begrenzte Grenze (+100,0), die neue Funktion ist also angekommen. Damit ist der offene Punkt vom Schema-Cache-Fund erledigt: `schema.sql` läuft vollständig durch |
+| 07.12.2026 | `test_ab_test.sql` nach dem kompletten Lauf von `schema.sql`: 11 × „ok“ (auch Punkt 6 „leere Tabelle ergibt leere Quoten“ mit der neuen Begrenzung des Intervalls) |
+| 07.12.2026 | `test_statistik.sql`: 7 × „ok“, die bisherige Statistik rechnet unverändert |
+| 07.12.2026 | `test_ereignisse.sql`: 23 × „ok“ (Rechte, Prüfregeln, volle Stunde, Tagesgrenze, Lösch-Job). **Lokale Gesamtprüfung (Schritt 8) bestanden.** Die Testeinträge in `ereignisse` werden vor dem Start gelöscht |
 | – | Start: _noch offen_ |
 | – | Geplantes Ende (Start + 14 Tage): _noch offen_ |
 

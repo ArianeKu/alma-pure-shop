@@ -1,6 +1,6 @@
 # 18. Statistik mit Einwilligung (Tag 50)
 
-[← Bestellen als Gast](17_bestellen_als_gast.md) · [Übersicht](README.md)
+[← Bestellen als Gast](17_bestellen_als_gast.md) · [Übersicht](README.md) · [A/B-Test →](19_ab_test.md)
 
 ## Die Idee
 
@@ -96,7 +96,7 @@ Zustimmung, wenn sie für Statistik da ist. Deshalb erscheint beim ersten Besuch
 | `almaPureWarenkorb` | localStorage | Warenkorb | nein |
 | `alma-pure-anmeldung` | localStorage | Anmeldung am Kundenkonto | nein |
 | `alma-pure-einwilligung` | localStorage | die Entscheidung im Banner | nein |
-| `alma-pure-sitzung` | sessionStorage | Zufallsnummer der Statistik, bis der Tab geschlossen wird | **ja** |
+| `alma-pure-sitzung` | sessionStorage | Zufallsnummer der Statistik, bis der Tab geschlossen wird (seit Kapitel 19 auch die Fassung des A/B-Tests) | **ja** |
 
 **localStorage** bleibt auch nach dem Schließen des Browsers erhalten. **sessionStorage** wird
 gelöscht, wenn der Tab geschlossen wird. Nach 30 Minuten ohne Klick beginnt außerdem ein neuer
@@ -185,7 +185,8 @@ Datenschutzberatung klären.
 
 ## So testen Sie es selbst
 
-1. **SQL Editor:** `schema.sql` ausführen. Die Kontrolle am Ende zeigt 21 × „ok“.
+1. **SQL Editor:** `schema.sql` ausführen. Die Kontrolle am Ende zeigt 21 × „ok“ (seit dem
+   A/B-Test in Kapitel 19: 22 × „ok“).
 2. **`test_ereignisse.sql`** (Rechte der Tabelle, Test 23 = Bonus) und **`test_statistik.sql`** (Rechnung mit 50 /
    20 / 12 / 10 / 5 / 3 Besuchen) je in einem neuen Fenster („New query“) ausführen. Die **rote Meldung
    ist gewollt**: Die Tests nehmen am Ende alles zurück. In der Meldung steht bei jedem Punkt „ok“.
@@ -229,4 +230,4 @@ Datenschutzberatung klären.
 - Warum musste beim Bonus die Datenbank **vor** dem Code geändert werden? (Tipp: Was hätte die
   Prüfregel mit einem `begin_checkout` gemacht, das schon online gesendet wird?)
 
-[← Bestellen als Gast](17_bestellen_als_gast.md) · [Übersicht](README.md)
+[← Bestellen als Gast](17_bestellen_als_gast.md) · [Übersicht](README.md) · [A/B-Test →](19_ab_test.md)

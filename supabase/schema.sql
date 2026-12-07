@@ -1038,11 +1038,20 @@ begin
     -- 95-%-Vertrauensintervall: Unterschied ± 1,96 × Standardfehler,
     -- Standardfehler = Wurzel aus pA·(1−pA)/nA + pB·(1−pB)/nB.
     -- Fehlen Produktbesuche in einer Variante, ist p leer und damit alles leer.
+    -- Bei sehr kleinen Zahlen ergibt die Formel Grenzen über +100 oder unter −100
+    -- (gefunden in der Gesamtprüfung: +119,3). Ein Unterschied zweier Quoten liegt
+    -- aber immer zwischen −100 und +100, deshalb werden die Grenzen dort abgeschnitten.
+    -- Die Abfrage "is null" davor ist nötig: greatest/least übergehen leere Werte
+    -- und gäben sonst −100 bzw. +100 statt "leer" zurück.
     'unterschied',     round(100 * (b.p - a.p), 1),
-    'intervall_unten', round(100 * ((b.p - a.p)
-                         - 1.96 * sqrt(a.p * (1 - a.p) / a.produktbesuche + b.p * (1 - b.p) / b.produktbesuche)), 1),
-    'intervall_oben',  round(100 * ((b.p - a.p)
-                         + 1.96 * sqrt(a.p * (1 - a.p) / a.produktbesuche + b.p * (1 - b.p) / b.produktbesuche)), 1)
+    'intervall_unten', case when a.p is null or b.p is null then null
+                       else greatest(-100, round(100 * ((b.p - a.p)
+                         - 1.96 * sqrt(a.p * (1 - a.p) / a.produktbesuche + b.p * (1 - b.p) / b.produktbesuche)), 1))
+                       end,
+    'intervall_oben',  case when a.p is null or b.p is null then null
+                       else least(100, round(100 * ((b.p - a.p)
+                         + 1.96 * sqrt(a.p * (1 - a.p) / a.produktbesuche + b.p * (1 - b.p) / b.produktbesuche)), 1))
+                       end
   )
   into ergebnis
   from kennzahlen a
