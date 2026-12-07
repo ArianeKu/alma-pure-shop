@@ -136,6 +136,8 @@ Grundlage jeder Quote: **Sitzungen mit view_item** in der jeweiligen Variante (a
 | 07.12.2026 | `test_statistik.sql`: 7 × „ok“, die bisherige Statistik rechnet unverändert |
 | 07.12.2026 | `test_ereignisse.sql`: 23 × „ok“ (Rechte, Prüfregeln, volle Stunde, Tagesgrenze, Lösch-Job). **Lokale Gesamtprüfung (Schritt 8) bestanden.** Die Testeinträge in `ereignisse` werden vor dem Start gelöscht |
 | 07.12.2026 | **Start:** Veröffentlichung auf GitHub Pages, danach Tag-1-Prüfung online, danach alle Testeinträge in `ereignisse` gelöscht. Erst die Ereignisse nach dem Löschen zählen |
+| 07.12.2026 | **Tag-1-Prüfung online bestanden** (GitHub Pages, als Besucherin ohne Anmeldung): Veröffentlichung erfolgreich, Banner Version 2 erscheint, nach „Alle akzeptieren“ beide Fassungen ausgelost (A und B), B zeigt die Zeile direkt unter dem Button, page_view, view_item und add_to_cart kommen mit der richtigen Fassung in `ereignisse` an, keine Fehler in der Konsole. Test-Browser danach auf „Alles ablehnen“ gestellt |
+| 07.12.2026, ca. 15:40 Uhr | **Testdaten gelöscht, Test läuft.** Alle 64 Einträge in `ereignisse` im SQL Editor gelöscht (`delete from public.ereignisse;`), Prüfung danach: 0 Einträge, beide Karten in der Verwaltung leer. Gezählt wird ab jetzt |
 | 09.12.2026 | Prüfung Tag 3 (Zuteilung, Leitplanken): _offen_ |
 | 13.12.2026 | Prüfung Tag 7 (Zuteilung, Leitplanken): _offen_ |
 | 16.12.2026 | Prüfung Tag 10 (Zuteilung, Leitplanken): _offen_ |
