@@ -31,10 +31,22 @@
 // Was wird NICHT gesendet?
 //   Kein Name, keine E-Mail-Adresse, keine Konto-Nummer, keine Bestellnummer,
 //   keine Adresse. Die Uhrzeit setzt die Datenbank selbst (auf die volle Stunde gerundet).
+//
+// A/B-Test (neu 07.12.2026, Konzept in ab-test.md):
+//   Jeder Besuch bekommt zusammen mit der Sitzungsnummer zufällig eine Fassung,
+//   "a" (Produktseite wie bisher) oder "b" (mit Versandvorteil unter dem Button).
+//   Sie steht mit der Nummer im sessionStorage und geht bei JEDEM Ereignis mit.
+//   Die Produktseite fragt mit holeTestVariante(), welche Fassung sie zeigen soll.
+//   Ohne Einwilligung und für den Admin: immer "a", es wird nichts ausgelost
+//   und nichts gespeichert.
 
 
 // Nach 30 Minuten ohne Aktivität beginnt ein neuer Besuch (neue Sitzungsnummer)
 const SITZUNG_PAUSE_MS = 30 * 60 * 1000;
+
+// Läuft gerade ein A/B-Test? Nach dem Test auf false stellen: Dann sehen alle
+// wieder Fassung "a", und es wird keine Fassung mehr mitgeschickt.
+const AB_TEST_AKTIV = true;
 
 // Dieselben Regeln, die auch die Datenbank prüft (supabase/schema.sql)
 const SEITE_MUSTER = /^\/[A-Za-z0-9._\/-]*$/;
@@ -64,9 +76,16 @@ function neueSitzungsnummer() {
          hex.slice(16, 20) + "-" + hex.slice(20);
 }
 
-// Gibt die Nummer des laufenden Besuchs zurück (oder legt eine neue an)
-// und merkt sich die Zeit der letzten Aktivität
-function holeSitzungsnummer() {
+// A/B-Test: Fassung auslosen, 50 : 50. Ein Zufalls-Byte (0 bis 255):
+// unter 128 = "a", sonst "b".
+function neueTestVariante() {
+  return crypto.getRandomValues(new Uint8Array(1))[0] < 128 ? "a" : "b";
+}
+
+// Gibt den laufenden Besuch zurück: { nummer, variante, zuletzt }
+// (oder legt einen neuen an) und merkt sich die Zeit der letzten Aktivität.
+// Ein neuer Besuch bekommt auch eine neu ausgeloste Fassung.
+function holeSitzung() {
   const jetzt = Date.now();
   let sitzung = sitzungOhneSpeicher;
   try {
@@ -79,14 +98,22 @@ function holeSitzungsnummer() {
     typeof sitzung.nummer === "string" && SITZUNG_MUSTER.test(sitzung.nummer) &&
     typeof sitzung.zuletzt === "number" && jetzt - sitzung.zuletzt < SITZUNG_PAUSE_MS;
 
-  const neu = { nummer: nochGueltig ? sitzung.nummer : neueSitzungsnummer(), zuletzt: jetzt };
+  // Die Fassung bleibt für den ganzen Besuch gleich. Fehlt sie (z. B. Besuch
+  // von vor dem Test) oder ist sie kaputt, wird sie jetzt ausgelost.
+  const varianteGueltig = nochGueltig && (sitzung.variante === "a" || sitzung.variante === "b");
+
+  const neu = {
+    nummer:   nochGueltig ? sitzung.nummer : neueSitzungsnummer(),
+    variante: varianteGueltig ? sitzung.variante : neueTestVariante(),
+    zuletzt:  jetzt
+  };
   sitzungOhneSpeicher = neu;
   try {
     sessionStorage.setItem(SITZUNG_SPEICHER, JSON.stringify(neu));
   } catch (fehler) {
-    // Speicher gesperrt: Die Nummer gilt dann nur, bis die Seite wechselt
+    // Speicher gesperrt: Nummer und Fassung gelten dann nur, bis die Seite wechselt
   }
-  return neu.nummer;
+  return neu;
 }
 
 // Sitzungsnummer löschen (ohne Einwilligung darf sie nicht da sein)
@@ -146,6 +173,26 @@ function istAdminAngemeldet(verbindung) {
 }
 
 
+// ===== 3b. A/B-Test: Welche Fassung soll die Seite zeigen? =====
+// Antwort (als Promise): "a" oder "b".
+//   - Kein Test, keine Einwilligung oder Admin: immer "a". Dann wird nichts
+//     ausgelost und nichts gespeichert (§ 25 TDDDG; der Admin wird nie gezählt).
+//   - Sonst: die Fassung dieses Besuchs (beim ersten Mal ausgelost).
+// Für Nicht-Angemeldete antwortet sie sofort. Nur bei Angemeldeten wartet sie
+// auf die Frage "Ist das ein Admin?" (wird pro Seite nur einmal gestellt).
+// Klappt etwas nicht: "a", die Seite läuft normal weiter.
+async function holeTestVariante() {
+  try {
+    if (!AB_TEST_AKTIV || !istStatistikErlaubt()) return "a";
+    if (await istAdminAngemeldet(holeKontoVerbindung())) return "a";
+    if (!istStatistikErlaubt()) return "a";   // in der Zwischenzeit widerrufen?
+    return holeSitzung().variante;
+  } catch (fehler) {
+    return "a";
+  }
+}
+
+
 // ===== 4. Ein Ereignis zählen =====
 // ereignis: einer der sechs Namen aus dem Messplan (z. B. "page_view")
 // angaben:  { produktId, menge, wertCent, anzahlArtikel } – je nach Ereignis
@@ -169,16 +216,19 @@ async function zaehleEreignis(ereignis, angaben) {
       return false;
     }
 
-    // 3. Eintrag zusammenstellen (nur die Spalten, die eingetragen werden dürfen)
+    // 3. Eintrag zusammenstellen (nur die Spalten, die eingetragen werden dürfen).
+    //    Sitzungsnummer und Fassung kommen aus EINEM Aufruf, damit sie zusammenpassen.
     const a = angaben || {};
+    const sitzung = holeSitzung();
     const eintrag = {
       ereignis: ereignis,
       seite: aktuelleSeite(),
-      sitzung: holeSitzungsnummer(),
+      sitzung: sitzung.nummer,
       produkt_id: ganzeZahlOderLeer(a.produktId),
       menge: ganzeZahlOderLeer(a.menge),
       wert_cent: ganzeZahlOderLeer(a.wertCent),
-      anzahl_artikel: ganzeZahlOderLeer(a.anzahlArtikel)
+      anzahl_artikel: ganzeZahlOderLeer(a.anzahlArtikel),
+      variante: AB_TEST_AKTIV ? sitzung.variante : null   // A/B-Test (ab-test.md)
     };
 
     // 4. Senden. Ohne .select(): Besucher dürfen die Tabelle nicht lesen,

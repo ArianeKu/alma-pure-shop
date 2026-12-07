@@ -3,14 +3,26 @@
 // (Stand früher direkt im HTML. Wegen der Content-Security-Policy liegen
 //  Skripte jetzt nur noch in eigenen Dateien.)
 // Braucht vorher: produkte.js, warenkorb.js, datenbank.js
+// Nutzt, falls vorhanden: tracking.js (zaehleEreignis, holeTestVariante für den A/B-Test)
 
 const bereich = document.getElementById("produkt-detail");
 
 // Solange die Datenbank noch nicht geantwortet hat
 bereich.innerHTML = '<p class="lade-hinweis">Produkt wird geladen …</p>';
 
-// Erst weitermachen, wenn die Produktdaten da sind (aus der Datenbank oder der gespeicherte Stand)
-produkteBereit.then(function () {
+// A/B-Test (ab-test.md): Welche Fassung zeigt diese Seite? "a" = wie bisher,
+// "b" = mit Versandvorteil unter dem Button. Die Antwort kommt aus tracking.js
+// (ohne Einwilligung und für den Admin immer "a"). Fehlt tracking.js: "a".
+// Wird gleichzeitig mit den Produktdaten erfragt, damit nichts länger dauert.
+const testVariante = typeof holeTestVariante === "function"
+  ? holeTestVariante()
+  : Promise.resolve("a");
+
+// Erst weitermachen, wenn die Produktdaten da sind (aus der Datenbank oder der
+// gespeicherte Stand) und feststeht, welche Fassung gezeigt wird. So erscheint die
+// Seite gleich in der richtigen Fassung und springt nicht.
+Promise.all([produkteBereit, testVariante]).then(function (antworten) {
+  const variante = antworten[1];
 
   // 1) Welches Produkt? Die Nummer steht in der Adresse: produkt.html?id=4
   //    Ist das Produkt nicht (mehr) aktiv, findet findeProdukt es nicht.
@@ -80,6 +92,13 @@ produkteBereit.then(function () {
   // Antwortet die Datenbank nicht, wird der Button gesperrt (disabled)
   const gesperrt = bestellenGesperrt ? "disabled" : "";
 
+  // A/B-Test, Fassung B: Versandvorteil direkt unter dem Button (eine einzige Änderung).
+  // Betrag aus warenkorb.js, damit er immer zur echten Grenze passt.
+  const versandVorteil = variante === "b"
+    ? '<p class="versand-vorteil">Ab ' + formatPreis(VERSANDKOSTENFREI_AB) +
+      ' versandkostenfrei · Lieferung in 2–4&nbsp;Werktagen</p>'   // &nbsp;: "2–4" und "Werktagen" nicht trennen
+    : "";
+
   bereich.innerHTML = `
     <div class="produkt-bild">
       <img src="${produkt.bild}" alt="${produkt.alt}" width="1200" height="1200">
@@ -94,6 +113,7 @@ produkteBereit.then(function () {
       ${ersparnis}
       <ul class="eigenschaften">${eigenschaften}</ul>
       <button type="button" class="button button-gross" id="in-den-warenkorb" data-id="${produkt.id}" ${gesperrt}>In den Warenkorb</button>
+      ${versandVorteil}
       <p class="warenkorb-meldung" id="warenkorb-meldung" role="status"></p>
 
       <div class="versand-box" id="versand">

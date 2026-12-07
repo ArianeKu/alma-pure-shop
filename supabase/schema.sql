@@ -6,9 +6,9 @@
 -- So benutzen:
 --   In Supabase links "SQL Editor" öffnen, den ganzen Inhalt dieser Datei
 --   einfügen und auf "Run" klicken. Danach supabase/seed.sql ausführen.
---   Prüfen: supabase/test_bestellung.sql, supabase/test_ereignisse.sql und
---   supabase/test_statistik.sql (jeweils in einem neuen Abfragefenster;
---   alle nehmen alles zurück).
+--   Prüfen: supabase/test_bestellung.sql, supabase/test_ereignisse.sql,
+--   supabase/test_statistik.sql und supabase/test_ab_test.sql (jeweils in
+--   einem neuen Abfragefenster; alle nehmen alles zurück).
 --
 -- Die Datei darf MEHRFACH laufen: Was schon da ist, wird übersprungen
 -- oder ersetzt. Achtung: "create table if not exists" ändert eine schon
@@ -216,6 +216,12 @@ create table if not exists public.ereignisse (
 -- Falls die Tabelle schon mit genauer Uhrzeit angelegt war: auf volle Stunde umstellen
 alter table public.ereignisse alter column zeitpunkt set default date_trunc('hour', now(), 'UTC');
 
+-- Neu 07.12.2026 (A/B-Test, ab-test.md): Welche Fassung der Produktseite hat der
+-- Besuch gesehen? a = wie bisher, b = mit Versandvorteil unter dem Button.
+-- Leer = Ereignis von vor oder nach dem Test. Eigene Zeile mit "alter table",
+-- weil die Tabelle schon existiert ("create table if not exists" ändert sie nicht).
+alter table public.ereignisse add column if not exists variante text;
+
 -- Prüfregeln: erst löschen (falls vorhanden), dann neu anlegen.
 -- So gelten sie auch, wenn die Tabelle schon da ist.
 
@@ -247,6 +253,12 @@ alter table public.ereignisse add  constraint ereignisse_zahlen_pruefen
     and (wert_cent      is null or wert_cent      between 0 and 1000000)
     and (anzahl_artikel is null or anzahl_artikel between 0 and 200)
   );
+
+-- Variante (A/B-Test): leer oder genau "a" bzw. "b" (klein). Bei jedem Ereignis erlaubt.
+-- So passt hier nichts anderes hinein, kein Name und kein langer Text.
+alter table public.ereignisse drop constraint if exists ereignisse_variante_pruefen;
+alter table public.ereignisse add  constraint ereignisse_variante_pruefen
+  check (variante is null or variante in ('a', 'b'));
 
 -- Welches Ereignis füllt welche Spalten? (Tabelle in datenmodell.md)
 -- "is not null" = Pflicht, "is null" = muss leer sein.
@@ -315,6 +327,7 @@ comment on table public.profiles              is 'Profil je Login-Konto: Name, A
 comment on table public.bestellungen          is 'Bestellungen (Demo, keine echten Bestellungen). kunden_id leer = Gast. Adressen als Kopie beim Kauf. Anlegen nur über bestellung_anlegen().';
 comment on table public.bestellpositionen     is 'Positionen einer Bestellung mit Preis beim Kauf.';
 comment on table public.ereignisse            is 'Statistik, pseudonym (ohne Namen, Konto, Bestellnummer; Zeit auf volle Stunde), nur nach Einwilligung. Beträge ohne Versand. Höchstens 10 000 pro Tag, nach 30 Tagen gelöscht.';
+comment on column public.ereignisse.variante  is 'A/B-Test (ab-test.md): Fassung der Produktseite, a = bisher, b = mit Versandvorteil. Leer = ohne Test.';
 
 
 -- ---------------------------------------------------------------------
@@ -455,7 +468,8 @@ grant select on table public.bestellungen, public.bestellpositionen to authentic
 
 -- Statistik (ereignisse): Besucher und Angemeldete dürfen nur EINTRAGEN, und zwar
 -- Spalte für Spalte. id und zeitpunkt fehlen absichtlich: die setzt die Datenbank.
-grant insert (ereignis, seite, sitzung, produkt_id, menge, wert_cent, anzahl_artikel)
+-- variante seit 07.12.2026 (A/B-Test).
+grant insert (ereignis, seite, sitzung, produkt_id, menge, wert_cent, anzahl_artikel, variante)
   on table public.ereignisse to anon, authenticated;
 -- Lesen und Löschen: nur Angemeldete, und die Regeln lassen nur den Admin durch.
 -- Ändern (update) darf niemand.
@@ -915,12 +929,155 @@ grant execute on function public.statistik_auswerten() to authenticated;
 
 
 -- ---------------------------------------------------------------------
+-- 9c) A/B-TEST AUSWERTEN (neu 07.12.2026): Funktion ab_test_auswerten()
+--    Rechnet die Kennzahlen aus ab-test.md (Abschnitte 5 bis 8) JE VARIANTE.
+--    Nur Ereignisse mit variante zählen. statistik_auswerten() bleibt, wie
+--    sie ist, und zählt weiter alle Ereignisse.
+--    Die Website zeigt das Ergebnis nur an (Karte "A/B-Test" in verwaltung.html).
+--    Heraus kommen NUR Summen, keine Sitzungsnummern, keine Einzeleinträge.
+--
+--    Grundlage der Quoten: Besuche mit view_item ("Produktbesuche"), denn
+--    nur wer eine Produktseite sieht, sieht auch den Unterschied.
+--    Besuche mit Ereignissen aus BEIDEN Varianten ("uneinheitlich") dürfte
+--    es nicht geben; sie werden gezählt (Warnzeichen) und sonst weggelassen.
+--
+--    Schutz wie bei statistik_auswerten(): erst ist_admin() prüfen,
+--    "security invoker" (RLS gilt weiter), Rechte erst wegnehmen, dann nur
+--    Angemeldeten das Aufrufen erlauben.
+--    Quoten in Prozent mit einer Nachkommastelle; ist die Grundlage 0,
+--    bleibt der Wert leer (nullif verhindert "Teilen durch 0").
+-- ---------------------------------------------------------------------
+create or replace function public.ab_test_auswerten()
+returns jsonb
+language plpgsql
+stable
+security invoker
+set search_path = ''
+as $$
+declare
+  ergebnis jsonb;
+begin
+  -- Schutz 1: nur der Admin
+  if not coalesce((select public.ist_admin()), false) then
+    raise exception 'Nur für Admins.' using errcode = '42501';
+  end if;
+
+  with je_sitzung as (
+    -- Eine Zeile pro Besuch (nur Ereignisse mit Variante): Was ist passiert?
+    select sitzung,
+           min(variante)                        as variante,
+           count(distinct variante)             as anzahl_varianten,   -- Soll: 1
+           bool_or(ereignis = 'view_item')        as hat_view_item,
+           bool_or(ereignis = 'add_to_cart')      as hat_add_to_cart,
+           bool_or(ereignis = 'remove_from_cart') as hat_remove_from_cart,
+           bool_or(ereignis = 'purchase')         as hat_purchase
+    from public.ereignisse
+    where variante is not null
+    group by sitzung
+  ),
+  einheitlich as (
+    -- Nur Besuche, die durchgehend EINE Fassung gesehen haben
+    select * from je_sitzung where anzahl_varianten = 1
+  ),
+  je_variante as (
+    -- Zahlen je Variante. Die feste Liste (a, b) sorgt dafür, dass beide
+    -- Varianten immer im Ergebnis stehen, auch ohne einen einzigen Besuch.
+    select v.variante,
+           count(s.sitzung)                                                as sitzungen,
+           count(*) filter (where s.hat_view_item)                         as produktbesuche,
+           count(*) filter (where s.hat_view_item and s.hat_add_to_cart)   as mit_warenkorb,
+           count(*) filter (where s.hat_view_item and s.hat_purchase)      as mit_bestellung,
+           count(*) filter (where s.hat_add_to_cart)                       as mit_add_to_cart,
+           count(*) filter (where s.hat_add_to_cart and s.hat_remove_from_cart) as mit_entfernen
+    from (values ('a'), ('b')) as v (variante)
+    left join einheitlich s on s.variante = v.variante
+    group by v.variante
+  ),
+  warenwert as (
+    -- Nebenkennzahl: Ø Warenwert der Bestellungen aus Produktbesuchen (ohne Versand)
+    select e.variante,
+           count(*)               as bestellungen,
+           round(avg(e.wert_cent)) as warenwert_cent
+    from public.ereignisse e
+    join einheitlich s on s.sitzung = e.sitzung and s.hat_view_item
+    where e.ereignis = 'purchase' and e.variante is not null
+    group by e.variante
+  ),
+  kennzahlen as (
+    -- p = Hauptkennzahl als Anteil zwischen 0 und 1 (für das Vertrauensintervall)
+    select j.variante,
+           j.sitzungen,
+           j.produktbesuche,
+           j.mit_warenkorb::numeric / nullif(j.produktbesuche, 0) as p,
+           jsonb_build_object(
+             'sitzungen',       j.sitzungen,
+             'produktbesuche',  j.produktbesuche,
+             'mit_warenkorb',   j.mit_warenkorb,
+             'warenkorb_quote', round(100.0 * j.mit_warenkorb  / nullif(j.produktbesuche, 0), 1),   -- Hauptkennzahl
+             'mit_bestellung',  j.mit_bestellung,
+             'bestellquote',    round(100.0 * j.mit_bestellung / nullif(j.produktbesuche, 0), 1),   -- Leitplanke 1
+             'mit_add_to_cart', j.mit_add_to_cart,
+             'mit_entfernen',   j.mit_entfernen,
+             'entfernen_quote', round(100.0 * j.mit_entfernen  / nullif(j.mit_add_to_cart, 0), 1), -- Leitplanke 2
+             'bestellungen',    coalesce(w.bestellungen, 0),
+             'warenwert_cent',  w.warenwert_cent                                                   -- Nebenkennzahl
+           ) as zahlen
+    from je_variante j
+    left join warenwert w on w.variante = j.variante
+  )
+  select jsonb_build_object(
+    'von',           (select min(zeitpunkt) from public.ereignisse where variante is not null),
+    'bis',           (select max(zeitpunkt) from public.ereignisse where variante is not null),
+    'sitzungen_a',   a.sitzungen,
+    'sitzungen_b',   b.sitzungen,
+    'anteil_b',      round(100.0 * b.sitzungen / nullif(a.sitzungen + b.sitzungen, 0), 1),  -- Soll: etwa 50
+    'uneinheitlich', (select count(*) from je_sitzung where anzahl_varianten > 1),         -- Soll: 0
+    'a',             a.zahlen,
+    'b',             b.zahlen,
+    -- Unterschied der Hauptkennzahl (B minus A) in Prozentpunkten und das
+    -- 95-%-Vertrauensintervall: Unterschied ± 1,96 × Standardfehler,
+    -- Standardfehler = Wurzel aus pA·(1−pA)/nA + pB·(1−pB)/nB.
+    -- Fehlen Produktbesuche in einer Variante, ist p leer und damit alles leer.
+    'unterschied',     round(100 * (b.p - a.p), 1),
+    'intervall_unten', round(100 * ((b.p - a.p)
+                         - 1.96 * sqrt(a.p * (1 - a.p) / a.produktbesuche + b.p * (1 - b.p) / b.produktbesuche)), 1),
+    'intervall_oben',  round(100 * ((b.p - a.p)
+                         + 1.96 * sqrt(a.p * (1 - a.p) / a.produktbesuche + b.p * (1 - b.p) / b.produktbesuche)), 1)
+  )
+  into ergebnis
+  from kennzahlen a
+  cross join kennzahlen b
+  where a.variante = 'a' and b.variante = 'b';
+
+  return ergebnis;
+end;
+$$;
+
+-- Rechte: erst allen wegnehmen, dann nur Angemeldeten das Aufrufen erlauben
+-- (die Funktion selbst lässt dann nur den Admin durch)
+revoke all on function public.ab_test_auswerten() from public, anon, authenticated;
+grant execute on function public.ab_test_auswerten() to authenticated;
+
+
+-- ---------------------------------------------------------------------
+-- 9d) SCHNITTSTELLE NEU EINLESEN (neu 07.12.2026)
+--    Die Website spricht nicht direkt mit der Datenbank, sondern über die
+--    Supabase-Schnittstelle (PostgREST). Sie merkt sich, welche Tabellen und
+--    Spalten es gibt ("Schema-Cache"). Nach einer neuen Spalte kann es sein,
+--    dass sie davon noch nichts weiß: Dann lehnt sie Einträge mit der neuen
+--    Spalte ab ("Could not find the 'variante' column … in the schema cache").
+--    Dieser Befehl lässt sie alles sofort neu einlesen. Schadet nie.
+-- ---------------------------------------------------------------------
+notify pgrst, 'reload schema';
+
+
+-- ---------------------------------------------------------------------
 -- 10) KONTROLLE (nur lesen): Welche Regeln gibt es jetzt?
 --    Dieses Skript löscht und erneuert nur SEINE EIGENEN Regeln.
 --    Regeln, die jemand von Hand im Dashboard angelegt hat, bleiben
 --    bestehen und könnten mehr erlauben als gewollt.
---    Erwartet: 21 Zeilen (19 Regeln, der Lösch-Job und die Rechte der
---    Statistik-Funktion), alle mit herkunft = "ok".
+--    Erwartet: 22 Zeilen (19 Regeln, der Lösch-Job und die Rechte der
+--    beiden Auswertungs-Funktionen), alle mit herkunft = "ok".
 --    Steht irgendwo "PRÜFEN", stammt die Regel nicht aus dieser Datei
 --    (ansehen und, wenn sie nicht gebraucht wird, im Dashboard löschen),
 --    der Lösch-Job fehlt oder Besucher dürfen die Statistik abrufen.
@@ -983,5 +1140,18 @@ from (
          else 'ok' end,
     has_function_privilege('anon', 'public.statistik_auswerten()', 'execute')
       or not has_function_privilege('authenticated', 'public.statistik_auswerten()', 'execute')
+
+  union all
+
+  -- A/B-Test-Funktion aus Teil 9c: genauso geschützt wie die Statistik-Funktion
+  select
+    'ereignisse', 'Funktion ab_test_auswerten', 'aufrufen', 'nur authenticated',
+    case when has_function_privilege('anon', 'public.ab_test_auswerten()', 'execute')
+           then 'PRÜFEN: Besucher dürfen den A/B-Test abrufen'
+         when not has_function_privilege('authenticated', 'public.ab_test_auswerten()', 'execute')
+           then 'PRÜFEN: Angemeldete (Admin) können den A/B-Test nicht abrufen'
+         else 'ok' end,
+    has_function_privilege('anon', 'public.ab_test_auswerten()', 'execute')
+      or not has_function_privilege('authenticated', 'public.ab_test_auswerten()', 'execute')
 ) as kontrolle
 order by auffaellig desc, tabelle, regel;   -- Auffälliges steht oben

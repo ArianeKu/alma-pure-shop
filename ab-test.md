@@ -1,0 +1,138 @@
+# A/B-Test: Versandvorteil am Button (Alma Pure, DemoShop)
+
+Stand: 07.12.2026 · Status: Konzept, noch nicht umgesetzt · Grundlage: Kursunterlagen (Folien 8 bis 18), implementierungsplan.md (Statistik mit Einwilligung), CLAUDE.md des Projekts
+
+> Hinweis: Dies ist ein Demo-Shop mit erfundenen Testdaten. Die Besucherzahlen reichen für ein belastbares Ergebnis nicht aus (siehe Abschnitt 6). Der Test zeigt den vollständigen Ablauf, die Aussagekraft ist begrenzt.
+
+## 1. Ausgangslage und Hypothese
+
+**Beobachtung:** Auf der Produktseite (`produkt.html`) steht unter dem Preis nur „inkl. MwSt., zzgl. Versand“. Dass ab 79,00 € keine Versandkosten anfallen und die Lieferung 2–4 Werktage dauert, steht erst weiter unten in der Box „Versand und Rückgabe“. Wer kurz vor dem Klick auf „In den Warenkorb“ zögert, sieht diese Angaben nicht.
+
+**Hypothese:**
+
+> Wenn wir den Versandvorteil direkt unter dem Button „In den Warenkorb“ zeigen, legen mehr Besucher, die ein Produkt ansehen, es in den Warenkorb, weil unklare Zusatzkosten ein häufiger Grund zum Zögern sind.
+
+Aufbau: *Wenn* (Änderung) – *dann* (messbare Wirkung) – *weil* (Begründung).
+
+**Was der Test nicht zeigt:** Er sagt nur, *ob* sich das Verhalten ändert, nicht *warum*. Die Begründung bleibt eine Vermutung.
+
+## 2. Zielgruppe und Zuteilung
+
+| | Wer? |
+|---|---|
+| **Im Test** | Besuche (Sitzungen) mit Einwilligung „Alle akzeptieren“, die mindestens eine Produktseite ansehen (`view_item`). Nur sie sehen den Unterschied überhaupt. |
+| **Nicht im Test** | Besuche ohne Einwilligung (sehen immer A und werden nicht gezählt), der Admin (wird nie gezählt), Besuche ohne Produktseite |
+
+- **Zuteilung:** zufällig, 50 : 50, **je Besuch**. Die Fassung wird ausgelost, wenn die Sitzungsnummer entsteht, und zusammen mit ihr im sessionStorage gemerkt (`alma-pure-sitzung`). So sieht ein Besuch durchgehend dieselbe Fassung.
+- **Warum je Besuch?** Alle Kennzahlen der Statistik werden je Sitzung gezählt. Zuteilung und Zählung passen so zusammen.
+- **Bewusste Grenze:** Der Shop erkennt Besucher über mehrere Besuche nicht wieder (Datenschutz, keine Besucherkennung). Dieselbe Person kann bei einem späteren Besuch die andere Fassung sehen. Das verwischt den Unterschied eher, als dass es ihn vergrößert.
+
+## 3. Varianten
+
+| Variante | Was steht unter dem Button „In den Warenkorb“? |
+|---|---|
+| **A (Kontrolle)** | wie heute: nichts Zusätzliches |
+| **B (Test)** | eine ruhige Zeile: „Ab 79,00 € versandkostenfrei · Lieferung in 2–4 Werktagen“ |
+
+- **Nur eine Änderung.** Alles andere (Preise, Bilder, Texte, Versandgrenze) bleibt gleich. Sonst weiß man am Ende nicht, was gewirkt hat.
+- Der Betrag kommt aus derselben Stelle wie im Warenkorb (`VERSANDKOSTENFREI_AB` in `js/warenkorb.js`). Ändert sich die Grenze, stimmt die Zeile automatisch.
+- Gestaltung nach CLAUDE.md: Salbei-Ton, mindestens 16 px, ausreichender Kontrast, kein Druck („Nur heute!“ o. Ä.).
+- Die Zeile wird beim Aufbau der Seite gleich mit eingesetzt. So springt und flackert nichts.
+- **Bewusst gleich in beiden Fassungen:** die kleine Leiste mit Button, die auf dem Handy beim Scrollen oben erscheint. Dort ist kein Platz für eine zweite Zeile; der Unterschied liegt nur am großen Button.
+- Umgesetzt in `js/produktseite.js` (Zeile mit der CSS-Klasse `versand-vorteil`, Aussehen in `css/style.css`, Abschnitt 11).
+
+## 4. Messplan für den Test
+
+Es kommt **kein neues Ereignis** dazu. Neu ist nur ein Merkmal an **jedem** Ereignis: `variante` (`a` oder `b`).
+
+| Ereignis | Rolle im Test | Gezählt je |
+|---|---|---|
+| view_item | **Eintritt in den Test:** Der Besuch hat die Fassung gesehen | Sitzung |
+| add_to_cart | **Hauptkennzahl** | Sitzung |
+| purchase | **Leitplanke 1** und Nebenkennzahl Warenwert | Sitzung |
+| remove_from_cart | **Leitplanke 2** | Sitzung |
+| page_view, view_cart, begin_checkout | **Kontrolle:** Trichter je Variante, Zuteilung prüfen | Sitzung |
+
+Weiter gilt alles aus `implementierungsplan.md` Abschnitt 3: nur nach Einwilligung, keine Personendaten, Seite nur als Pfad, Zeit auf die volle Stunde, Beträge in Cent ohne Versand, Löschung nach 30 Tagen.
+
+## 5. Hauptkennzahl, Leitplanken, Nebenkennzahl
+
+Grundlage jeder Quote: **Sitzungen mit view_item** in der jeweiligen Variante (außer bei Leitplanke 2).
+
+| Art | Kennzahl | Rechnung | Bedeutung |
+|---|---|---|---|
+| **Hauptkennzahl** | Warenkorb-Quote der Produktbesuche | Sitzungen mit view_item und add_to_cart ÷ Sitzungen mit view_item | Daran wird entschieden. |
+| **Leitplanke 1** | Bestellquote der Produktbesuche | Sitzungen mit view_item und purchase ÷ Sitzungen mit view_item | Darf in B nicht deutlich sinken. Mehr Warenkorb nützt nichts, wenn weniger bestellt wird. |
+| **Leitplanke 2** | Entfernen-Quote | Sitzungen mit add_to_cart und remove_from_cart ÷ Sitzungen mit add_to_cart | Darf in B nicht deutlich steigen. Der Hinweis soll nicht zu „hineinlegen und wieder raus“ führen. |
+| Nebenkennzahl | Ø Warenwert je Bestellung | Summe wert_cent der purchase ÷ Anzahl purchase (nur Besuche mit view_item) | Nur beobachten. Vielleicht legen Besucher in B mehr hinein, um die 79 € zu erreichen. |
+
+**Testrechnung zum Nachprüfen:** Variante A: 40 Sitzungen mit view_item, davon 8 mit add_to_cart → 20 %. Variante B: 40 Sitzungen mit view_item, davon 11 mit add_to_cart → 27,5 %. Unterschied: +7,5 Prozentpunkte.
+
+## 6. Stichprobe und Laufzeit
+
+**Rechnung (vorab festgelegt):**
+
+| Annahme | Wert |
+|---|---|
+| Ausgangsquote (Variante A) | 20 % (Schätzung, echte Zahlen gibt es noch zu wenige) |
+| kleinster Unterschied, der erkannt werden soll | +5 Prozentpunkte (20 % → 25 %) |
+| Irrtumswahrscheinlichkeit | 5 % (Zufall wird höchstens in 1 von 20 Fällen für einen echten Unterschied gehalten) |
+| Teststärke | 80 % (ein echter Unterschied dieser Größe wird in 4 von 5 Fällen gefunden) |
+| **nötige Stichprobe** | **rund 1 100 Produktbesuche je Variante, zusammen etwa 2 200** |
+
+**Ehrlich:** So viele Besuche hat der Demo-Shop nicht. Realistisch sind in zwei Wochen eher 100 Produktbesuche je Variante. Damit würde der Test nur sehr große Unterschiede sicher erkennen (etwa 20 % → 36 %).
+
+**Laufzeit:**
+
+- **fest 14 Tage**, zwei volle Wochen, damit jeder Wochentag zweimal vorkommt (am Wochenende kaufen Menschen anders ein als montags).
+- Start- und Enddatum werden **vor dem Start** in Abschnitt 10 eingetragen.
+- **Nicht früher stoppen**, nur weil eine Variante vorne liegt. Bei kleinen Zahlen wechselt die Führung oft zufällig.
+- **Wichtig:** Ereignisse werden nach 30 Tagen automatisch gelöscht. Der Test endet deshalb sicher vorher, und das Ergebnis wird am letzten Tag sofort hier festgehalten.
+
+**Einordnung für die Präsentation:** ein **Lern-Test**. Ablauf, Messung und Auswertung sind echt, das Ergebnis ist wegen der kleinen Zahlen nur ein Hinweis, kein Beweis.
+
+## 7. Prüfungen während des Tests
+
+| Wann | Prüfung | Wenn nicht in Ordnung |
+|---|---|---|
+| Tag 1 | **Technik:** Beide Varianten kommen in `ereignisse` an, kein neues Ereignis ohne `variante`, B zeigt die Zeile, A ist unverändert, keine Fehler in der Konsole (Content-Security-Policy), Handy mit 320 px Breite | Test anhalten, Fehler beheben, Testdaten löschen, neu starten (neues Startdatum) |
+| Tag 3, 7, 10 | **Zuteilung:** Sitzungen A zu B etwa 50 : 50. Ab 100 Sitzungen gilt eine Abweichung von mehr als 10 Prozentpunkten (also unter 40 % oder über 60 %) als Warnzeichen | Ursache suchen, z. B. ein Fehler, der nur in einer Variante auftritt. Nicht einfach weiterlaufen lassen |
+| Tag 3, 7, 10 | **Leitplanken:** Bestellquote und Entfernen-Quote je Variante | Nur bei grobem Ausreißer (z. B. B ohne jede Bestellung, A mit mehreren) anhalten und die Technik prüfen |
+| ganze Laufzeit | **Kein Entscheiden zwischendurch:** Die Hauptkennzahl wird erst am Ende bewertet (kein „Peeking“) | – |
+| ganze Laufzeit | **Keine anderen Änderungen am Shop** (Preise, Texte, Bilder, Versandgrenze) | Änderung mit Datum im Testprotokoll (Abschnitt 10) vermerken |
+| ganze Laufzeit | Tagesgrenze von 10 000 Ereignissen nicht erreicht; eigene Besuche nur als Admin oder mit „Alles ablehnen“ | – |
+
+## 8. Entscheidungsregel (vorab festgelegt)
+
+- **B übernehmen**, wenn
+  1. das 95-%-Vertrauensintervall für den Unterschied der Hauptkennzahl (B minus A) **ganz über 0** liegt, **und**
+  2. keine Leitplanke in B um mehr als **2 Prozentpunkte schlechter** ist als in A.
+- **Sonst A behalten** und festhalten: „kein Nachweis eines Unterschieds“. Das heißt nicht „kein Unterschied“, sondern: Mit diesen Zahlen lässt sich keiner zeigen.
+- Ergebnis, Zahlen und Entscheidung mit Datum in Abschnitt 11.
+
+*Vertrauensintervall in einfachen Worten:* der Bereich, in dem der echte Unterschied mit hoher Wahrscheinlichkeit liegt. Reicht er von –3 bis +12 Prozentpunkten, kann B besser, gleich oder sogar schlechter sein. Erst wenn der ganze Bereich über 0 liegt, ist B nachweislich besser.
+
+## 9. Datenschutz
+
+- **Einwilligung:** Der Banner bekommt Version 2 mit einem zusätzlichen Satz (Vorschlag): „Dabei zeigen wir manchmal zufällig eine von zwei Fassungen einer Seite, um zu vergleichen, welche verständlicher ist.“ `EINWILLIGUNG_VERSION` steigt auf 2, alle werden einmal neu gefragt. Nachweis in `implementierungsplan.md` Abschnitt 12, die alte Fassung bleibt stehen.
+- **Datenschutzseite:** ein Satz zum Vergleich zweier Fassungen; in der Tabelle „Was Ihr Browser speichert“ beim Eintrag `alma-pure-sitzung`: „Zufallsnummer und Testfassung (A oder B)“.
+- **Kein neuer Speicher-Eintrag**, keine Cookies. Ohne Einwilligung wird keine Fassung ausgelost oder gespeichert, alle sehen A.
+- `variante` ist kein Personendatum. Die Statistik bleibt „pseudonym“.
+
+## 10. Testprotokoll
+
+| Datum | Eintrag |
+|---|---|
+| 07.12.2026 | Konzept angelegt |
+| 07.12.2026 | Spalte `variante`, Funktion `ab_test_auswerten()`, Banner Version 2 umgesetzt (lokal, noch nicht online) |
+| 07.12.2026 | **Fund beim Technik-Test:** Ereignisse mit Fassung wurden abgelehnt (Fehler 400, „Could not find the 'variante' column … in the schema cache“). Die Spalte gab es, aber die Supabase-Schnittstelle kannte sie noch nicht. Weil die Statistik Fehler still übergeht, wäre das im Shop nicht aufgefallen; der ganze Test hätte keine Daten gesammelt. Lösung: `notify pgrst, 'reload schema';` (jetzt auch am Ende von `schema.sql`, Teil 9d) |
+| 07.12.2026 | **Eigentliche Ursache:** Eine Prüfabfrage zeigte, dass Spalte, Prüfregel und Funktion in der Datenbank ganz fehlten; die Änderungen aus `schema.sql` waren nie angekommen (Grund unklar: Abbruch oder nur ein markierter Teil ausgeführt). Nachgeholt mit einem kurzen Nachtrag (nur die A/B-Teile aus `schema.sql`). Danach: page_view, view_item und add_to_cart kommen mit Fassung an (Status 201), Fassung `c` wird abgelehnt. **Lehre:** Nach jedem SQL-Lauf mit einer Prüfabfrage nachsehen, ob die Änderung wirklich da ist. **Offen:** In der Gesamtprüfung `schema.sql` einmal komplett laufen lassen und prüfen, ob sie ohne Fehler durchläuft. |
+| 07.12.2026 | `test_ab_test.sql`: Punkte 1 bis 10 ok; Punkt 11 war ein Zählfehler im Test selbst (102 statt 103 Besuche erwartet), Erwartung korrigiert |
+| 07.12.2026 | Fassung B auf der Produktseite umgesetzt und lokal geprüft: Zeile nur bei B, direkt unter dem Button, 16 px, Kontrast 5,76 : 1, bei 320 px ohne seitliches Überstehen; A und „ohne Einwilligung“ unverändert, ohne Einwilligung nichts gespeichert oder gesendet |
+| 07.12.2026 | Karte „A/B-Test“ in `verwaltung.html` umgesetzt und als Admin lokal geprüft: lädt fehlerfrei, meldet zu Recht 1 „uneinheitlichen“ Besuch (beim Test von Hand von B auf A umgestellt); mit den Zahlen aus `test_ab_test.sql` gleiche Werte wie die Handrechnung; Texte für „B besser“, „B schlechter“, „kein Nachweis“, „leer“ und das Warnzeichen zur Zuteilung geprüft; 320 px ohne seitliches Überstehen, Tabelle verschiebbar, Schrift mindestens 16 px; Admin ohne Sitzungsnummer (wird nicht gezählt) |
+| – | Start: _noch offen_ |
+| – | Geplantes Ende (Start + 14 Tage): _noch offen_ |
+
+## 11. Ergebnis
+
+_Noch offen. Wird am letzten Testtag eingetragen: Sitzungen je Variante, Haupt- und Nebenkennzahl, Leitplanken, Vertrauensintervall, Entscheidung mit Begründung._

@@ -126,7 +126,7 @@
     <p class="demo-hinweis">
       <strong>Demo-Shop:</strong> Alma Pure ist ein erfundener Übungsshop. Es gibt keine echten Bestellungen,
       und alle Personen in den Beispielen sind erfunden.
-      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 04.12.2026.
+      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 07.12.2026 (neu: Spalte <code>variante</code> für den A/B-Test).
       Umgesetzt für Supabase in <code>supabase/schema.sql</code>, Produktdaten in <code>supabase/seed.sql</code>.
     </p>
   </header>
@@ -141,7 +141,7 @@
     </p>
 
     <div class="diagramm-rahmen">
-      <svg viewBox="0 0 1100 920" role="img" aria-labelledby="diagramm-titel diagramm-text">
+      <svg viewBox="0 0 1100 946" role="img" aria-labelledby="diagramm-titel diagramm-text">
         <title id="diagramm-titel">ER-Diagramm des Datenmodells von Alma Pure</title>
         <desc id="diagramm-text">
           Sieben Tabellen: profiles, bestellungen, bestellpositionen, produkte, set_inhalte, produkt_inhaltsstoffe und ereignisse.
@@ -306,13 +306,14 @@
 
         <!-- Tabelle ereignisse (Statistik, pseudonym) -->
         <g transform="translate(360 620)">
-          <rect class="box" width="290" height="282"/>
+          <rect class="box" width="290" height="308"/>
           <rect class="kopf" width="290" height="40"/>
           <text class="titel" x="12" y="27">ereignisse</text>
           <rect class="streifen" x="1" y="66" width="288" height="26"/>
           <rect class="streifen" x="1" y="118" width="288" height="26"/>
           <rect class="streifen" x="1" y="170" width="288" height="26"/>
           <rect class="streifen" x="1" y="222" width="288" height="26"/>
+          <rect class="streifen" x="1" y="274" width="288" height="26"/>
           <text class="spalte" x="12" y="62">id</text><text class="schluessel" x="278" y="62" text-anchor="end">PK</text>
           <text class="spalte" x="12" y="88">zeitpunkt</text>
           <text class="spalte" x="12" y="114">ereignis (6 Namen)</text>
@@ -322,6 +323,7 @@
           <text class="spalte" x="12" y="218">menge</text>
           <text class="spalte" x="12" y="244">wert_cent (ohne Versand)</text>
           <text class="spalte" x="12" y="270">anzahl_artikel</text>
+          <text class="spalte" x="12" y="296">variante (a oder b, A/B-Test)</text>
         </g>
       </svg>
     </div>
@@ -537,6 +539,7 @@
               <tr><td>menge</td><td>integer</td><td>darf leer sein; 1 bis 10</td><td>1</td></tr>
               <tr><td>wert_cent</td><td>integer</td><td>darf leer sein; 0 bis 1 000 000; Warenwert ohne Versand</td><td>2990</td></tr>
               <tr><td>anzahl_artikel</td><td>integer</td><td>darf leer sein; 0 bis 200</td><td>1</td></tr>
+              <tr><td>variante</td><td>text</td><td>A/B-Test (neu 07.12.2026): darf leer sein; nur a oder b; welche Fassung der Produktseite der Besuch sieht, bei jedem Ereignis des Besuchs gleich</td><td>b</td></tr>
             </tbody>
           </table></div>
         </details>

@@ -44,6 +44,7 @@ Testrechnung (Folie 11): 50 Sitzungen, 12 mit Warenkorb, 3 mit Bestellung ergibt
 | purchase | Demo-Bestellung wurde von der Datenbank bestätigt | Summe (Warenwert ohne Versand), Anzahl Artikel (**ohne Bestellnummer**, entschieden am 04.12.2026, siehe Abschnitt 9) | F2 |
 
 - Zu jedem Ereignis: Zeitpunkt (mit Zeitzone), Seite, Sitzungsnummer.
+- **Neu (07.12.2026, abgestimmt), A/B-Test:** Während des Tests trägt jedes Ereignis zusätzlich die Fassung der Produktseite (`variante`: `a` oder `b`, je Besuch ausgelost). Kein neues Ereignis. Konzept, Rolle der Ereignisse im Test und Kennzahlen in `ab-test.md`, Spalte in `datenmodell.md`.
 - Namen: Standardnamen wie bei Google Analytics, damit ein späterer Werkzeugwechsel möglich bleibt. Gezählt wird erst, wenn die Handlung passiert ist.
 - Nicht erfasst werden: Namen, E-Mail-Adressen, IP-Adresse, Adressen, Eingaben in Formulare, Konto-ID, Besucherkennung, Bestellnummer. (Der Datenbank-Anbieter verarbeitet IP-Adressen ohnehin technisch für die Sicherheit, z. B. um Anmeldungen je IP-Adresse zu begrenzen. Das ist erlaubt, in die Statistik gehört sie nicht.) Es gibt keine Wiedererkennung über mehrere Besuche.
 - Nicht Teil des Plans (bewusst): Herkunft der Besucher, Geräteberichte, Scrolltiefe, Heatmaps, Kampagnen (Grenzen des Eigenbaus, Folie 18).
@@ -93,6 +94,7 @@ Tabelle `ereignisse` (Entwurf, wird zuerst in datenmodell.md abgestimmt):
 | wert_cent | optional, ganze Zahl |
 | anzahl_artikel | optional, ganze Zahl |
 | ~~bestellnummer~~ | entfällt (entschieden am 04.12.2026, siehe Abschnitt 9) |
+| variante | optional, `a` oder `b` (neu 07.12.2026, A/B-Test, siehe `ab-test.md`) |
 
 ## 6. Rollen und Rechte
 
@@ -196,7 +198,7 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 - **Schritt 7 (Auswertung), wichtig:** In Supabase bekommen neue Ansichten und Funktionen im Schema `public` automatisch Rechte für Besucher (`anon`). Eine einfache Ansicht über `ereignisse` umginge den Zeilen-Schutz und wäre für jeden lesbar. Darum: Ansicht nur mit `security_invoker = true` **oder** Funktion mit `security definer`, Admin-Prüfung über `ist_admin()` und `revoke … from public, anon` (wie bei den übrigen Funktionen). Werte im Statistik-Tab nur mit `textContent` anzeigen, nie als Link.
 - **Bewusst hingenommen:** Wer den öffentlichen Schlüssel hat, kann gültige, erfundene Ereignisse eintragen und so die Statistik verfälschen. Über die Produktnummer lässt sich herausfinden, welche Nummern es gibt (harmlos). Ein Admin, der vor dem Anmelden surft, wird mitgezählt; deshalb vor dem Start die Testdaten löschen (Schritt 10).
 
-## 12. Nachweis: Einwilligungsbanner (Version 1, gültig ab 04.12.2026)
+## 12. Nachweis: Einwilligungsbanner (Version 1, gültig ab 04.12.2026; Version 2 siehe unten)
 
 **Ablauf:** Beim ersten Besuch erscheint der Banner unter der Kopfzeile. Bis zur Entscheidung wird nichts gezählt. „Alles ablehnen“ und „Alle akzeptieren“ sind gleich groß und gleich gestaltet, nichts ist vorausgewählt, es gibt kein Schließen-Kreuz. Gespeichert wird nur die Entscheidung (localStorage `alma-pure-einwilligung`: `statistik`, `zeitpunkt`, `version`), ohne Kennung. Ablehnen oder Widerrufen löscht die Sitzungsnummer (sessionStorage `alma-pure-sitzung`). Der Link „Datenschutz-Einstellungen“ im Fuß jeder Seite öffnet den Banner wieder und zeigt die aktuelle Wahl. Umgesetzt in `website/js/einwilligung.js` (Konstante `EINWILLIGUNG_VERSION = 1`).
 
@@ -211,6 +213,26 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 > [Alles ablehnen] [Alle akzeptieren]
 
 **Bei Änderungen:** Text in `einwilligung.js` ändern, `EINWILLIGUNG_VERSION` um 1 erhöhen (dann fragt der Banner alle noch einmal) und hier eine neue Version mit Datum ergänzen. Die alte Fassung bleibt als Nachweis stehen.
+
+### Version 2 (Text vom 07.12.2026, gültig ab Veröffentlichung)
+
+**Anlass:** A/B-Test „Versandvorteil am Button“ (`ab-test.md`). Wer zustimmt, soll wissen, dass zufällig eine von zwei Fassungen gezeigt und die Fassung mitgezählt wird. Abgewogen gegen „Text bleibt“ (der Zweck „um ihn zu verbessern“ stand schon da); entschieden für den ehrlicheren Weg (07.12.2026).
+
+**Ablauf:** wie Version 1. Neu: Alle, die Version 1 beantwortet haben, sehen den Banner noch einmal (die alte Entscheidung gilt nicht mehr, bis dahin wird nichts gezählt). Im sessionStorage `alma-pure-sitzung` steht nach „Alle akzeptieren“ zusätzlich die Fassung (`a` oder `b`); es kommt kein neuer Speicher-Eintrag dazu. Ohne Einwilligung wird keine Fassung ausgelost, alle sehen A. Umgesetzt in `website/js/einwilligung.js` (Konstante `EINWILLIGUNG_VERSION = 2`).
+
+**Banner-Text (wörtlich), geändert ist nur der erste Absatz:**
+
+> **Ihre Zustimmung zur Statistik**
+>
+> Wir möchten verstehen, wie unser Demo-Shop genutzt wird, um ihn zu verbessern. Dafür würden wir zählen, welche Seiten und Produkte angesehen, in den Warenkorb gelegt und bestellt werden. Außerdem zeigen wir manchmal zufällig eine von zwei Fassungen einer Seite, um zu vergleichen, welche verständlicher ist. Ihren Namen, Ihre E-Mail-Adresse oder Ihr Kundenkonto speichern wir dabei nicht. Ihr Browser merkt sich dafür nur für die Dauer des Besuchs eine Zufallsnummer und die Fassung, die Sie sehen.
+>
+> Die Angaben liegen bei unserem Datenbank-Anbieter Supabase in Irland (EU), der in unserem Auftrag arbeitet. Einsehen können sie nur wir als Betreiber. Nach 30 Tagen werden sie gelöscht. Ihre Wahl können Sie jederzeit unter „Datenschutz-Einstellungen“ im Fuß jeder Seite ändern. Mehr dazu in der Datenschutzerklärung.
+>
+> [Alles ablehnen] [Alle akzeptieren]
+
+**Datenschutzseite** passend ergänzt: Absatz „Vergleich zweier Fassungen (A/B-Test)“, Punkt „Fassung“ in der Liste, Fassung beim Sitzungsspeicher und in der Tabelle „Was Ihr Browser speichert“.
+
+**Gültig ab:** _wird beim Veröffentlichen eingetragen (A/B-Test Schritt 9)._
 
 ## 13. Ergebnis der Gesamtprüfung (Schritt 9, 04.12.2026)
 

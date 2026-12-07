@@ -13,7 +13,7 @@
 //
 // Was wird gespeichert?
 //   Nur die Entscheidung selbst, im localStorage unter "alma-pure-einwilligung":
-//   { "statistik": true oder false, "zeitpunkt": "...", "version": 1 }
+//   { "statistik": true oder false, "zeitpunkt": "...", "version": 2 }
 //   Keine Kennung, kein Name, keine Sitzungsnummer.
 //
 // Was bekommt die Statistik (js/tracking.js)?
@@ -28,8 +28,10 @@
 // Name im localStorage und Version des Banner-Textes.
 // Ändert sich der Text, Version um 1 erhöhen: Dann fragt der Banner alle noch einmal.
 // Den Text mit Version und Datum auch in implementierungsplan.md festhalten (Nachweis).
+//   Version 1 (04.12.2026): erster Banner-Text
+//   Version 2 (07.12.2026): ein Satz zum A/B-Test dazu (ab-test.md); alle werden neu gefragt
 const EINWILLIGUNG_SPEICHER = "alma-pure-einwilligung";
-const EINWILLIGUNG_VERSION = 1;
+const EINWILLIGUNG_VERSION = 2;
 
 // Name der Sitzungsnummer im sessionStorage (legt js/tracking.js an, erst nach "Alle akzeptieren").
 // Hier steht er, weil sie beim Ablehnen oder Widerrufen gelöscht werden muss.
@@ -127,8 +129,10 @@ function baueEinwilligungsBanner() {
   const absatz1 = neuesElement("p", "",
     "Wir möchten verstehen, wie unser Demo-Shop genutzt wird, um ihn zu verbessern. " +
     "Dafür würden wir zählen, welche Seiten und Produkte angesehen, in den Warenkorb gelegt " +
-    "und bestellt werden. Ihren Namen, Ihre E-Mail-Adresse oder Ihr Kundenkonto speichern wir " +
-    "dabei nicht. Ihr Browser merkt sich dafür nur für die Dauer des Besuchs eine Zufallsnummer.");
+    "und bestellt werden. Außerdem zeigen wir manchmal zufällig eine von zwei Fassungen einer " +
+    "Seite, um zu vergleichen, welche verständlicher ist. Ihren Namen, Ihre E-Mail-Adresse oder " +
+    "Ihr Kundenkonto speichern wir dabei nicht. Ihr Browser merkt sich dafür nur für die Dauer " +
+    "des Besuchs eine Zufallsnummer und die Fassung, die Sie sehen.");
 
   // Zweiter Absatz mit Link zur Datenschutzerklärung
   const absatz2 = neuesElement("p", "",

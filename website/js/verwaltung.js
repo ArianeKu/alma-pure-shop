@@ -1,6 +1,6 @@
 // js/verwaltung.js
 // Skript der Seite verwaltung.html (nur für Admins):
-// Statistik und Übersicht über Kundenkonten, Produkte und Bestellungen. Hier wird nur gelesen, nichts geändert.
+// Statistik, A/B-Test und Übersicht über Kundenkonten, Produkte und Bestellungen. Hier wird nur gelesen, nichts geändert.
 // Braucht vorher: vendor/supabase-js-2.119.0.js, supabase-config.js, konto.js
 //
 // Wer darf was sehen?
@@ -226,6 +226,127 @@ async function ladeStatistik(verbindung) {
 }
 
 
+// ---------- 2c. A/B-Test (ab-test.md) ----------
+// Alle Zahlen rechnet die Datenbank (Funktion ab_test_auswerten, supabase/schema.sql Teil 9c).
+// Hier wird nur geschrieben und mit den vorab festgelegten Grenzen aus ab-test.md
+// verglichen (Zuteilung 40 bis 60 %, Intervall über oder unter 0).
+// Werte kommen immer mit textContent auf die Seite, nie mit innerHTML.
+
+// 7.5 -> "+7,5 Prozentpunkte"; leer -> "–"
+function alsProzentpunkte(wert) {
+  if (wert === null || wert === undefined) return "–";
+  return Number(wert).toLocaleString("de-DE", {
+    minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero"
+  }) + " Prozentpunkte";
+}
+
+// Quote mit Grundlage: "20,0 % (8 von 40)"; Grundlage 0 -> "–"
+function quoteMitGrundlage(quote, teil, ganz) {
+  if (!ganz) return "–";
+  return alsProzent(quote) + " (" + teil + " von " + ganz + ")";
+}
+
+// Eine Zeile der A/B-Tabelle: Name der Kennzahl als Zeilenkopf, dann A und B
+function fuegeAbZeileAn(tabelle, name, wertA, wertB) {
+  const zeile = document.createElement("tr");
+  const kopf = document.createElement("th");
+  kopf.scope = "row";
+  kopf.textContent = name;
+  zeile.appendChild(kopf);
+  [wertA, wertB].forEach(function (wert) {
+    const zelle = document.createElement("td");
+    zelle.textContent = wert;
+    zeile.appendChild(zelle);
+  });
+  tabelle.appendChild(zeile);
+}
+
+function zeigeAbTest(r) {
+  const zeitraum = document.getElementById("ab-zeitraum");
+  const gesamt = r.sitzungen_a + r.sitzungen_b;
+  if (gesamt === 0) {
+    zeitraum.textContent = "Noch keine Besuche mit Fassung. Gezählt wird, sobald der Test online ist und Besucher der Statistik zustimmen.";
+    return;
+  }
+  zeitraum.textContent = "Zeitraum: " + alsDatum(r.von) + " bis " + alsDatum(r.bis);
+
+  // Zuteilung: Soll etwa 50 : 50
+  document.getElementById("ab-zuteilung").textContent =
+    "Zuteilung: " + anzahlText(r.sitzungen_a, "Besuch", "Besuche") + " mit Fassung A, " +
+    anzahlText(r.sitzungen_b, "Besuch", "Besuche") + " mit Fassung B (Anteil B: " +
+    alsProzent(r.anteil_b) + ", Soll: etwa 50 %).";   //  : "50" und "%" nicht trennen
+
+  // Warnzeichen aus ab-test.md, Abschnitt 7
+  const warnungen = [];
+  if (gesamt >= 100 && (r.anteil_b < 40 || r.anteil_b > 60)) {
+    warnungen.push("Die Zuteilung weicht mehr als 10 Prozentpunkte von 50 % ab. Bitte die Technik prüfen.");
+  }
+  if (r.uneinheitlich > 0) {
+    warnungen.push(anzahlText(r.uneinheitlich, "Besuch hat", "Besuche haben") +
+      " beide Fassungen gesehen (Soll: 0). Sie zählen nicht mit. Bitte die Technik prüfen.");
+  }
+  document.getElementById("ab-warnung").textContent =
+    warnungen.length > 0 ? "Warnzeichen: " + warnungen.join(" ") : "";
+
+  // Tabelle: Kennzahlen je Fassung
+  const a = r.a, b = r.b;
+  const tabelle = document.getElementById("ab-liste");
+  fuegeAbZeileAn(tabelle, "Besuche mit Produktseite (Grundlage)",
+    String(a.produktbesuche), String(b.produktbesuche));
+  fuegeAbZeileAn(tabelle, "Warenkorb-Quote (Hauptkennzahl)",
+    quoteMitGrundlage(a.warenkorb_quote, a.mit_warenkorb, a.produktbesuche),
+    quoteMitGrundlage(b.warenkorb_quote, b.mit_warenkorb, b.produktbesuche));
+  fuegeAbZeileAn(tabelle, "Bestellquote (Leitplanke 1, darf nicht sinken)",
+    quoteMitGrundlage(a.bestellquote, a.mit_bestellung, a.produktbesuche),
+    quoteMitGrundlage(b.bestellquote, b.mit_bestellung, b.produktbesuche));
+  fuegeAbZeileAn(tabelle, "Wieder entfernt (Leitplanke 2, darf nicht steigen)",
+    quoteMitGrundlage(a.entfernen_quote, a.mit_entfernen, a.mit_add_to_cart),
+    quoteMitGrundlage(b.entfernen_quote, b.mit_entfernen, b.mit_add_to_cart));
+  fuegeAbZeileAn(tabelle, "Ø Warenwert je Bestellung (nur beobachten)",
+    a.warenwert_cent === null ? "–" : centAlsEuro(Number(a.warenwert_cent)) + " (" + anzahlText(a.bestellungen, "Bestellung", "Bestellungen") + ")",
+    b.warenwert_cent === null ? "–" : centAlsEuro(Number(b.warenwert_cent)) + " (" + anzahlText(b.bestellungen, "Bestellung", "Bestellungen") + ")");
+
+  // Ergebnis der Hauptkennzahl mit 95-%-Vertrauensintervall
+  const unterschied = document.getElementById("ab-unterschied");
+  const einordnung = document.getElementById("ab-einordnung");
+  if (r.intervall_unten === null || r.intervall_oben === null) {
+    unterschied.textContent = "Noch kein Vergleich möglich: Es fehlen Besuche mit Produktseite in einer der beiden Fassungen.";
+    einordnung.textContent = "";
+  } else {
+    unterschied.textContent = "Unterschied B minus A: " + alsProzentpunkte(r.unterschied) +
+      ". 95-%-Vertrauensintervall: " + alsProzentpunkte(r.intervall_unten) + " bis " + alsProzentpunkte(r.intervall_oben) + ".";
+    let text;
+    if (r.intervall_unten > 0) {
+      text = "Das Intervall liegt ganz über 0: Bei der Hauptkennzahl ist B nachweislich besser. Für die Entscheidung auch die Leitplanken prüfen.";
+    } else if (r.intervall_oben < 0) {
+      text = "Das Intervall liegt ganz unter 0: Bei der Hauptkennzahl ist B nachweislich schlechter.";
+    } else {
+      text = "Das Intervall schließt 0 ein: kein Nachweis eines Unterschieds. Das heißt nicht „kein Unterschied“, sondern: Mit diesen Zahlen lässt sich keiner zeigen.";
+    }
+    if (Math.min(a.produktbesuche, b.produktbesuche) < 30) {
+      text += " Achtung: Unter 30 Produktbesuchen je Fassung ist das Intervall nur grob.";
+    }
+    einordnung.textContent = text;
+  }
+
+  document.getElementById("ab-inhalt").hidden = false;
+}
+
+// Lädt den A/B-Test GETRENNT: Klappt er nicht, erscheint der Rest trotzdem.
+async function ladeAbTest(verbindung) {
+  try {
+    const antwort = await verbindung.rpc("ab_test_auswerten");
+    if (antwort.error) throw antwort.error;
+    zeigeAbTest(antwort.data);
+  } catch (fehler) {
+    console.warn("A/B-Test konnte nicht geladen werden:", fehler);
+    document.getElementById("ab-zeitraum").textContent = "";
+    document.getElementById("ab-fehler").textContent =
+      "Der A/B-Test konnte gerade nicht geladen werden. Bitte versuchen Sie es später noch einmal.";
+  }
+}
+
+
 // ---------- 3. Kein Zugriff ----------
 function zeigeKeinZugriff() {
   verwaltungLaden.hidden = true;
@@ -261,8 +382,9 @@ async function ladeVerwaltung() {
     return;
   }
 
-  // Statistik startet sofort und läuft nebenher (eigene Fehlermeldung, siehe 2b)
+  // Statistik und A/B-Test starten sofort und laufen nebenher (eigene Fehlermeldungen, siehe 2b und 2c)
   ladeStatistik(verbindung);
+  ladeAbTest(verbindung);
 
   // Alle drei Übersichten gleichzeitig laden (schneller als nacheinander)
   const antworten = await Promise.all([

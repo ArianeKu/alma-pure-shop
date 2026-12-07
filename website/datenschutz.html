@@ -70,6 +70,7 @@
              supabase/schema.sql passen. Ändert sich dort etwas, hier nachziehen. -->
         <h2 id="statistik-titel">Statistik (nur mit Ihrer Einwilligung)</h2>
         <p><strong>Wozu?</strong> Wir möchten verstehen, wie unser Demo-Shop genutzt wird, um ihn zu verbessern. Dafür zählen wir, welche Seiten und Produkte angesehen, in den Warenkorb gelegt, wieder herausgenommen und bestellt werden und ob die Kasse geöffnet wird.</p>
+        <p><strong>Vergleich zweier Fassungen (A/B-Test):</strong> Zeitweise zeigen wir zwei Fassungen einer Seite und vergleichen, welche verständlicher ist. Jeder Besuch bekommt zufällig eine der beiden Fassungen und behält sie bis zum Ende des Besuchs. Zurzeit betrifft das die Produktseite: Fassung A wie bisher, Fassung B zusätzlich mit dem Hinweis auf die versandkostenfreie Lieferung direkt unter dem Button „In den Warenkorb“. Ohne Einwilligung sehen Sie immer Fassung A.</p>
         <p><strong>Rechtsgrundlage:</strong> Ihre Einwilligung über den Hinweis „Ihre Zustimmung zur Statistik“ (§&nbsp;25 Abs.&nbsp;1 TDDDG für das Speichern in Ihrem Browser, Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;a DSGVO für die Verarbeitung). Ohne Einwilligung wird nichts gespeichert und nichts gesendet.</p>
         <p><strong>Was wird gezählt?</strong> Je Handlung ein Eintrag mit:</p>
         <ul>
@@ -78,10 +79,11 @@
           <li>bei Produkten: Produktnummer, Menge und Preis</li>
           <li>beim Warenkorb, beim Öffnen der Kasse und bei der Bestellung: Anzahl der Artikel und Warenwert ohne Versand</li>
           <li>einer Zufallsnummer für Ihren Besuch</li>
+          <li>während eines Vergleichs: der Fassung, die Sie sehen (A oder B)</li>
           <li>dem Zeitpunkt, nur auf die volle Stunde genau</li>
         </ul>
         <p><strong>Was wird nicht gezählt?</strong> Ihr Name, Ihre E-Mail-Adresse, Ihre Adresse, Ihr Kundenkonto, die Bestellnummer, Eingaben in Formulare und Ihre IP-Adresse. Bei einem späteren Besuch erkennen wir Sie nicht wieder. Die Angaben sind <strong>pseudonym</strong>: Sie enthalten keinen Namen, gehören aber über die Zufallsnummer zu einem Besuch.</p>
-        <p><strong>Die Zufallsnummer</strong> legt Ihr Browser erst nach „Alle akzeptieren“ an, im Sitzungsspeicher. Nach 30 Minuten ohne Aktivität gibt es eine neue. Wenn Sie den Tab schließen, wird sie gelöscht.</p>
+        <p><strong>Die Zufallsnummer</strong> legt Ihr Browser erst nach „Alle akzeptieren“ an, im Sitzungsspeicher, zusammen mit der Fassung für einen laufenden Vergleich. Nach 30 Minuten ohne Aktivität gibt es eine neue (und die Fassung wird neu ausgelost). Wenn Sie den Tab schließen, wird sie gelöscht.</p>
         <p><strong>Wo und wer?</strong> Die Einträge liegen bei unserem Datenbank-Anbieter Supabase in Irland (EU), der in unserem Auftrag arbeitet. Einsehen kann sie nur der Betreiber, dessen eigene Besuche nicht mitgezählt werden. Der Datenbank-Anbieter verarbeitet IP-Adressen technisch für die Sicherheit, etwa zum Schutz vor Missbrauch. In der Statistik stehen sie nicht.</p>
         <p><strong>Wie lange?</strong> Jeder Eintrag wird nach 30 Tagen automatisch gelöscht. Zum Schutz vor Missbrauch nimmt die Datenbank höchstens 10&nbsp;000 Einträge pro Tag an. Darüber hinaus wird an diesem Tag nicht mehr gezählt.</p>
         <p><strong>Widerruf:</strong> Sie können Ihre Einwilligung jederzeit ändern. Ab dann wird nichts mehr gezählt, und die Zufallsnummer wird gelöscht. Schon gezählte Einträge werden spätestens nach 30 Tagen gelöscht.</p>
@@ -122,7 +124,7 @@
               </tr>
               <tr>
                 <td>alma-pure-sitzung</td>
-                <td>Zufallsnummer der Statistik</td>
+                <td>Zufallsnummer der Statistik und, während eines Vergleichs, die Fassung (A oder B)</td>
                 <td>bis Sie den Tab schließen</td>
                 <td><strong>Ja</strong>, nur nach „Alle akzeptieren“</td>
               </tr>

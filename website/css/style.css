@@ -260,6 +260,9 @@ button.button { font-family: inherit; cursor: pointer; }
 .produkt-kurztext { font-size: 1.1rem; margin: .5rem 0 1rem; }
 .preis-zusatz { font-size: 1rem; margin: 0 0 .25rem; }
 .button-gross { width: 100%; max-width: 22rem; font-size: 1.1rem; padding: 1rem 2rem; }
+/* A/B-Test, Fassung B (ab-test.md): Versandvorteil direkt unter dem Button.
+   Ruhig, ohne Rahmen oder Signalfarbe; dunkles Salbei auf Creme, Kontrast etwa 5,8 : 1 (nötig: 4,5 : 1) */
+.versand-vorteil { margin: .6rem 0 0; font-size: 1rem; color: var(--salbei-dunkel); }
 
 /* Kasten "Versand und Rückgabe" */
 .versand-box { background: var(--salbei-hell); border-radius: 12px; padding: 1.25rem 1.5rem; margin-top: 1.5rem; }
@@ -682,3 +685,8 @@ main[tabindex="-1"]:focus { outline: none; }
   overflow: hidden;
 }
 .trichter-balken span { display: block; height: 100%; background: var(--salbei); }
+
+/* ===== 25. NEU: A/B-Test in der Verwaltung (verwaltung.html, js/verwaltung.js, ab-test.md) =====
+   Zeilenköpfe (Name der Kennzahl) ohne farbigen Hintergrund und mit Umbruch,
+   damit die Tabelle auf dem Handy nicht unnötig breit wird. */
+.verwaltung-tabelle th[scope="row"] { background: none; white-space: normal; min-width: 10rem; }

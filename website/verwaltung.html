@@ -54,7 +54,7 @@
       <div class="container">
         <span class="ueberzeile">Nur für Admins</span>
         <h1 id="seitentitel">Verwaltung</h1>
-        <p class="einleitung">Überblick über Statistik, Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
+        <p class="einleitung">Überblick über Statistik, A/B-Test, Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
       </div>
     </section>
 
@@ -131,6 +131,38 @@
             </div>
 
             <p class="wk-hinweis">Gezählt werden nur Besuche mit Einwilligung, Besuche des Admins zählen nicht. Einträge werden nach 30 Tagen automatisch gelöscht, Zeiten sind auf die volle Stunde gerundet.</p>
+          </div>
+
+          <!-- A/B-TEST (ab-test.md): Die Zahlen rechnet die Datenbank (Funktion ab_test_auswerten,
+               supabase/schema.sql Teil 9c). js/verwaltung.js zeigt sie nur an. -->
+          <div class="konto-karte">
+            <h2 id="ab-titel">A/B-Test: Versandvorteil am Button</h2>
+            <p class="wk-hinweis" id="ab-zeitraum">A/B-Test wird geladen …</p>
+            <p class="fehler-text" id="ab-fehler" role="alert"></p>
+
+            <div id="ab-inhalt" hidden>
+              <p id="ab-zuteilung"></p>
+              <p class="fehler-text" id="ab-warnung"></p>
+
+              <div class="tabelle-wrap" role="region" aria-labelledby="ab-titel" tabindex="0">
+                <table class="verwaltung-tabelle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Kennzahl</th>
+                      <th scope="col">Fassung A (wie bisher)</th>
+                      <th scope="col">Fassung B (mit Versandvorteil)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ab-liste"></tbody>
+                </table>
+              </div>
+
+              <h3>Ergebnis der Hauptkennzahl</h3>
+              <p id="ab-unterschied"></p>
+              <p id="ab-einordnung"></p>
+            </div>
+
+            <p class="wk-hinweis">Fassung A sieht die Produktseite wie bisher, Fassung B zusätzlich „Ab 79,00 € versandkostenfrei · Lieferung in 2–4 Werktagen“ unter dem Button. Grundlage der Quoten sind Besuche mit Produktseite. Zwischendurch nur Zuteilung und Leitplanken prüfen; entschieden wird erst am Ende der Laufzeit (Regeln in ab-test.md).</p>
           </div>
 
           <!-- KUNDENKONTEN -->

@@ -1,6 +1,6 @@
 # Datenmodell Alma Pure (Demo-Shop)
 
-Stand: 04.12.2026 · Tag 49 · Bauplan für die Datenbank in Supabase
+Stand: 07.12.2026 (neu: Spalte `variante` für den A/B-Test, abgestimmt) · Tag 49 · Bauplan für die Datenbank in Supabase
 (umgesetzt in `supabase/schema.sql`, Produktdaten in `supabase/seed.sql`)
 
 > Alle Personen, Adressen und Bestellungen in diesem Dokument sind **erfunden** (Testdaten).
@@ -171,6 +171,7 @@ Grundlage: `implementierungsplan.md`, Abschnitte 3 bis 6.
 | `menge` | integer | darf leer sein; 1 bis 10 (wie im Warenkorb) | 1 |
 | `wert_cent` | integer | darf leer sein; 0 bis 1 000 000 (10 000 €) | 4490 |
 | `anzahl_artikel` | integer | darf leer sein; 0 bis 200 (höchstens 20 Produkte × 10 Stück) | 1 |
+| `variante` | text | **neu 07.12.2026, abgestimmt (A/B-Test, `ab-test.md`):** darf leer sein; nur `a` oder `b`; bei **jedem** Ereignis erlaubt | b |
 
 **Welches Ereignis füllt welche Spalten?** (aus dem Messplan; `id`, `zeitpunkt`, `ereignis`, `seite`, `sitzung` immer).
 Diese Tabelle ist eine **Prüfregel**: „ja“ heißt Pflicht, „–“ heißt muss leer sein. Passt ein Eintrag nicht dazu, lehnt die Datenbank ihn ab.
@@ -186,6 +187,14 @@ Diese Tabelle ist eine **Prüfregel**: „ja“ heißt Pflicht, „–“ heißt
 | `purchase` | – | – | Warenwert der Bestellung | ja (Stück in der Bestellung) |
 
 - **Neu (04.12.2026, Bonus): `begin_checkout` = „Kasse geöffnet“.** Gezählt, wenn die Kasse mit gefülltem Warenkorb geladen ist (bei leerem Warenkorb nicht). Gleiche Spalten wie `view_cart`, keine Formulareingaben. Zweck: eine Stufe im Trichter zwischen Warenkorb und Bestellung, um zu sehen, ob Besucher im Warenkorb oder erst in der Kasse aufhören.
+
+- **Neu (07.12.2026, abgestimmt): `variante` für den A/B-Test** „Versandvorteil am Button“ (Konzept in `ab-test.md`).
+  - **Was:** Welche Fassung der Produktseite der Besuch sieht: `a` = wie bisher, `b` = mit der Zeile „Ab 79,00 € versandkostenfrei · Lieferung in 2–4 Werktagen“.
+  - **Woher:** Die Website lost die Fassung zusammen mit der Sitzungsnummer aus (50 : 50) und schickt sie bei **jedem** Ereignis des Besuchs mit. Darum gilt sie für alle sieben Ereignisse; die Prüfregel „Welches Ereignis füllt welche Spalten?“ bleibt unverändert.
+  - **Warum darf sie leer sein?** Alte Ereignisse von vor dem Test haben keine Fassung, und nach dem Test bleibt die Spalte wieder leer. Ausgewertet werden nur Ereignisse mit Fassung.
+  - **Kein neues Ereignis**, kein Verweis auf eine andere Tabelle, kein neuer Speicher im Browser (die Fassung steht mit im Eintrag `alma-pure-sitzung`).
+  - **Personenbezug:** `a` oder `b` sagt nichts über eine Person. Die Tabelle bleibt „pseudonym“ wie bisher.
+  - **Nicht von der Datenbank erzwungen:** dass alle Ereignisse eines Besuchs dieselbe Fassung haben. Das kann eine einfache Prüfregel nicht prüfen (sie sieht immer nur eine Zeile). Stattdessen zählt die Auswertung solche Besuche als „uneinheitlich“ und lässt sie weg (siehe `ab_test_auswerten()`).
 
 - **`wert_cent` immer ohne Versand** (entschieden am 04.12.2026): Die Versandkosten stehen erst fest, wenn der Warenkorb vollständig ist (ab 79,00 € entfallen sie). Ohne Versand bedeutet `wert_cent` bei jedem Ereignis dasselbe, nämlich den Wert der Produkte, und die Zahlen lassen sich vom Warenkorb bis zur Bestellung vergleichen. So zählt auch Google Analytics. Den Versand einer Bestellung zeigt die Verwaltung (`bestellungen.versand_cent`).
 
@@ -219,6 +228,27 @@ Rechnet aus allen gespeicherten Ereignissen (also höchstens den letzten 30 Tage
 - Heraus kommen **nur Summen**, keine Sitzungsnummern und keine einzelnen Einträge.
 - **Nur für den Admin**, doppelt geschützt: Die Funktion prüft als Erstes `ist_admin()` und bricht sonst mit „Nur für Admins.“ ab. Außerdem läuft sie mit den Rechten der aufrufenden Person (`security invoker`, keine erweiterten Rechte): Auch ohne die Prüfung sähe ein Nicht-Admin wegen RLS nur leere Zahlen.
 - Aufrufen dürfen nur Angemeldete (`grant execute … to authenticated`), Besucher (`anon`) nicht. Supabase gibt neuen Funktionen sonst automatisch Rechte für Besucher; darum vorher `revoke all … from public, anon, authenticated`.
+
+### Funktion `ab_test_auswerten()` (neu 07.12.2026, A/B-Test, nur für den Admin)
+
+Rechnet die Kennzahlen aus `ab-test.md`, Abschnitte 5 bis 8, **je Variante**. Berücksichtigt werden nur Ereignisse mit `variante`. Die Website (neue Karte „A/B-Test“ in `verwaltung.html`) zeigt das Ergebnis nur an. `statistik_auswerten()` bleibt unverändert und zählt weiter alle Ereignisse.
+
+| Angabe im Ergebnis | Rechnung |
+|---|---|
+| `von`, `bis` | erster und letzter Zeitpunkt mit Variante |
+| `sitzungen_a`, `sitzungen_b`, `anteil_b` | Besuche je Variante und Anteil von B an allen (Prüfung der Zuteilung, Soll: etwa 50 %) |
+| `uneinheitlich` | Besuche mit Ereignissen aus **beiden** Varianten (Soll: 0); werden nirgends mitgezählt |
+| je Variante `produktbesuche` | Besuche mit `view_item` (Grundlage der Quoten) |
+| je Variante `warenkorb_quote` | **Hauptkennzahl:** Besuche mit `view_item` und `add_to_cart` ÷ Besuche mit `view_item` (%) |
+| je Variante `bestellquote` | **Leitplanke 1:** Besuche mit `view_item` und `purchase` ÷ Besuche mit `view_item` (%) |
+| je Variante `entfernen_quote` | **Leitplanke 2:** Besuche mit `add_to_cart` und `remove_from_cart` ÷ Besuche mit `add_to_cart` (%) |
+| je Variante `bestellungen`, `warenwert_cent` | Nebenkennzahl: Anzahl `purchase` in Besuchen mit `view_item`, dazu Summe ihrer `wert_cent` ÷ ihre Anzahl (Ø Warenwert, ohne Versand, auf ganze Cent gerundet) |
+| `unterschied`, `intervall_unten`, `intervall_oben` | Warenkorb-Quote B minus A in Prozentpunkten, dazu das 95-%-Vertrauensintervall: Unterschied ± 1,96 × Standardfehler, Standardfehler = √(pA·(1−pA)/nA + pB·(1−pB)/nB) |
+
+- Prozent und Prozentpunkte mit einer Nachkommastelle; ist eine Grundlage 0, bleibt der Wert **leer**.
+- Das Vertrauensintervall ist eine Näherung. Bei wenigen Besuchen (unter etwa 30 je Variante) ist es ungenau; die Karte sagt das dazu.
+- Heraus kommen **nur Summen**, keine Sitzungsnummern und keine einzelnen Einträge.
+- **Schutz wie bei `statistik_auswerten()`:** erst `ist_admin()` prüfen, `security invoker`, `revoke all … from public, anon, authenticated`, dann nur `grant execute … to authenticated`.
 
 ## Bewusste Ausnahmen (Denormalisierung)
 
@@ -340,6 +370,7 @@ erDiagram
         integer menge
         integer wert_cent
         integer anzahl_artikel
+        text variante "a oder b, darf leer sein"
     }
 ```
 
@@ -459,16 +490,17 @@ Rechnungs- und Lieferadresse bei 1001 bis 1003 wie im Kundenprofil zum Zeitpunkt
 
 ### ereignisse (eine erfundene Test-Sitzung)
 
-| id | zeitpunkt | ereignis | seite | sitzung | produkt_id | menge | wert_cent | anzahl_artikel |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 04.12.2026, 10:00 | page_view | /produkte.html | 6f1c…e2a9 | – | – | – | – |
-| 2 | 04.12.2026, 10:00 | view_item | /produkt.html | 6f1c…e2a9 | 5 | – | 2990 | – |
-| 3 | 04.12.2026, 10:00 | add_to_cart | /produkt.html | 6f1c…e2a9 | 5 | 1 | 2990 | – |
-| 4 | 04.12.2026, 10:00 | view_cart | /warenkorb.html | 6f1c…e2a9 | – | – | 2990 | 1 |
-| 5 | 04.12.2026, 10:00 | purchase | /kasse.html | 6f1c…e2a9 | – | – | 2990 | 1 |
+| id | zeitpunkt | ereignis | seite | sitzung | produkt_id | menge | wert_cent | anzahl_artikel | variante |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 04.12.2026, 10:00 | page_view | /produkte.html | 6f1c…e2a9 | – | – | – | – | b |
+| 2 | 04.12.2026, 10:00 | view_item | /produkt.html | 6f1c…e2a9 | 5 | – | 2990 | – | b |
+| 3 | 04.12.2026, 10:00 | add_to_cart | /produkt.html | 6f1c…e2a9 | 5 | 1 | 2990 | – | b |
+| 4 | 04.12.2026, 10:00 | view_cart | /warenkorb.html | 6f1c…e2a9 | – | – | 2990 | 1 | b |
+| 5 | 04.12.2026, 10:00 | purchase | /kasse.html | 6f1c…e2a9 | – | – | 2990 | 1 | b |
 
 Nachgerechnet: Augenpflege 1 × 2990 Cent = Warenwert 2990, vom Warenkorb bis zur Bestellung gleich. Die 490 Cent Versand zählen nicht mit. (Welche Bestellung das war, steht absichtlich nirgends.)
 `page_view` gibt es auf jeder Seite; hier ist zur Übersicht nur der erste gezeigt. Alle Zeiten stehen auf der vollen Stunde, weil die Datenbank sie abrundet.
+Alle Einträge des Besuchs tragen dieselbe Fassung (`b`): Der Besuch hat die Produktseite mit dem Versandvorteil gesehen. Vor dem A/B-Test wäre `variante` leer.
 
 ## Bewusst weggelassen
 
@@ -491,6 +523,7 @@ Nachgerechnet: Augenpflege 1 × 2990 Cent = Warenwert 2990, vom Warenkorb bis zu
 10. ~~**Statistik, Missbrauchsschutz:** Reichen erlaubte Namen und Höchstwerte?~~ → entschieden nach der Angreifer-Prüfung: strenge Zeichenregeln für `seite` und `sitzung`, Zeit auf die volle Stunde, Tagesgrenze 10 000 (siehe `ereignisse`). Mehr Schutz ginge nur mit eigenem Server.
 11. ~~**Statistik, Löschen nach 30 Tagen:** Erlaubt der Supabase-Tarif einen Datenbank-Job?~~ → ja, Supabase Cron (`pg_cron`) gibt es auch im kostenlosen Tarif; Job läuft stündlich (siehe `ereignisse`).
 12. **Statistik, Bonus-Ereignis:** Welche zusätzliche Zählung kommt dazu (z. B. Beginn der Kasse)? Erst hier eintragen, dann Prüfregel erweitern (Schritt 12).
+13. ~~**A/B-Test:** Neue Spalte `ereignisse.variante` und Funktion `ab_test_auswerten()`?~~ → freigegeben am 07.12.2026, umgesetzt in `supabase/schema.sql` (Test: `supabase/test_ab_test.sql`).
 
 ### Erledigt (03.12.2026)
 
