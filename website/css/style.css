@@ -153,6 +153,12 @@ html { scroll-padding-top: 8rem; }
 .kategorie { font-size: 1rem; color: var(--salbei-dunkel); letter-spacing: .05em; text-transform: uppercase; }
 .preis { font-weight: bold; margin: .4rem 0 1rem; }
 .preis .grundpreis { display: block; font-weight: normal; font-size: 1rem; }   /* Grundpreis in eigener Zeile */
+/* Produktkarten: klarere Abstufung, ohne etwas zu vergrößern (nichts unter 16 px).
+   Name (20 px) bleibt die größte Schrift; Kategorie in normaler Schreibweise statt Großbuchstaben;
+   Preis 16 px fett; Größe und Grundpreis in hellerem Grau (#666666 auf Creme: Kontrast etwa 5,3 : 1, nötig 4,5 : 1). */
+.karte .kategorie { text-transform: none; letter-spacing: 0; }
+.karte .preis { font-size: 1rem; }
+.karte .preis span { color: #666666; }
 .karte .button { text-align: center; padding: .6rem 1rem; }
 /* Zwei Buttons untereinander, immer am unteren Rand der Karte */
 .karte-aktionen { margin-top: auto; display: flex; flex-direction: column; gap: .5rem; }
@@ -186,9 +192,10 @@ footer.seitenfuss a { color: var(--creme); }
 footer.seitenfuss .logo { color: var(--salbei-hell); }
 footer.seitenfuss ul { list-style: none; }
 footer.seitenfuss li { margin-bottom: .4rem; }
-/* kleine Kreise vor den Fußzeilen-Links */
-footer.seitenfuss ul li { padding-left: 1.1rem; position: relative; }
-footer.seitenfuss ul li::before { content: ""; position: absolute; left: 0; top: .6em; width: .45rem; height: .45rem; border: 1.500px solid var(--creme); border-radius: 50%; }
+/* kleine Blätter vor den Fußzeilen-Links (dasselbe Blatt wie in den Listen, hier in Creme, nur Dekoration) */
+footer.seitenfuss ul li { padding-left: 1.4rem; position: relative; }
+footer.seitenfuss ul li::before { content: ""; position: absolute; left: 0; top: .45em; width: .8rem; height: .8rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23faf6f0' d='M20 3C10 3 4 8 4 15c0 1.6.4 3 1 4.2C7 15 10 12 14 10c-3 2.500-5.500 5.500-7 9.200 1.200.5 2.500.8 4 .8 7 0 9-7 9-17z'/%3E%3C/svg%3E") no-repeat center / contain; }
 .fuss-demo { border-top: 1px solid rgba(250,246,240,.3); padding-top: 1.25rem; }
 
 /* ===== 10. NEU: Seite "Unsere Philosophie" ===== */
