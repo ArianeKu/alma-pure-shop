@@ -46,7 +46,8 @@ const SITZUNG_PAUSE_MS = 30 * 60 * 1000;
 
 // Läuft gerade ein A/B-Test? Nach dem Test auf false stellen: Dann sehen alle
 // wieder Fassung "a", und es wird keine Fassung mehr mitgeschickt.
-const AB_TEST_AKTIV = true;
+// Test "Versandvorteil am Button" am 08.12.2026 beendet: Fassung A bleibt (Ergebnis in ab-test.md).
+const AB_TEST_AKTIV = false;
 
 // Dieselben Regeln, die auch die Datenbank prüft (supabase/schema.sql)
 const SEITE_MUSTER = /^\/[A-Za-z0-9._\/-]*$/;

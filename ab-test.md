@@ -1,6 +1,6 @@
 # A/B-Test: Versandvorteil am Button (Alma Pure, DemoShop)
 
-Stand: 07.12.2026 · Status: gestartet am 07.12.2026, läuft bis 20.12.2026 · Grundlage: Kursunterlagen (Folien 8 bis 18), implementierungsplan.md (Statistik mit Einwilligung), CLAUDE.md des Projekts
+Stand: 08.12.2026 · Status: gestartet am 07.12.2026, geplant bis 20.12.2026, **vorzeitig beendet am 08.12.2026 um 15:40 Uhr** (Präsentationstermin, siehe Testprotokoll) · Grundlage: Kursunterlagen (Folien 8 bis 18), implementierungsplan.md (Statistik mit Einwilligung), CLAUDE.md des Projekts
 
 > Hinweis: Dies ist ein Demo-Shop mit erfundenen Testdaten. Die Besucherzahlen reichen für ein belastbares Ergebnis nicht aus (siehe Abschnitt 6). Der Test zeigt den vollständigen Ablauf, die Aussagekraft ist begrenzt.
 
@@ -139,12 +139,36 @@ Grundlage jeder Quote: **Sitzungen mit view_item** in der jeweiligen Variante (a
 | 07.12.2026 | **Tag-1-Prüfung online bestanden** (GitHub Pages, als Besucherin ohne Anmeldung): Veröffentlichung erfolgreich, Banner Version 2 erscheint, nach „Alle akzeptieren“ beide Fassungen ausgelost (A und B), B zeigt die Zeile direkt unter dem Button, page_view, view_item und add_to_cart kommen mit der richtigen Fassung in `ereignisse` an, keine Fehler in der Konsole. Test-Browser danach auf „Alles ablehnen“ gestellt |
 | 08.12.2026 | **Änderung am Shop während des Tests:** freiwilliges Feld „Geburtsdatum“ aus der Kasse entfernt (Datenminimierung), Satz dazu in `datenschutz.html` gestrichen, Hinweis über dem Kassenformular lautet jetzt „Bitte füllen Sie alle Felder aus.“ (es gibt dort kein freiwilliges Feld mehr). Betrifft nur die Kasse, also erst den Schritt **nach** der Messung auf der Produktseite, und gilt für A und B gleich. Produktseite, Preise, Texte am Button und Versandgrenze unverändert. Erwartete Wirkung auf die Hauptkennzahl: keine |
 | 07.12.2026, ca. 15:40 Uhr | **Testdaten gelöscht, Test läuft.** Alle 64 Einträge in `ereignisse` im SQL Editor gelöscht (`delete from public.ereignisse;`), Prüfung danach: 0 Einträge, beide Karten in der Verwaltung leer. Gezählt wird ab jetzt |
-| 09.12.2026 | Prüfung Tag 3 (Zuteilung, Leitplanken): _offen_ |
-| 13.12.2026 | Prüfung Tag 7 (Zuteilung, Leitplanken): _offen_ |
-| 16.12.2026 | Prüfung Tag 10 (Zuteilung, Leitplanken): _offen_ |
-| 20.12.2026 | **Letzter Testtag** (14 Tage: 07.12. bis 20.12.2026) |
-| 21.12.2026 | **Auswertung** und Ergebnis in Abschnitt 11 eintragen, danach `AB_TEST_AKTIV = false` oder Fassung B fest übernehmen. Spätestens am 05.01.2027, denn ab 06.01.2027 löscht der Lösch-Job die ersten Testtage |
+| 08.12.2026, 15:40 Uhr | **Test vorzeitig beendet.** Grund: Termin der Abschlusspräsentation; die Website soll vorher mit allen Änderungen auf main veröffentlicht und an andere weitergegeben werden. Die Entscheidung fiel **ohne Blick auf die Ergebnisse** (Karte „A/B-Test“ seit dem Start nicht geöffnet, am 08.12.2026 von der Projektverantwortlichen bestätigt), also nicht, weil eine Fassung vorne lag. Gezählt wird für die Auswertung nur bis zu diesem Zeitpunkt. Die Entscheidungsregel (Abschnitt 8) bleibt **unverändert**. **Folgen:** Laufzeit nur gut 1 Tag statt 14 Tagen, nicht jeder Wochentag kommt vor, sehr kleine Stichprobe. Erwartet wird deshalb „kein Nachweis eines Unterschieds“; das Ergebnis ist ein Lern-Ergebnis, kein Beweis |
+| ~~09.12., 13.12., 16.12.2026~~ | Prüfungen Tag 3, 7 und 10: _entfallen (Test vorzeitig beendet)_ |
+| ~~20.12.2026~~ | ~~Letzter Testtag (14 Tage: 07.12. bis 20.12.2026)~~: _ersetzt durch das vorzeitige Ende am 08.12.2026_ |
+| 08.12.2026 | **Auswertung** in Abschnitt 11 eingetragen: kein Nachweis eines Unterschieds (je Fassung nur 1 Besuch mit Produktseite), Fassung A bleibt. `AB_TEST_AKTIV = false` gesetzt |
 
 ## 11. Ergebnis
 
-_Noch offen. Wird am letzten Testtag eingetragen: Sitzungen je Variante, Haupt- und Nebenkennzahl, Leitplanken, Vertrauensintervall, Entscheidung mit Begründung._
+Abgelesen am 08.12.2026 kurz nach dem Testende (15:40 Uhr) in `verwaltung.html`, Karte „A/B-Test“ (rechnet mit `ab_test_auswerten()`). Laufzeit: 07.12.2026, ca. 15:40 Uhr, bis 08.12.2026, 15:40 Uhr (vorzeitig beendet, siehe Testprotokoll).
+
+**Zuteilung:** 3 Besuche mit Fassung A, 3 Besuche mit Fassung B (Anteil B 50,0 %, Soll etwa 50 %). In Ordnung.
+
+| Kennzahl | Fassung A (wie bisher) | Fassung B (mit Versandvorteil) |
+|---|---|---|
+| Besuche mit Produktseite (Grundlage) | 1 | 1 |
+| **Warenkorb-Quote (Hauptkennzahl)** | 100,0 % (1 von 1) | 0,0 % (0 von 1) |
+| Bestellquote (Leitplanke 1) | 100,0 % (1 von 1) | 0,0 % (0 von 1) |
+| Wieder entfernt (Leitplanke 2) | 33,3 % (1 von 3) | – (kein Besuch mit Warenkorb) |
+| Ø Warenwert je Bestellung (nur beobachten) | 174,79 € (1 Bestellung) | – |
+
+*Hinweis zu Leitplanke 2:* Grundlage sind alle Besuche mit „In den Warenkorb“, auch über die Produktkarten auf der Übersichtsseite ohne Besuch der Produktseite. Deshalb 3 Besuche, obwohl nur 1 Besuch die Produktseite sah.
+
+**Hauptkennzahl:** Unterschied B minus A: −100,0 Prozentpunkte. Die Karte zeigt als 95-%-Vertrauensintervall −100,0 bis −100,0 Prozentpunkte und den Text „B nachweislich schlechter“.
+
+**Einordnung (wichtig):** Diese Aussage ist **nicht belastbar**. Je Fassung gab es nur **einen** Besuch mit Produktseite. Die Rechenformel für das Intervall (Normalverteilungs-Näherung) setzt viele Besuche voraus. Bei 1 von 1 und 0 von 1 ist die geschätzte Streuung null, das Intervall schrumpft auf einen Punkt und täuscht Sicherheit vor. Die Karte warnt selbst: „Unter 30 Produktbesuchen je Fassung ist das Intervall nur grob.“ Nötig gewesen wären rund 1 100 Produktbesuche je Fassung (Abschnitt 6). Zwei Besuche sagen nichts darüber, ob der Hinweis wirkt.
+
+**Entscheidung (nach der vorab festgelegten Regel, Abschnitt 8):** Das Intervall liegt nicht ganz über 0, also wird B **nicht** übernommen. **Fassung A bleibt.** Festgehalten wird: **„kein Nachweis eines Unterschieds“**, weil die Stichprobe viel zu klein ist. Ausdrücklich **nicht** „B ist schlechter“.
+
+**Umsetzung:** `AB_TEST_AKTIV = false` in `js/tracking.js` (08.12.2026). Ab der Veröffentlichung sehen alle Fassung A, neue Ereignisse haben keine Fassung mehr. Ereignisse zwischen Testende und Veröffentlichung tragen noch eine Fassung. Die Karte in der Verwaltung kann deshalb später leicht andere Zahlen zeigen; gültig ist das Ergebnis hier. Die Ereignisse werden nach 30 Tagen automatisch gelöscht.
+
+**Lehren für die Präsentation:**
+1. Der ganze Ablauf funktioniert: Hypothese, Zuteilung, Messung, Auswertung in der Datenbank, Entscheidungsregel, Protokoll.
+2. Ohne genug Besuche ist jedes Ergebnis Zufall. Eine Zahl wie „−100 Prozentpunkte“ wirkt eindeutig, beruht hier aber auf zwei Besuchen.
+3. Verbesserung für einen nächsten Test: Bei kleinen Zahlen sollte die Karte statt „nachweislich“ nur „zu wenige Daten“ anzeigen, oder eine Rechenformel nutzen, die auch bei kleinen Zahlen funktioniert (z. B. Wilson-Intervall).

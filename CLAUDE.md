@@ -111,6 +111,8 @@
     Ereignisse dann gelöscht werden; das Ergebnis sofort in ab-test.md festhalten.
   - Die Datenbank rechnet (Funktion ab_test_auswerten), JavaScript zeigt nur an (textContent).
   - Test beenden: AB_TEST_AKTIV in js/tracking.js auf false setzen oder Fassung B fest übernehmen.
+  - Stand: Test "Versandvorteil am Button" am 08.12.2026 vorzeitig beendet (Präsentationstermin),
+    kein Nachweis eines Unterschieds, Fassung A bleibt, AB_TEST_AKTIV = false. Derzeit läuft kein Test.
 - SQL in Supabase: Nach jedem Lauf im SQL Editor mit einer kurzen Prüfabfrage nachsehen, ob die
   Änderung wirklich in der Datenbank angekommen ist (Spalte, Regel, Funktion). Eine fehlende
   Fehlermeldung allein ist kein Beweis.
