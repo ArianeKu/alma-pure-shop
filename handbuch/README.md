@@ -38,6 +38,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 17 | [Bestellen als Gast (Tag 49, Bonus)](17_bestellen_als_gast.md) | Bestellungen in der Datenbank, Funktion `bestellung_anlegen`, Test im SQL Editor, Spalte „Bestellt als“ |
 | 18 | [Statistik mit Einwilligung (Tag 50)](18_statistik.md) | Einwilligungsbanner, sieben Ereignisse (eines als Bonus), Tabelle `ereignisse`, Funktion `statistik_auswerten`, Karte „Statistik“ |
 | 19 | [A/B-Test: Versandvorteil am Button](19_ab_test.md) | Hypothese, Kennzahlen und Leitplanken, Stichprobe, Zuteilung je Besuch, Spalte `variante`, Funktion `ab_test_auswerten`, Karte „A/B-Test“ |
+| 20 | [Sicherheitsregeln für Claude Code](20_sicherheitsregeln_claude_code.md) | `.claude/settings.json`, deny / ask / allow, Gegenprobe |
 
 ## Ablauf auf einen Blick
 
@@ -72,6 +73,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 04.12.2026 | Statistik mit Einwilligung: Banner, Ereignisse, Datenschutzseite, Karte „Statistik“ für Admins |
 | 04.12.2026 | Skript-Reihenfolge korrigiert, Bonus-Ereignis „Kasse geöffnet“ |
 | 07.12.2026 | A/B-Test „Versandvorteil am Button“ vorbereitet (Konzept, Banner Version 2, Karte „A/B-Test“) |
+| 08.12.2026 | Sicherheitsregeln für Claude Code, Geburtsdatum aus der Kasse entfernt, Aufräumen |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

@@ -57,6 +57,10 @@
   - bilder/ (fertige Bilder, Produktbilder in bilder/produkte/), fonts/ (lokale Schriften, Quellen in fonts/QUELLEN.txt)
   - Sicherung des ursprünglichen Entwurfs: sicherung/index_entwurf.html (nicht verändern).
   - Im Projektordner: .gitignore (was Git nicht sichert), CLAUDE.md (diese Regeln),
+    .claude/ (launch.json = lokale Vorschau; settings.json = Sicherheitsregeln für Claude Code:
+    deny = verboten (.env lesen/ändern, sicherung/ ändern, git push --force, git reset --hard),
+    ask = immer nachfragen (git commit, push, merge), allow = ohne Nachfrage (git status, diff, log);
+    nur nach Absprache mit mir ändern; settings.local.json = private Erlaubnisse, NICHT im Repository),
     bildliste.md (interne Bildliste), bilder-original/ (Originale und Lizenz-PDFs, NICHT im Repository),
     handbuch/ (Schritt-für-Schritt-Handbuch zum Projekt; nach größeren Änderungen das passende Kapitel ergänzen),
     datenmodell.md (Bauplan der Datenbank: Tabellen, Schlüssel, ER-Diagramm, offene Fragen),

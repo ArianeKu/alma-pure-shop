@@ -132,7 +132,8 @@ if (antwort.error) throw antwort.error;
   unserer Funktion (Code `P0001`) werden direkt angezeigt, z. B. „Bitte wählen Sie je Produkt eine
   Menge von 1 bis 10.“
 - **Doppelklick:** Während gesendet wird, ist der Button gesperrt („Bestellung wird gesendet …“).
-- Das **Geburtsdatum** wird nicht mitgeschickt (Datenminimierung).
+- Das **Geburtsdatum** wird nicht mitgeschickt (Datenminimierung). Seit 08.12.2026 fragt die Kasse
+  es gar nicht mehr ab.
 - Die Texte auf Kasse und Warenkorb sagen jetzt ehrlich: „Es wird nichts verschickt und nichts
   bezahlt. Ihre Bestellung wird als Testbestellung gespeichert, bitte verwenden Sie deshalb nur
   erfundene Angaben.“

@@ -1,6 +1,6 @@
 # 19. A/B-Test: Versandvorteil am Button
 
-[← Statistik mit Einwilligung](18_statistik.md) · [Übersicht](README.md)
+[← Statistik mit Einwilligung](18_statistik.md) · [Übersicht](README.md) · [Sicherheitsregeln →](20_sicherheitsregeln_claude_code.md)
 
 ## Die Idee
 
@@ -228,4 +228,4 @@ Wie immer: Die Datenbank rechnet, JavaScript schreibt nur mit `textContent`.
 - Warum hätte der Fehler mit der fehlenden Spalte im Shop niemand bemerkt, und wie haben wir ihn
   trotzdem gefunden?
 
-[← Statistik mit Einwilligung](18_statistik.md) · [Übersicht](README.md)
+[← Statistik mit Einwilligung](18_statistik.md) · [Übersicht](README.md) · [Sicherheitsregeln →](20_sicherheitsregeln_claude_code.md)

@@ -58,23 +58,12 @@ function nurWennSichtbar(pruefe) {
     return pruefe(wert, feld);
   };
 }
-const heute = new Date().toISOString().slice(0, 10);   // z. B. "2026-12-01"
-document.getElementById("geburtsdatum").max = heute;    // Kalender bietet keine Zukunft an
-
 const regeln = [
   { id: "vorname",  pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Vornamen ein."; } },
   { id: "nachname", pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Nachnamen ein."; } },
   { id: "email", pruefe: function (wert) {
       if (!wert) return "Bitte geben Sie Ihre E-Mail-Adresse ein.";
       if (!istEmail(wert)) return "Bitte prüfen Sie die E-Mail-Adresse, z. B. name@example.com.";
-      return "";
-    } },
-  { id: "geburtsdatum", pruefe: function (wert, feld) {
-      // Freiwillig: leer ist in Ordnung. Nur ein halb ausgefülltes oder unmögliches Datum melden.
-      if (feld.validity.badInput) return "Bitte geben Sie ein vollständiges Datum ein oder lassen Sie das Feld leer.";
-      if (!wert) return "";
-      if (wert > heute) return "Das Geburtsdatum darf nicht in der Zukunft liegen.";
-      if (wert < "1900-01-01") return "Bitte prüfen Sie das Jahr.";
       return "";
     } },
   // Rechnungsadresse: Pflicht. Ohne Adresse lässt sich keine Bestellung abschließen.
@@ -110,7 +99,7 @@ const regeln = [
 //      Wir schicken KEINE Preise und KEINE Kundennummer mit (siehe datenmodell.md).
 //   3a. Klappt es: Warenkorb leeren, Bestätigung mit der echten Bestellnummer zeigen.
 //   3b. Klappt es nicht: Meldung unter dem Button, Warenkorb und Angaben bleiben erhalten.
-// Das Geburtsdatum wird NICHT mitgeschickt (Datenminimierung).
+// Ein Geburtsdatum wird gar nicht erst abgefragt (Datenminimierung, entfernt am 08.12.2026).
 
 // Die Zahlungsart heißt im Formular anders als in der Datenbank
 const ZAHLUNGSARTEN = {
@@ -155,7 +144,6 @@ async function bestellen() {
     zahlungText: wertVon(document.getElementById("zahlung-gruppe")),   // z. B. "Rechnung"
     land: formular.land.value,
     lieferLand: document.getElementById("liefer-land").value,
-    geburtsdatum: wertVon(formular.geburtsdatum),
     anzahl: anzahlImWarenkorb()
   };
 
@@ -244,8 +232,7 @@ function zeigeBestaetigung(angaben, ergebnis) {
           ${schuetzeText(l.strasse)} ${schuetzeText(l.hausnummer)}<br>
           ${schuetzeText(l.plz)} ${schuetzeText(l.ort)}<br>
           ${schuetzeText(angaben.lieferLand)}</p>` : ""}
-        <p>E-Mail: ${schuetzeText(angaben.email)}
-          ${angaben.geburtsdatum ? "<br>Geburtsdatum: " + schuetzeText(angaben.geburtsdatum.split("-").reverse().join(".")) + " (nicht gespeichert)" : ""}</p>
+        <p>E-Mail: ${schuetzeText(angaben.email)}</p>
       </div>
       ${nutzerId
         ? '<p class="erfolg-text" id="konto-speicher-hinweis" role="status">Ihr Name und Ihre Adresse werden in Ihrem Kundenkonto gespeichert …</p>'
@@ -323,7 +310,6 @@ document.getElementById("beispieldaten").addEventListener("click", function () {
   formular.vorname.value = "Erika";
   formular.nachname.value = "Musterfrau";
   formular.email.value = "erika.musterfrau@example.com";
-  formular.geburtsdatum.value = "1978-05-14";
   formular.strasse.value = "Musterstraße";
   formular.hausnummer.value = "12";
   formular.plz.value = "12345";

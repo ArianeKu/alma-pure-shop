@@ -120,7 +120,7 @@ Stand: 07.12.2026 (neu: Spalte `variante` für den A/B-Test, abgestimmt) · Tag 
 - **Rechnung und Lieferung:** Ohne abweichende Lieferadresse stehen in `rechnung_…` und `liefer_…` dieselben Angaben. Beide Adressen sind Kopien beim Kauf (siehe „Bewusste Ausnahmen“).
 - **Längenregel:** Alle Namen und Adressfelder höchstens 100 Zeichen (Prüfregel in der Tabelle und in der Funktion).
 - **Versandregel:** 4,90 € pro Bestellung, ab 79,00 € Warenwert versandkostenfrei. Sie steht jetzt an **zwei** Stellen: in `js/warenkorb.js` (nur zur Anzeige) und in der Funktion `bestellung_anlegen` (maßgeblich, rechnet die gespeicherte Summe). Bei einer Änderung beide anpassen.
-- **Nicht** gespeichert: Geburtsdatum aus der Kasse (Datenminimierung), Zahlungsdaten.
+- **Nicht** gespeichert: Zahlungsdaten. Ein Geburtsdatum fragt die Kasse seit 08.12.2026 gar nicht mehr ab (Datenminimierung).
 
 ### Funktion `bestellung_anlegen` (die einzige Tür für Bestellungen)
 
@@ -511,7 +511,7 @@ Alle Einträge des Besuchs tragen dieselbe Fassung (`b`): Der Besuch hat die Pro
 
 ## Offene Fragen
 
-1. **Geburtsdatum in der Kasse:** Das freiwillige Feld in `kasse.html` passt nicht zur Datenminimierung. Es wird nicht gespeichert (auch nicht in Bestellungen). Ganz entfernen?
+1. ~~**Geburtsdatum in der Kasse:** Das freiwillige Feld in `kasse.html` passt nicht zur Datenminimierung. Ganz entfernen?~~ → entschieden am 08.12.2026: Feld entfernt (`kasse.html`, `js/kasse.js`, Satz in `datenschutz.html`). An der Datenbank ändert sich nichts, es wurde nie gespeichert.
 2. **Kunde möchte sein Konto löschen:** Löschen ist verhindert, solange Bestellungen existieren. Wie lange müssen Bestellungen aufbewahrt werden, und was passiert danach? Das gilt jetzt auch für **Gastbestellungen** mit Namen, Adresse und E-Mail. (Im echten Shop mit der Steuerberatung und der Datenschutzerklärung klären.)
 3. ~~Bestellen über die Website~~ → geplant als Funktion `bestellung_anlegen` (siehe oben).
 4. **Status ändern durch den Admin** (z. B. „versendet“): stand früher in der Matrix, ist aber noch nicht umgesetzt.

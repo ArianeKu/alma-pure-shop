@@ -73,13 +73,16 @@ Auf dem Handy steht die Übersicht oben, das Formular darunter.
 
 | Bereich | Felder |
 |---|---|
-| Ihre Kontaktdaten | Vorname, Nachname, E-Mail-Adresse, Geburtsdatum (**freiwillig**) |
+| Ihre Kontaktdaten | Vorname, Nachname, E-Mail-Adresse |
 | Lieferadresse | Straße und Hausnummer, Postleitzahl, Ort, Land (nur Deutschland) |
 | Zahlungsart | Rechnung oder Vorkasse (nur zur Anschauung) |
 
 **Warum nur diese Felder?** Datensparsamkeit (DSGVO): Man fragt nur ab, was für die Lieferung
-nötig ist. Das Geburtsdatum ist deshalb freiwillig, die Bestellung klappt auch ohne.
-Für Hautpflege ist gesetzlich keine Altersprüfung vorgeschrieben.
+nötig ist. Für Hautpflege ist gesetzlich keine Altersprüfung vorgeschrieben.
+
+**Nachtrag 08.12.2026:** Anfangs gab es noch ein freiwilliges Feld „Geburtsdatum“. Es wurde nie
+gespeichert und für nichts gebraucht. Konsequent nach dem Grundsatz „nur abfragen, was nötig ist“
+wurde es deshalb ganz entfernt (offene Frage 1 in `datenmodell.md`).
 
 **Was passiert beim Abschicken?**
 
