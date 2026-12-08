@@ -201,6 +201,9 @@ footer.seitenfuss ul li::before { content: ""; position: absolute; left: 0; top:
 /* ===== 10. NEU: Seite "Unsere Philosophie" ===== */
 .seiten-kopf { background: var(--salbei-hell); padding: 4.5rem 0; text-align: center; }
 .seiten-kopf .einleitung { font-size: 1.2rem; max-width: 40rem; margin: 1.2rem auto 0; }
+/* Fehlerseite (404.html): zwei Buttons nebeneinander, auf dem Handy untereinander */
+.fehler-aktionen { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin: 2rem 0 1.5rem; }
+.fehler-kontakt { margin-bottom: 0; }
 
 /* Schmale Textspalte: angenehm zu lesen */
 .textspalte { max-width: 44rem; margin: 0 auto; }

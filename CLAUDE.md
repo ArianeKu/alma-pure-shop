@@ -13,7 +13,8 @@
 - Aktuelle Struktur (alles im Ordner website/):
   - Seiten: index.html (Startseite), produkte.html, produkt.html, warenkorb.html,
     kasse.html (Kundenangaben und Demo-Bestellung), kontakt.html (Kontaktformular, im Fuß verlinkt),
-    philosophie.html
+    philosophie.html, 404.html (Fehlerseite "Seite nicht gefunden"; GitHub Pages zeigt sie
+    automatisch; lädt bewusst KEIN tracking.js, weil der vertippte Pfad nicht gezählt werden darf)
   - Kundenkonto (Supabase Auth): registrieren.html, anmelden.html, konto.html ("Mein Konto":
     Name und E-Mail, Adresse ändern, abmelden). Im Menü jeder Seite "Anmelden" bzw. "Mein Konto".
   - Verwaltung (nur Admins, profiles.rolle = 'admin'): verwaltung.html (Statistik mit Kennzahlen,
