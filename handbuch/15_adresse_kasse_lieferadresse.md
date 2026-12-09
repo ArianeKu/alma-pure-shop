@@ -9,7 +9,7 @@ Jetzt arbeiten Registrierung, Kundenkonto und Kasse zusammen:
 
 | Wo | Was ist neu? |
 |---|---|
-| Registrierung | Adresse **freiwillig** angeben, mit Hinweis „Spätestens bei Ihrer ersten Bestellung benötigen wir Ihre Adresse.“ |
+| Registrierung | Adresse **freiwillig** angeben, mit Hinweis „Spätestens bei deiner ersten Bestellung benötigen wir deine Adresse.“ |
 | Kasse, angemeldet | Name, E-Mail und Adresse werden **automatisch eingetragen** |
 | Kasse, nach der Bestellung | Name und Rechnungsadresse werden **im Konto gespeichert**, beim nächsten Mal ist alles ausgefüllt |
 | Kasse, als Gast | alle Felder leer, es wird **nichts** gespeichert |
@@ -33,7 +33,7 @@ Straße, Hausnummer, PLZ und Ort schon. Neu sind nur Regeln:
 
 ## Schritt A: Freiwillige Adresse bei der Registrierung
 
-- `registrieren.html`: neuer Block „Ihre Adresse (freiwillig)“ mit Straße, Hausnummer, PLZ, Ort und
+- `registrieren.html`: neuer Block „Deine Adresse (freiwillig)“ mit Straße, Hausnummer, PLZ, Ort und
   Land (nur „Deutschland“). Die Felder haben **kein** `required`.
 - `js/registrieren.js`: Leere Adressfelder sind in Ordnung. Geprüft wird nur, was ausgefüllt ist
   (z. B. PLZ genau 5 Ziffern). Die Adresse geht wie der Name in den Registrierungsangaben mit.
@@ -50,7 +50,7 @@ Ein gemeinsames Feld müsste man beim Speichern auseinandernehmen, das geht leic
 `js/kasse.js` fragt beim Öffnen der Kasse den Login-Dienst: Gibt es eine Anmeldung?
 
 ```
-nicht angemeldet → "Sie bestellen als Gast", alle Felder leer
+nicht angemeldet → "Du bestellst als Gast", alle Felder leer
 angemeldet       → Profil laden (nur das eigene, dafür sorgt RLS)
                     → Vorname, Nachname, Adresse aus profiles
                     → E-Mail vom Login-Dienst
@@ -59,12 +59,12 @@ angemeldet       → Profil laden (nur das eigene, dafür sorgt RLS)
 ```
 
 Die Adressfelder sind in der Kasse immer **Pflicht**. Fehlt etwas, erscheint eine freundliche
-Meldung, z. B. „Bitte geben Sie Ihre Straße ein. Ohne Adresse können wir Ihre Bestellung nicht
+Meldung, z. B. „Bitte gib deine Straße ein. Ohne Adresse können wir deine Bestellung nicht
 abschließen.“
 
 **Nach dem Abschicken** speichert die Kasse bei Angemeldeten Vorname, Nachname und Rechnungsadresse
 im Profil (dieselben Spalten, die man auch unter „Mein Konto“ ändern darf). Die Bestätigung sagt
-dann: „Ihr Name und Ihre Adresse sind in Ihrem Kundenkonto gespeichert.“
+dann: „Dein Name und deine Adresse sind in deinem Kundenkonto gespeichert.“
 
 Wichtig in `kasse.html`: `js/konto.js` wird jetzt **vor** `js/kasse.js` geladen, weil die Kasse die
 Verbindung zum Login-Dienst braucht.

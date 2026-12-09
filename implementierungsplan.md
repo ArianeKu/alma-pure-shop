@@ -63,7 +63,8 @@ Banner:
 - nichts vorausgewählt, kein Schließen-Kreuz, das als Zustimmung zählt
 - Information: Zweck (Statistik zur Shop-Verbesserung), Speicherdauer (30 Tage), wer Zugriff hat (nur Betreiber; Datenbank-Anbieter als Auftragsverarbeiter), Link zur Datenschutzseite
 - Barrierefrei: Kontrast, mindestens 16 px, per Tastatur bedienbar, auch bei 320 px Breite nutzbar
-- Ton: ruhig, respektvoll, Ansprache mit „Sie“
+- Ton: ruhig, respektvoll, Ansprache mit „du“ (bis 08.12.2026 mit „Sie“; der Bannertext wird
+  mit der Umstellung geändert, dann EINWILLIGUNG_VERSION erhöhen und Nachweis in Abschnitt 12)
 
 - **Entscheidung speichern:** im localStorage, nur Wert und Zeitpunkt, ohne Kennung (Schlüssel z. B. `alma-pure-einwilligung`).
 - **Widerruf:** Link „Datenschutz-Einstellungen“ in der Fußzeile jeder Seite öffnet den Banner wieder. Nach Widerruf oder Ablehnen wird nichts mehr gezählt und die Sitzungsnummer gelöscht.
@@ -198,7 +199,7 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 - **Schritt 7 (Auswertung), wichtig:** In Supabase bekommen neue Ansichten und Funktionen im Schema `public` automatisch Rechte für Besucher (`anon`). Eine einfache Ansicht über `ereignisse` umginge den Zeilen-Schutz und wäre für jeden lesbar. Darum: Ansicht nur mit `security_invoker = true` **oder** Funktion mit `security definer`, Admin-Prüfung über `ist_admin()` und `revoke … from public, anon` (wie bei den übrigen Funktionen). Werte im Statistik-Tab nur mit `textContent` anzeigen, nie als Link.
 - **Bewusst hingenommen:** Wer den öffentlichen Schlüssel hat, kann gültige, erfundene Ereignisse eintragen und so die Statistik verfälschen. Über die Produktnummer lässt sich herausfinden, welche Nummern es gibt (harmlos). Ein Admin, der vor dem Anmelden surft, wird mitgezählt; deshalb vor dem Start die Testdaten löschen (Schritt 10).
 
-## 12. Nachweis: Einwilligungsbanner (Version 1, gültig ab 04.12.2026; Version 2 siehe unten)
+## 12. Nachweis: Einwilligungsbanner (Version 1, gültig ab 04.12.2026; Version 2 und 3 siehe unten)
 
 **Ablauf:** Beim ersten Besuch erscheint der Banner unter der Kopfzeile. Bis zur Entscheidung wird nichts gezählt. „Alles ablehnen“ und „Alle akzeptieren“ sind gleich groß und gleich gestaltet, nichts ist vorausgewählt, es gibt kein Schließen-Kreuz. Gespeichert wird nur die Entscheidung (localStorage `alma-pure-einwilligung`: `statistik`, `zeitpunkt`, `version`), ohne Kennung. Ablehnen oder Widerrufen löscht die Sitzungsnummer (sessionStorage `alma-pure-sitzung`). Der Link „Datenschutz-Einstellungen“ im Fuß jeder Seite öffnet den Banner wieder und zeigt die aktuelle Wahl. Umgesetzt in `website/js/einwilligung.js` (Konstante `EINWILLIGUNG_VERSION = 1`).
 
@@ -233,6 +234,24 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 **Datenschutzseite** passend ergänzt: Absatz „Vergleich zweier Fassungen (A/B-Test)“, Punkt „Fassung“ in der Liste, Fassung beim Sitzungsspeicher und in der Tabelle „Was Ihr Browser speichert“.
 
 **Gültig ab:** 07.12.2026 (Veröffentlichung auf GitHub Pages, A/B-Test Schritt 9). Wer vorher nach Version 1 zugestimmt oder abgelehnt hat, wird beim nächsten Besuch einmal neu gefragt.
+
+### Version 3 (Text vom 09.12.2026, gültig ab Veröffentlichung auf GitHub Pages: Datum nachtragen)
+
+**Anlass:** Der ganze Shop spricht die Kundschaft jetzt mit „du“ an statt mit „Sie“ (Recherche 09.12.2026: fast alle vergleichbaren Pflegemarken duzen). Geändert ist nur die Anrede, Zweck, Daten, Speicherdauer und Ablauf sind gleich wie in Version 2. Trotzdem neue Version: Wer zugestimmt hat, soll genau diesem Text zugestimmt haben.
+
+**Ablauf:** wie Version 2. Alle, die Version 2 beantwortet haben, sehen den Banner einmal neu (die alte Entscheidung gilt nicht mehr, bis dahin wird nichts gezählt). Kein neuer Speicher-Eintrag. Umgesetzt in `website/js/einwilligung.js` (Konstante `EINWILLIGUNG_VERSION = 3`).
+
+**Banner-Text (wörtlich), geändert ist nur die Anrede:**
+
+> **Deine Zustimmung zur Statistik**
+>
+> Wir möchten verstehen, wie unser Demo-Shop genutzt wird, um ihn zu verbessern. Dafür würden wir zählen, welche Seiten und Produkte angesehen, in den Warenkorb gelegt und bestellt werden. Außerdem zeigen wir manchmal zufällig eine von zwei Fassungen einer Seite, um zu vergleichen, welche verständlicher ist. Deinen Namen, deine E-Mail-Adresse oder dein Kundenkonto speichern wir dabei nicht. Dein Browser merkt sich dafür nur für die Dauer des Besuchs eine Zufallsnummer und die Fassung, die du siehst.
+>
+> Die Angaben liegen bei unserem Datenbank-Anbieter Supabase in Irland (EU), der in unserem Auftrag arbeitet. Einsehen können sie nur wir als Betreiber. Nach 30 Tagen werden sie gelöscht. Deine Wahl kannst du jederzeit unter „Datenschutz-Einstellungen“ im Fuß jeder Seite ändern. Mehr dazu in der Datenschutzerklärung.
+>
+> [Alles ablehnen] [Alle akzeptieren]
+
+**Gültig ab:** Tag des Merge von develop nach main (Veröffentlichung auf GitHub Pages), Datum hier nachtragen. Wer vorher nach Version 2 zugestimmt oder abgelehnt hat, wird beim nächsten Besuch einmal neu gefragt.
 
 ## 13. Ergebnis der Gesamtprüfung (Schritt 9, 04.12.2026)
 

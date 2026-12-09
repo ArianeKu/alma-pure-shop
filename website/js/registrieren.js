@@ -29,7 +29,7 @@ holeKontoVerbindung().auth.getSession().then(function (antwort) {
 
 // ---------- 2. Regeln: Was muss in welchem Feld stehen? ----------
 function nameRegel(wert, feldname) {
-  if (!wert) return "Bitte geben Sie Ihren " + feldname + " ein.";
+  if (!wert) return "Bitte gib deinen " + feldname + " ein.";
   if (wert.length > HOECHSTLAENGE_NAME) return "Bitte höchstens " + HOECHSTLAENGE_NAME + " Zeichen.";
   return "";
 }
@@ -38,14 +38,14 @@ const regeln = [
   { id: "vorname",  pruefe: function (wert) { return nameRegel(wert, "Vornamen"); } },
   { id: "nachname", pruefe: function (wert) { return nameRegel(wert, "Nachnamen"); } },
   { id: "email", pruefe: function (wert) {
-      if (!wert) return "Bitte geben Sie Ihre E-Mail-Adresse ein.";
-      if (!istEmail(wert)) return "Bitte prüfen Sie die E-Mail-Adresse, z. B. name@example.com.";
+      if (!wert) return "Bitte gib deine E-Mail-Adresse ein.";
+      if (!istEmail(wert)) return "Bitte prüfe die E-Mail-Adresse, z. B. name@example.com.";
       return "";
     } },
   { id: "passwort", pruefe: function (wert, feld) {
       // feld.value statt wert: Beim Passwort zählen auch Leerzeichen am Anfang und Ende
       const passwort = feld.value;
-      if (!passwort) return "Bitte wählen Sie ein Passwort.";
+      if (!passwort) return "Bitte wähle ein Passwort.";
       if (passwort.length < MINDESTLAENGE_PASSWORT) {
         return "Das Passwort ist zu kurz: Bitte mindestens " + MINDESTLAENGE_PASSWORT + " Zeichen (bisher " + passwort.length + ").";
       }
@@ -58,7 +58,7 @@ const regeln = [
   { id: "hausnummer", pruefe: freiwilligeAngabe },
   { id: "plz", pruefe: function (wert) {
       if (!wert) return "";
-      if (!/^\d{5}$/.test(wert)) return "Eine Postleitzahl hat genau 5 Ziffern, z. B. 12345. Sie können das Feld auch leer lassen.";
+      if (!/^\d{5}$/.test(wert)) return "Eine Postleitzahl hat genau 5 Ziffern, z. B. 12345. Du kannst das Feld auch leer lassen.";
       return "";
     } },
   { id: "ort",        pruefe: freiwilligeAngabe }
@@ -79,8 +79,8 @@ function zeigeBestaetigungsHinweis(email) {
     <div class="wk-leer wk-bestaetigung">
       <h2 id="bestaetigung-titel" tabindex="-1">Fast geschafft</h2>
       <p>Wir haben eine E-Mail an <strong id="bestaetigung-email"></strong> geschickt.
-        Bitte klicken Sie auf den Link in dieser E-Mail, um Ihr Kundenkonto zu bestätigen.
-        Danach können Sie sich anmelden.</p>
+        Bitte klicke auf den Link in dieser E-Mail, um dein Kundenkonto zu bestätigen.
+        Danach kannst du dich anmelden.</p>
       <a class="button" href="anmelden.html">Zur Anmeldung</a>
     </div>`;
   // textContent: Die Adresse wird als reiner Text gezeigt, nie als Code
@@ -91,7 +91,7 @@ function zeigeBestaetigungsHinweis(email) {
 
 // ---------- 4. Registrieren ----------
 async function registrieren() {
-  setzeWartend(absendeButton, true, "Ihr Konto wird angelegt …");
+  setzeWartend(absendeButton, true, "Dein Konto wird angelegt …");
   const email = wertVon(formular.email);
 
   try {

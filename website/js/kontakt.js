@@ -11,14 +11,14 @@ const meldung = document.getElementById("formular-meldung");
 // ---------- 1. Regeln: Was muss in welchem Feld stehen? ----------
 // Jede Regel gibt eine freundliche Fehlermeldung zurück oder "" (= in Ordnung).
 const regeln = [
-  { id: "vorname",  pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Vornamen ein."; } },
-  { id: "nachname", pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Nachnamen ein."; } },
+  { id: "vorname",  pruefe: function (wert) { return wert ? "" : "Bitte gib deinen Vornamen ein."; } },
+  { id: "nachname", pruefe: function (wert) { return wert ? "" : "Bitte gib deinen Nachnamen ein."; } },
   { id: "email", pruefe: function (wert) {
-      if (!wert) return "Bitte geben Sie Ihre E-Mail-Adresse ein.";
-      if (!istEmail(wert)) return "Bitte prüfen Sie die E-Mail-Adresse, z. B. name@example.com.";
+      if (!wert) return "Bitte gib deine E-Mail-Adresse ein.";
+      if (!istEmail(wert)) return "Bitte prüfe die E-Mail-Adresse, z. B. name@example.com.";
       return "";
     } },
-  { id: "thema", pruefe: function (wert) { return wert ? "" : "Bitte wählen Sie ein Thema."; } },
+  { id: "thema", pruefe: function (wert) { return wert ? "" : "Bitte wähle ein Thema."; } },
   { id: "bestellnummer", pruefe: function (wert) {
       // Freiwillig: leer ist in Ordnung. Ausgefüllt muss sie aussehen wie DEMO-1234.
       if (!wert) return "";
@@ -26,8 +26,8 @@ const regeln = [
       return "";
     } },
   { id: "nachricht", pruefe: function (wert) {
-      if (!wert) return "Bitte schreiben Sie uns Ihre Nachricht.";
-      if (wert.length < 10) return "Bitte schreiben Sie etwas ausführlicher (mindestens 10 Zeichen).";
+      if (!wert) return "Bitte schreibe uns deine Nachricht.";
+      if (wert.length < 10) return "Bitte schreibe etwas ausführlicher (mindestens 10 Zeichen).";
       return "";
     } }
 ];
@@ -41,15 +41,15 @@ function zeigeBestaetigung() {
 
   bereich.innerHTML = `
     <div class="wk-leer wk-bestaetigung">
-      <h2 id="bestaetigung-titel" tabindex="-1">Vielen Dank für Ihre Nachricht</h2>
-      <p>Guten Tag, ${name}. So hätten wir Ihre Nachricht erhalten:</p>
+      <h2 id="bestaetigung-titel" tabindex="-1">Vielen Dank für deine Nachricht</h2>
+      <p>Guten Tag, ${name}. So hätten wir deine Nachricht erhalten:</p>
       <div class="bestaetigung-adresse">
         <h3>${schuetzeText(wertVon(formular.thema))}</h3>
         ${bestellnummer ? "<p>Bestellnummer: " + schuetzeText(bestellnummer) + "</p>" : ""}
         <p class="nachricht-text">${schuetzeText(wertVon(formular.nachricht))}</p>
         <p>Antwort an: ${schuetzeText(wertVon(formular.email))}</p>
       </div>
-      <p>Dies ist ein Demo-Shop: Ihre Nachricht wurde nicht verschickt und nicht gespeichert. Sie erhalten keine Antwort.</p>
+      <p>Dies ist ein Demo-Shop: Deine Nachricht wurde nicht verschickt und nicht gespeichert. Du erhältst keine Antwort.</p>
       <a class="button" href="produkte.html">Zu den Produkten</a>
     </div>`;
 
@@ -67,7 +67,7 @@ document.getElementById("beispieldaten").addEventListener("click", function () {
   formular.nachname.value = "Musterfrau";
   formular.email.value = "erika.musterfrau@example.com";
   formular.thema.value = "Frage zu einem Produkt";
-  formular.nachricht.value = "Guten Tag, ist die Tagescreme „Morgenlicht“ auch für sehr trockene Haut geeignet? Vielen Dank für Ihre Hilfe.";
+  formular.nachricht.value = "Guten Tag, ist die Tagescreme „Morgenlicht“ auch für sehr trockene Haut geeignet? Vielen Dank für eure Hilfe.";
   // Eventuell angezeigte Fehlermeldungen neu prüfen (verschwinden dann)
   regeln.forEach(function (regel) {
     if (document.getElementById(regel.id).getAttribute("aria-invalid") === "true") pruefeFeld(regel);

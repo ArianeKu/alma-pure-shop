@@ -30,8 +30,9 @@
 // Den Text mit Version und Datum auch in implementierungsplan.md festhalten (Nachweis).
 //   Version 1 (04.12.2026): erster Banner-Text
 //   Version 2 (07.12.2026): ein Satz zum A/B-Test dazu (ab-test.md); alle werden neu gefragt
+//   Version 3 (09.12.2026): Anrede "du" statt "Sie", Inhalt gleich; alle werden neu gefragt
 const EINWILLIGUNG_SPEICHER = "alma-pure-einwilligung";
-const EINWILLIGUNG_VERSION = 2;
+const EINWILLIGUNG_VERSION = 3;
 
 // Name der Sitzungsnummer im sessionStorage (legt js/tracking.js an, erst nach "Alle akzeptieren").
 // Hier steht er, weil sie beim Ablehnen oder Widerrufen gelöscht werden muss.
@@ -122,7 +123,7 @@ function baueEinwilligungsBanner() {
   const container = neuesElement("div", "container");
   const karte = neuesElement("div", "einwilligung-karte");
 
-  const titel = neuesElement("h2", "", "Ihre Zustimmung zur Statistik");
+  const titel = neuesElement("h2", "", "Deine Zustimmung zur Statistik");
   titel.id = "einwilligung-titel";
   titel.tabIndex = -1;   // darf per Skript den Fokus bekommen, ist aber kein Tab-Halt
 
@@ -130,15 +131,15 @@ function baueEinwilligungsBanner() {
     "Wir möchten verstehen, wie unser Demo-Shop genutzt wird, um ihn zu verbessern. " +
     "Dafür würden wir zählen, welche Seiten und Produkte angesehen, in den Warenkorb gelegt " +
     "und bestellt werden. Außerdem zeigen wir manchmal zufällig eine von zwei Fassungen einer " +
-    "Seite, um zu vergleichen, welche verständlicher ist. Ihren Namen, Ihre E-Mail-Adresse oder " +
-    "Ihr Kundenkonto speichern wir dabei nicht. Ihr Browser merkt sich dafür nur für die Dauer " +
-    "des Besuchs eine Zufallsnummer und die Fassung, die Sie sehen.");
+    "Seite, um zu vergleichen, welche verständlicher ist. Deinen Namen, deine E-Mail-Adresse oder " +
+    "dein Kundenkonto speichern wir dabei nicht. Dein Browser merkt sich dafür nur für die Dauer " +
+    "des Besuchs eine Zufallsnummer und die Fassung, die du siehst.");
 
   // Zweiter Absatz mit Link zur Datenschutzerklärung
   const absatz2 = neuesElement("p", "",
     "Die Angaben liegen bei unserem Datenbank-Anbieter Supabase in Irland (EU), der in unserem " +
     "Auftrag arbeitet. Einsehen können sie nur wir als Betreiber. Nach 30 Tagen werden sie gelöscht. " +
-    "Ihre Wahl können Sie jederzeit unter „Datenschutz-Einstellungen“ im Fuß jeder Seite ändern. " +
+    "Deine Wahl kannst du jederzeit unter „Datenschutz-Einstellungen“ im Fuß jeder Seite ändern. " +
     "Mehr dazu in der ");
   const link = neuesElement("a", "", "Datenschutzerklärung");
   link.href = "datenschutz.html";

@@ -35,7 +35,7 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
     bereich.innerHTML = `
       <div>
         <h1>Produkt nicht gefunden</h1>
-        <p>Dieses Produkt gibt es leider nicht oder nicht mehr. Schauen Sie gern in unsere <a href="produkte.html">Produktübersicht</a>.</p>
+        <p>Dieses Produkt gibt es leider nicht oder nicht mehr. Schaue gern in unsere <a href="produkte.html">Produktübersicht</a>.</p>
       </div>`;
     return;
   }
@@ -51,7 +51,7 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
   }
   let ersparnis;
   if (produkt.altPreis) {
-    ersparnis = '<p class="produkt-hinweis">Sie sparen ' + formatPreis(produkt.altPreis - produkt.preis) + ' gegenüber dem Einzelkauf.</p>';
+    ersparnis = '<p class="produkt-hinweis">Du sparst ' + formatPreis(produkt.altPreis - produkt.preis) + ' gegenüber dem Einzelkauf.</p>';
   } else if (produkt.enthaelt) {
     ersparnis = "";   // Set ohne Vergleichspreis (ein Teil ist nicht mehr erhältlich)
   } else {
@@ -151,7 +151,7 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
       meldung.innerHTML = "Zum Warenkorb hinzugefügt. <a href=\"warenkorb.html\">Warenkorb ansehen</a>";
       return true;
     }
-    meldung.innerHTML = "Sie haben bereits die Höchstmenge von " + HOECHSTMENGE + " Stück im Warenkorb. <a href=\"warenkorb.html\">Warenkorb ansehen</a>";
+    meldung.innerHTML = "Du hast bereits die Höchstmenge von " + HOECHSTMENGE + " Stück im Warenkorb. <a href=\"warenkorb.html\">Warenkorb ansehen</a>";
     return false;
   }
   document.getElementById("in-den-warenkorb").addEventListener("click", legeInWarenkorb);

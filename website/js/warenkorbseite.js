@@ -15,16 +15,16 @@ function zeigeWarenkorb() {
   const nichtMehrDa = alleEintraege.length - eintraege.length;
   const nichtMehrDaHinweis = nichtMehrDa > 0
     ? '<p class="wk-hinweis">' + (nichtMehrDa === 1 ? "Ein Produkt" : nichtMehrDa + " Produkte") +
-      ' aus Ihrem Warenkorb ' + (nichtMehrDa === 1 ? "ist" : "sind") + ' nicht mehr erhältlich und ' +
+      ' aus deinem Warenkorb ' + (nichtMehrDa === 1 ? "ist" : "sind") + ' nicht mehr erhältlich und ' +
       (nichtMehrDa === 1 ? "wird" : "werden") + ' nicht berechnet.</p>'
     : "";
 
   if (eintraege.length === 0) {
     bereich.innerHTML = `
       <div class="wk-leer">
-        <h2>Ihr Warenkorb ist leer</h2>
+        <h2>Dein Warenkorb ist leer</h2>
         ${nichtMehrDaHinweis}
-        <p>Stöbern Sie in Ruhe in unseren Produkten.</p>
+        <p>Stöbere in Ruhe in unseren Produkten.</p>
         <a class="button" href="produkte.html">Zu den Produkten</a>
       </div>`;
     return;
@@ -59,7 +59,7 @@ function zeigeWarenkorb() {
   // Hinweis, wie viel bis zur kostenlosen Lieferung fehlt (oder dass sie schon erreicht ist)
   const versandHinweis = versand > 0
     ? 'Noch ' + formatPreis(VERSANDKOSTENFREI_AB - warenwert) + ' bis zur kostenlosen Lieferung.'
-    : 'Ihre Lieferung ist versandkostenfrei.';
+    : 'Deine Lieferung ist versandkostenfrei.';
 
   // Weiter zur Kasse. Antwortet die Datenbank nicht, ist der Weg gesperrt:
   // ein grauer Text statt eines Links (aria-disabled sagt Screenreadern "nicht verfügbar").

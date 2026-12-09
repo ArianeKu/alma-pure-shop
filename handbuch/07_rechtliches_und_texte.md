@@ -51,7 +51,8 @@ Inhaltsstoffliste.
 
 ## Ton der Texte
 
-- ruhig, respektvoll, erwachsen, Ansprache mit „Sie“
+- ruhig, respektvoll, erwachsen, Ansprache mit „du“ (klein geschrieben, überall gleich,
+  auch in Datenschutz und Impressum; bis 08.12.2026 mit „Sie“)
 - keine Jugendsprache, keine Angstmache vor dem Älterwerden
 - Markenversprechen: „Pflege, die Haut ab 40 versteht. Klare Inhaltsstoffe.“
 
@@ -82,7 +83,7 @@ Adresse, z. B. `https://arianeku.github.io/alma-pure-shop/gibt-es-nicht.html`.
 Seit 09.12.2026 gibt es eine Seite mit zehn Fragen und Antworten in drei Gruppen:
 **Produkte**, **Bestellung und Versand**, **Über diesen Demo-Shop**.
 Sie ist in der Fußzeile jeder Seite verlinkt („Häufige Fragen“, vor „Kontakt“) und auf der
-Kontaktseite („Vielleicht finden Sie die Antwort schon bei den häufigen Fragen.“).
+Kontaktseite („Vielleicht findest du die Antwort schon bei den häufigen Fragen.“).
 
 **Aufklappen ohne Skript:** Jede Frage steht in einem `<details>`-Kasten, die Frage selbst in
 `<summary>`. Diese Bausteine bringt der Browser mit: Ein Klick, Tippen oder die Eingabetaste öffnet

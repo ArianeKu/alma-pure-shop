@@ -77,7 +77,7 @@ values
 
   (7, 'Set „Basis-Routine“', 'sets', null, 9999, 'normale bis trockene Haut', true, true,
    'Reinigungsöl, Tagescreme und Nachtcreme als Einstieg in eine einfache Pflegeroutine.',
-   'Drei aufeinander abgestimmte Produkte für eine einfache Routine: am Abend reinigen und reichhaltig pflegen, am Morgen leicht pflegen. Das Set eignet sich gut, wenn Sie Alma Pure in Ruhe kennenlernen möchten. Alle drei Produkte sind vegan und ohne Duftstoffe.',
+   'Drei aufeinander abgestimmte Produkte für eine einfache Routine: am Abend reinigen und reichhaltig pflegen, am Morgen leicht pflegen. Das Set eignet sich gut, wenn du Alma Pure in Ruhe kennenlernen möchtest. Alle drei Produkte sind vegan und ohne Duftstoffe.',
    'Reinigungsöl und Nachtcreme am Abend, Tagescreme am Morgen verwenden.',
    'bilder/produkte/set-basis-routine.webp',
    'Set „Basis-Routine“: Reinigungsöl, Tagescreme und Nachtcreme mit Set-Karte')

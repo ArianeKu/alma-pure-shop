@@ -77,7 +77,7 @@ Profil heraus. **Die Sicherheit steckt in der Datenbank, nicht im Browser.**
 - **Button „Bitte warten …“:** Solange der Login-Dienst antwortet, ist der Button gesperrt.
   So wird das Formular nicht aus Versehen zweimal abgeschickt.
 - **`konto.html` hat `noindex`:** Suchmaschinen sollen persönliche Seiten nicht aufnehmen.
-- Der Hinweis „kein Passwort, das Sie woanders nutzen“ steht auf beiden Formularen: Es ist ein
+- Der Hinweis „kein Passwort, das du woanders nutzt“ steht auf beiden Formularen: Es ist ein
   Übungsprojekt.
 
 ## Einstellungen in Supabase (einmalig, im Dashboard)
@@ -89,7 +89,7 @@ Profil heraus. **Die Sicherheit steckt in der Datenbank, nicht im Browser.**
    - **Confirm email**: Für den Demo-Shop **ausschalten**. Erfundene Adressen können keine
      E-Mail empfangen, und der eingebaute E-Mail-Versand von Supabase schickt ohnehin nur
      wenige E-Mails pro Stunde. Ausgeschaltet ist man nach dem Registrieren sofort angemeldet.
-     Bleibt es eingeschaltet, zeigt die Seite „Fast geschafft: Bitte bestätigen Sie Ihre
+     Bleibt es eingeschaltet, zeigt die Seite „Fast geschafft: Bitte bestätige deine
      E-Mail-Adresse“.
    - **Minimum password length**: auf **8** stellen. Dann prüft auch Supabase selbst die
      Mindestlänge, nicht nur unser Formular.

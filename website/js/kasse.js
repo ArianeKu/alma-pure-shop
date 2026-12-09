@@ -59,36 +59,36 @@ function nurWennSichtbar(pruefe) {
   };
 }
 const regeln = [
-  { id: "vorname",  pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Vornamen ein."; } },
-  { id: "nachname", pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Nachnamen ein."; } },
+  { id: "vorname",  pruefe: function (wert) { return wert ? "" : "Bitte gib deinen Vornamen ein."; } },
+  { id: "nachname", pruefe: function (wert) { return wert ? "" : "Bitte gib deinen Nachnamen ein."; } },
   { id: "email", pruefe: function (wert) {
-      if (!wert) return "Bitte geben Sie Ihre E-Mail-Adresse ein.";
-      if (!istEmail(wert)) return "Bitte prüfen Sie die E-Mail-Adresse, z. B. name@example.com.";
+      if (!wert) return "Bitte gib deine E-Mail-Adresse ein.";
+      if (!istEmail(wert)) return "Bitte prüfe die E-Mail-Adresse, z. B. name@example.com.";
       return "";
     } },
   // Rechnungsadresse: Pflicht. Ohne Adresse lässt sich keine Bestellung abschließen.
-  { id: "strasse",    pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihre Straße ein. Ohne Adresse können wir Ihre Bestellung nicht abschließen."; } },
-  { id: "hausnummer", pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihre Hausnummer ein."; } },
+  { id: "strasse",    pruefe: function (wert) { return wert ? "" : "Bitte gib deine Straße ein. Ohne Adresse können wir deine Bestellung nicht abschließen."; } },
+  { id: "hausnummer", pruefe: function (wert) { return wert ? "" : "Bitte gib deine Hausnummer ein."; } },
   { id: "plz", pruefe: function (wert) {
-      if (!wert) return "Bitte geben Sie Ihre Postleitzahl ein.";
+      if (!wert) return "Bitte gib deine Postleitzahl ein.";
       if (!/^\d{5}$/.test(wert)) return "Eine Postleitzahl in Deutschland hat genau 5 Ziffern.";
       return "";
     } },
-  { id: "ort",        pruefe: function (wert) { return wert ? "" : "Bitte geben Sie Ihren Ort ein."; } },
+  { id: "ort",        pruefe: function (wert) { return wert ? "" : "Bitte gib deinen Ort ein."; } },
 
   // Abweichende Lieferadresse: nur Pflicht, solange der Bereich sichtbar ist (siehe nurWennSichtbar)
-  { id: "liefer-vorname",    pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte geben Sie den Vornamen für die Lieferung ein."; }) },
-  { id: "liefer-nachname",   pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte geben Sie den Nachnamen für die Lieferung ein."; }) },
-  { id: "liefer-strasse",    pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte geben Sie die Straße der Lieferadresse ein."; }) },
-  { id: "liefer-hausnummer", pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte geben Sie die Hausnummer der Lieferadresse ein."; }) },
+  { id: "liefer-vorname",    pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte gib den Vornamen für die Lieferung ein."; }) },
+  { id: "liefer-nachname",   pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte gib den Nachnamen für die Lieferung ein."; }) },
+  { id: "liefer-strasse",    pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte gib die Straße der Lieferadresse ein."; }) },
+  { id: "liefer-hausnummer", pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte gib die Hausnummer der Lieferadresse ein."; }) },
   { id: "liefer-plz", pruefe: nurWennSichtbar(function (wert) {
-      if (!wert) return "Bitte geben Sie die Postleitzahl der Lieferadresse ein.";
+      if (!wert) return "Bitte gib die Postleitzahl der Lieferadresse ein.";
       if (!/^\d{5}$/.test(wert)) return "Eine Postleitzahl in Deutschland hat genau 5 Ziffern.";
       return "";
     }) },
-  { id: "liefer-ort",        pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte geben Sie den Ort der Lieferadresse ein."; }) },
+  { id: "liefer-ort",        pruefe: nurWennSichtbar(function (wert) { return wert ? "" : "Bitte gib den Ort der Lieferadresse ein."; }) },
 
-  { id: "zahlung-gruppe", pruefe: function (wert) { return wert ? "" : "Bitte wählen Sie eine Zahlungsart."; } }
+  { id: "zahlung-gruppe", pruefe: function (wert) { return wert ? "" : "Bitte wähle eine Zahlungsart."; } }
 ];
 
 // ---------- 3. Bestellung abschicken (an die Datenbank) ----------
@@ -191,17 +191,17 @@ async function bestellen() {
 
 // Macht aus einem Fehler einen verständlichen Satz.
 // Code "P0001" = eine Meldung, die unsere Funktion bestellung_anlegen selbst formuliert hat
-// (z. B. "Bitte wählen Sie je Produkt eine Menge von 1 bis 10."). Die zeigen wir direkt an.
+// (z. B. "Bitte wähle je Produkt eine Menge von 1 bis 10."). Die zeigen wir direkt an.
 function bestellfehlerAufDeutsch(fehler) {
-  const zusatz = " Ihr Warenkorb und Ihre Angaben sind erhalten geblieben.";
+  const zusatz = " Dein Warenkorb und deine Angaben sind erhalten geblieben.";
   if (fehler && fehler.code === "P0001" && fehler.message) {
     return fehler.message + zusatz;
   }
   const keineVerbindung = fehler && (fehler.name === "TypeError" || String(fehler.message).includes("Failed to fetch"));
   if (keineVerbindung) {
-    return "Ihre Bestellung konnte gerade nicht gesendet werden. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal." + zusatz;
+    return "Deine Bestellung konnte gerade nicht gesendet werden. Bitte prüfe deine Internetverbindung und versuche es noch einmal." + zusatz;
   }
-  return "Ihre Bestellung konnte gerade nicht gespeichert werden. Bitte versuchen Sie es später noch einmal." + zusatz;
+  return "Deine Bestellung konnte gerade nicht gespeichert werden. Bitte versuche es später noch einmal." + zusatz;
 }
 
 // ---------- 3c. Bestätigung zeigen ----------
@@ -216,8 +216,8 @@ function zeigeBestaetigung(angaben, ergebnis) {
   // schuetzeText: Eingaben werden als reiner Text angezeigt, nie als Code
   bereich.innerHTML = `
     <div class="wk-leer wk-bestaetigung">
-      <h2 id="bestaetigung-titel" tabindex="-1">Vielen Dank für Ihre Demo-Bestellung</h2>
-      <p>Ihre Bestellnummer: <strong>${schuetzeText(ergebnis.bestellnummer)}</strong></p>
+      <h2 id="bestaetigung-titel" tabindex="-1">Vielen Dank für deine Demo-Bestellung</h2>
+      <p>Deine Bestellnummer: <strong>${schuetzeText(ergebnis.bestellnummer)}</strong></p>
       <p>${angaben.anzahl} Artikel, Gesamtsumme ${formatPreis(gesamt)} inkl. MwSt. und Versand.<br>
         Zahlungsart: ${schuetzeText(angaben.zahlungText)}</p>
       <div class="bestaetigung-adresse">
@@ -235,10 +235,10 @@ function zeigeBestaetigung(angaben, ergebnis) {
         <p>E-Mail: ${schuetzeText(angaben.email)}</p>
       </div>
       ${nutzerId
-        ? '<p class="erfolg-text" id="konto-speicher-hinweis" role="status">Ihr Name und Ihre Adresse werden in Ihrem Kundenkonto gespeichert …</p>'
+        ? '<p class="erfolg-text" id="konto-speicher-hinweis" role="status">Dein Name und deine Adresse werden in deinem Kundenkonto gespeichert …</p>'
         : ""}
-      <p>Ihre Bestellung ist als Testbestellung in unserer Datenbank gespeichert${nutzerId ? "" : " (als Gast, ohne Kundenkonto)"}.
-        Dies ist ein Demo-Shop: Es wird nichts verschickt und nichts bezahlt. Sie erhalten keine E-Mail.</p>
+      <p>Deine Bestellung ist als Testbestellung in unserer Datenbank gespeichert${nutzerId ? "" : " (als Gast, ohne Kundenkonto)"}.
+        Dies ist ein Demo-Shop: Es wird nichts verschickt und nichts bezahlt. Du erhältst keine E-Mail.</p>
       <a class="button" href="produkte.html">Weiter stöbern</a>
     </div>`;
 
@@ -267,11 +267,11 @@ async function speichereImKonto(daten) {
     // Keine Zeile geändert: z. B. weil die Anmeldung inzwischen abgelaufen ist
     if (!antwort.data || antwort.data.length === 0) throw { code: "keine_zeile" };
 
-    hinweis.textContent = "Ihr Name und Ihre Adresse sind in Ihrem Kundenkonto gespeichert. Bei Ihrer nächsten Bestellung sind sie schon ausgefüllt.";
+    hinweis.textContent = "Dein Name und deine Adresse sind in deinem Kundenkonto gespeichert. Bei deiner nächsten Bestellung sind sie schon ausgefüllt.";
   } catch (fehler) {
     console.warn("Name und Adresse konnten nicht im Konto gespeichert werden:", fehler);
     hinweis.className = "fehler-text";
-    hinweis.textContent = "Ihr Name und Ihre Adresse konnten gerade nicht in Ihrem Kundenkonto gespeichert werden. Ihre Adresse können Sie unter „Mein Konto“ eintragen.";
+    hinweis.textContent = "Dein Name und deine Adresse konnten gerade nicht in deinem Kundenkonto gespeichert werden. Deine Adresse kannst du unter „Mein Konto“ eintragen.";
   }
 }
 
@@ -356,7 +356,7 @@ async function ladeKundendaten() {
   trageEin(formular.plz, profil.plz);
   trageEin(formular.ort, profil.ort);
 
-  status.textContent = "Sie sind angemeldet. Wir haben Ihre gespeicherten Angaben eingetragen. Bitte prüfen Sie sie.";
+  status.textContent = "Du bist angemeldet. Wir haben deine gespeicherten Angaben eingetragen. Bitte prüfe sie.";
 
   // Adresse unvollständig (z. B. bei der Registrierung weggelassen): freundlicher Hinweis
   const adresseVollstaendig = profil.strasse && profil.hausnummer && profil.plz && profil.ort;
@@ -374,8 +374,8 @@ produkteBereit.then(function () {
   if (eintraege.length === 0) {
     bereich.innerHTML = `
       <div class="wk-leer">
-        <h2>Ihr Warenkorb ist leer</h2>
-        <p>Legen Sie zuerst Produkte in den Warenkorb, dann können Sie hier Ihre Angaben machen.</p>
+        <h2>Dein Warenkorb ist leer</h2>
+        <p>Lege zuerst Produkte in den Warenkorb, dann kannst du hier deine Angaben machen.</p>
         <a class="button" href="produkte.html">Zu den Produkten</a>
       </div>`;
     return;
@@ -399,7 +399,7 @@ produkteBereit.then(function () {
     console.warn("Angaben aus dem Kundenkonto konnten nicht geladen werden:", fehler);
     nutzerId = null;
     document.getElementById("konto-status").textContent =
-      "Ihre gespeicherten Angaben konnten gerade nicht geladen werden. Bitte füllen Sie die Felder selbst aus.";
+      "Deine gespeicherten Angaben konnten gerade nicht geladen werden. Bitte fülle die Felder selbst aus.";
   });
 
   // Datenbank nicht erreichbar: Abschicken sperren und erklären, warum

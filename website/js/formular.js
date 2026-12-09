@@ -105,8 +105,8 @@ function fokusAufFehler(feld) {
 // Hinweis unten am Button: wie viele Felder noch fehlen (bei 0 verschwindet er).
 function zeigeZusammenfassung(meldung, anzahl) {
   let text = "";
-  if (anzahl === 1) text = "Bitte prüfen Sie Ihre Angaben: Ein Feld ist noch nicht richtig ausgefüllt.";
-  if (anzahl > 1)   text = "Bitte prüfen Sie Ihre Angaben: " + anzahl + " Felder sind noch nicht richtig ausgefüllt.";
+  if (anzahl === 1) text = "Bitte prüfe deine Angaben: Ein Feld ist noch nicht richtig ausgefüllt.";
+  if (anzahl > 1)   text = "Bitte prüfe deine Angaben: " + anzahl + " Felder sind noch nicht richtig ausgefüllt.";
   // Nur ändern, wenn sich etwas ändert: sonst liest das Vorleseprogramm bei jedem Tastendruck vor
   if (meldung.textContent !== text) meldung.textContent = text;
 }

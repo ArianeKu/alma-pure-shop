@@ -46,7 +46,7 @@ async function ladeKonto() {
 
   if (antwort.error) {
     console.warn("Profil konnte nicht geladen werden:", antwort.error);
-    zeigeLadeFehler("Ihre Angaben konnten gerade nicht geladen werden. Bitte versuchen Sie es später noch einmal.");
+    zeigeLadeFehler("Deine Angaben konnten gerade nicht geladen werden. Bitte versuche es später noch einmal.");
     return;
   }
 
@@ -78,7 +78,7 @@ function zeigeKonto(email, profil) {
   } else {
     // Sollte nicht vorkommen: Das Profil legt die Datenbank beim Registrieren an
     formular.hidden = true;
-    kontoFehler.textContent = "Zu Ihrem Konto wurde kein Profil gefunden. Die Adresse kann deshalb nicht gespeichert werden.";
+    kontoFehler.textContent = "Zu deinem Konto wurde kein Profil gefunden. Die Adresse kann deshalb nicht gespeichert werden.";
   }
 
   kontoLaden.hidden = true;
@@ -96,14 +96,14 @@ function pflichtfeld(meldungLeer) {
 }
 
 const regeln = [
-  { id: "strasse",    pruefe: pflichtfeld("Bitte geben Sie Ihre Straße ein.") },
-  { id: "hausnummer", pruefe: pflichtfeld("Bitte geben Sie Ihre Hausnummer ein.") },
+  { id: "strasse",    pruefe: pflichtfeld("Bitte gib deine Straße ein.") },
+  { id: "hausnummer", pruefe: pflichtfeld("Bitte gib deine Hausnummer ein.") },
   { id: "plz", pruefe: function (wert) {
-      if (!wert) return "Bitte geben Sie Ihre Postleitzahl ein.";
+      if (!wert) return "Bitte gib deine Postleitzahl ein.";
       if (!/^\d{5}$/.test(wert)) return "Eine Postleitzahl hat genau 5 Ziffern, z. B. 01099.";
       return "";
     } },
-  { id: "ort",        pruefe: pflichtfeld("Bitte geben Sie Ihren Ort ein.") }
+  { id: "ort",        pruefe: pflichtfeld("Bitte gib deinen Ort ein.") }
 ];
 
 async function speichereAdresse() {
@@ -128,16 +128,16 @@ async function speichereAdresse() {
     // Keine Zeile geändert: z. B. weil die Anmeldung inzwischen abgelaufen ist
     if (!antwort.data || antwort.data.length === 0) throw { code: "keine_zeile" };
 
-    gespeichert.textContent = "Ihre Adresse wurde gespeichert.";   // wird vorgelesen (role="status")
+    gespeichert.textContent = "Deine Adresse wurde gespeichert.";   // wird vorgelesen (role="status")
   } catch (fehler) {
     console.warn("Adresse konnte nicht gespeichert werden:", fehler);
     if (fehler.code === "23514") {
       // Prüfregel der Datenbank verletzt (z. B. Postleitzahl nicht 5 Ziffern)
-      meldung.textContent = "Bitte prüfen Sie Ihre Angaben: Die Postleitzahl muss aus genau 5 Ziffern bestehen.";
+      meldung.textContent = "Bitte prüfe deine Angaben: Die Postleitzahl muss aus genau 5 Ziffern bestehen.";
     } else if (fehler.code === "keine_zeile" || fehler.code === "PGRST301" || fehler.code === "PGRST303") {
-      meldung.textContent = "Ihre Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an.";
+      meldung.textContent = "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.";
     } else {
-      meldung.textContent = "Ihre Adresse konnte gerade nicht gespeichert werden. Bitte versuchen Sie es später noch einmal.";
+      meldung.textContent = "Deine Adresse konnte gerade nicht gespeichert werden. Bitte versuche es später noch einmal.";
     }
   } finally {
     setzeWartend(speichernButton, false);
@@ -153,7 +153,7 @@ formular.addEventListener("input", function () { gespeichert.textContent = ""; }
 
 // ---------- 4. Abmelden ----------
 abmeldenButton.addEventListener("click", async function () {
-  setzeWartend(abmeldenButton, true, "Sie werden abgemeldet …");
+  setzeWartend(abmeldenButton, true, "Du wirst abgemeldet …");
 
   const antwort = await holeKontoVerbindung().auth.signOut();
   if (antwort.error) {
@@ -165,8 +165,8 @@ abmeldenButton.addEventListener("click", async function () {
 
   kontoInhalt.innerHTML = `
     <div class="wk-leer wk-bestaetigung">
-      <h2 id="abgemeldet-titel" tabindex="-1">Sie haben sich abgemeldet</h2>
-      <p>Vielen Dank für Ihren Besuch. Bis zum nächsten Mal.</p>
+      <h2 id="abgemeldet-titel" tabindex="-1">Du hast dich abgemeldet</h2>
+      <p>Vielen Dank für deinen Besuch. Bis zum nächsten Mal.</p>
       <a class="button" href="index.html">Zur Startseite</a>
       <p class="konto-wechsel"><a href="anmelden.html">Wieder anmelden</a></p>
     </div>`;

@@ -626,7 +626,7 @@ declare
   sauber text := trim(wert);
 begin
   if sauber is null or sauber = '' then
-    raise exception 'Bitte füllen Sie das Feld „%“ aus.', feldname;
+    raise exception 'Bitte fülle das Feld „%“ aus.', feldname;
   end if;
   if char_length(sauber) > 100 then
     raise exception 'Das Feld „%“ ist zu lang (höchstens 100 Zeichen).', feldname;
@@ -675,11 +675,11 @@ declare
 begin
   -- Prüfung 1: Warenkorb ist eine Liste mit 1 bis 20 Einträgen
   if warenkorb is null or jsonb_typeof(warenkorb) <> 'array' or jsonb_array_length(warenkorb) = 0 then
-    raise exception 'Ihr Warenkorb ist leer.';
+    raise exception 'Dein Warenkorb ist leer.';
   end if;
   anzahl := jsonb_array_length(warenkorb);
   if anzahl > 20 then
-    raise exception 'Bitte bestellen Sie höchstens 20 verschiedene Produkte auf einmal.';
+    raise exception 'Bitte bestelle höchstens 20 verschiedene Produkte auf einmal.';
   end if;
 
   -- Prüfung 1: jede Menge 1 bis 10, jede Produkt-Nr. vorhanden
@@ -687,7 +687,7 @@ begin
     select 1 from jsonb_to_recordset(warenkorb) as w (produkt_id integer, menge integer)
     where w.produkt_id is null or w.menge is null or w.menge not between 1 and 10
   ) then
-    raise exception 'Bitte wählen Sie je Produkt eine Menge von 1 bis 10.';
+    raise exception 'Bitte wähle je Produkt eine Menge von 1 bis 10.';
   end if;
 
   -- Prüfung 1: kein Produkt doppelt
@@ -700,12 +700,12 @@ begin
   if (select count(*)
       from jsonb_to_recordset(warenkorb) as w (produkt_id integer, menge integer)
       join public.produkte p on p.id = w.produkt_id and p.aktiv = true) <> anzahl then
-    raise exception 'Ein Produkt in Ihrem Warenkorb ist leider nicht mehr erhältlich.';
+    raise exception 'Ein Produkt in deinem Warenkorb ist leider nicht mehr erhältlich.';
   end if;
 
   -- Prüfung 4: E-Mail
   if mail is null or char_length(mail) > 254 or mail !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
-    raise exception 'Bitte geben Sie eine gültige E-Mail-Adresse ein.';
+    raise exception 'Bitte gib eine gültige E-Mail-Adresse ein.';
   end if;
 
   -- Prüfung 5: Rechnungsadresse (Pflicht, gesäubert, höchstens 100 Zeichen)
@@ -737,19 +737,19 @@ begin
 
   -- Prüfung 6: Zahlungsart
   if zahlungsweise is null or zahlungsweise not in ('rechnung', 'vorkasse') then
-    raise exception 'Bitte wählen Sie eine Zahlungsart.';
+    raise exception 'Bitte wähle eine Zahlungsart.';
   end if;
 
   -- Prüfung 8: Bremse gegen Massenbestellungen
   if (select count(*) from public.bestellungen b
       where lower(b.email) = lower(mail)
         and b.bestellt_am > now() - interval '1 hour') >= 5 then
-    raise exception 'Mit dieser E-Mail-Adresse wurden in der letzten Stunde schon 5 Bestellungen aufgegeben. Bitte versuchen Sie es später noch einmal.';
+    raise exception 'Mit dieser E-Mail-Adresse wurden in der letzten Stunde schon 5 Bestellungen aufgegeben. Bitte versuche es später noch einmal.';
   end if;
   if nutzer is null and (select count(*) from public.bestellungen b
       where b.kunden_id is null
         and b.bestellt_am > now() - interval '1 day') >= 50 then
-    raise exception 'Gastbestellungen sind heute leider nicht mehr möglich. Bitte versuchen Sie es morgen noch einmal oder melden Sie sich an.';
+    raise exception 'Gastbestellungen sind heute leider nicht mehr möglich. Bitte versuche es morgen noch einmal oder melde dich an.';
   end if;
 
   -- Prüfung 3: Preise aus der Datenbank, nie aus dem Browser

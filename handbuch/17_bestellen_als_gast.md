@@ -129,7 +129,7 @@ if (antwort.error) throw antwort.error;
 - **Erfolg:** Warenkorb leeren, Bestätigung mit der **echten Bestellnummer** und der Summe aus der
   Datenbank zeigen.
 - **Fehler:** Unter dem Button erscheint eine Meldung, Warenkorb und Eingaben bleiben. Meldungen
-  unserer Funktion (Code `P0001`) werden direkt angezeigt, z. B. „Bitte wählen Sie je Produkt eine
+  unserer Funktion (Code `P0001`) werden direkt angezeigt, z. B. „Bitte wähle je Produkt eine
   Menge von 1 bis 10.“
 - **Doppelklick:** Während gesendet wird, ist der Button gesperrt („Bestellung wird gesendet …“).
 - Das **Geburtsdatum** wird nicht mitgeschickt (Datenminimierung). Seit 08.12.2026 fragt die Kasse
@@ -162,7 +162,7 @@ b.kunden_id ? "Kundenkonto" : "Gast",   // keine Kundennummer = Gastbestellung
 1. **Strg + F5** auf der Kasse.
 2. Abgemeldet etwas in den Warenkorb legen, „Beispieldaten einfügen“, abschicken: Bestellnummer wie
    1003, Text „als Gast, ohne Kundenkonto“, Warenkorb leer.
-3. Angemeldet dasselbe: neue Nummer, dazu „Ihr Name und Ihre Adresse sind in Ihrem Kundenkonto
+3. Angemeldet dasselbe: neue Nummer, dazu „Dein Name und deine Adresse sind in deinem Kundenkonto
    gespeichert“.
 4. Als Admin unter „Verwaltung“: eine Bestellung mit **Gast**, eine mit **Kundenkonto**.
 5. `supabase/test_bestellung.sql` im SQL Editor: 7 × „ok“ in der roten Meldung.

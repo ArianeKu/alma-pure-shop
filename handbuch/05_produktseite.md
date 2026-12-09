@@ -29,7 +29,7 @@ const produkt = findeProdukt(adressParameter.get("id"));
 
 1. Großes Produktbild mit Etikett „KI-generiert“ (siehe [Kapitel 8](08_bilder.md))
 2. Kategorie, Name, Kurztext
-3. Preis, „inkl. MwSt., zzgl. Versand“, Inhalt mit Grundpreis (beim Set: „Sie sparen …“)
+3. Preis, „inkl. MwSt., zzgl. Versand“, Inhalt mit Grundpreis (beim Set: „Du sparst …“)
 4. Kennzeichen: Kategorie, Vegan, Duftfrei
 5. Button „In den Warenkorb“ mit Rückmeldung darunter
 6. Kasten **Versand und Rückgabe** (4,90 €, ab 79 € versandkostenfrei, 2–4 Werktage, 14 Tage

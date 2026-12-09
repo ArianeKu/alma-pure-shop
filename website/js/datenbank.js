@@ -108,9 +108,9 @@ function zeigeDatenbankHinweis() {
   hinweis.innerHTML = `
     <div class="datenbank-hinweis" role="alert">
       <p><strong>Die aktuellen Produktdaten konnten gerade nicht geladen werden.</strong>
-        Sie sehen einen gespeicherten Stand, Preise können abweichen.
+        Du siehst einen gespeicherten Stand, Preise können abweichen.
         In den Warenkorb legen und Bestellen sind deshalb im Moment nicht möglich.
-        Bitte versuchen Sie es später noch einmal.</p>
+        Bitte versuche es später noch einmal.</p>
     </div>`;
   const inhalt = document.getElementById("inhalt");
   if (inhalt) inhalt.prepend(hinweis);

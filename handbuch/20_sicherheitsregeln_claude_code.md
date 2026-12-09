@@ -1,6 +1,6 @@
 # 20. Sicherheitsregeln für Claude Code
 
-[← A/B-Test](19_ab_test.md) · [Übersicht](README.md)
+[← A/B-Test](19_ab_test.md) · [Übersicht](README.md) · [Anrede „du“ →](21_anrede_du.md)
 
 ## Die Idee
 
@@ -86,4 +86,4 @@ lohnt sich nur für kurze Befehle, die oft wiederkommen.
 3. Was ist der Unterschied zwischen einer Regel in `CLAUDE.md` und einer Regel in `settings.json`?
 4. Warum wurde der Force-Push mit `--dry-run` getestet?
 
-[← A/B-Test](19_ab_test.md) · [Übersicht](README.md)
+[← A/B-Test](19_ab_test.md) · [Übersicht](README.md) · [Anrede „du“ →](21_anrede_du.md)

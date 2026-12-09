@@ -51,21 +51,21 @@
     <section class="seiten-kopf" aria-labelledby="seitentitel">
       <div class="container">
         <span class="ueberzeile">Kasse</span>
-        <h1 id="seitentitel" tabindex="-1">Ihre Angaben</h1>
-        <p class="einleitung">Damit wir wissen, wohin Ihre Bestellung gehen soll. In diesem Demo-Shop wird nichts verschickt und nichts bezahlt. Ihre Bestellung wird als Testbestellung gespeichert, bitte verwenden Sie deshalb nur erfundene Angaben. Sind Sie angemeldet, merken wir uns außerdem Ihre Adresse für die nächste Bestellung.</p>
+        <h1 id="seitentitel" tabindex="-1">Deine Angaben</h1>
+        <p class="einleitung">Damit wir wissen, wohin deine Bestellung gehen soll. In diesem Demo-Shop wird nichts verschickt und nichts bezahlt. Deine Bestellung wird als Testbestellung gespeichert, bitte verwende deshalb nur erfundene Angaben. Bist du angemeldet, merken wir uns außerdem deine Adresse für die nächste Bestellung.</p>
       </div>
     </section>
 
     <section aria-label="Bestellung abschließen">
       <div class="container" id="kasse-inhalt">
 
-        <noscript><p>Bitte aktivieren Sie JavaScript, um die Kasse zu nutzen.</p></noscript>
+        <noscript><p>Bitte aktiviere JavaScript, um die Kasse zu nutzen.</p></noscript>
 
         <div class="kasse-layout">
 
           <!-- BESTELLÜBERSICHT: JavaScript füllt die Liste und die Summen -->
           <aside class="kasse-uebersicht" aria-labelledby="uebersicht-titel">
-            <h2 id="uebersicht-titel">Ihre Bestellung</h2>
+            <h2 id="uebersicht-titel">Deine Bestellung</h2>
             <ul class="kasse-liste" id="kasse-liste"></ul>
             <div id="kasse-summen"></div>
             <p class="wk-hinweis"><a href="warenkorb.html">Warenkorb ändern</a></p>
@@ -77,16 +77,16 @@
           <form class="formular" id="kasse-formular" novalidate>
 
             <div class="formular-hinweis">
-              <p><strong>Bitte keine echten Daten eingeben.</strong> Dies ist ein Übungsprojekt. Nutzen Sie erfundene Angaben, zum Beispiel „Erika Musterfrau“.</p>
+              <p><strong>Bitte keine echten Daten eingeben.</strong> Dies ist ein Übungsprojekt. Nutze erfundene Angaben, zum Beispiel „Erika Musterfrau“.</p>
               <button type="button" class="button hell" id="beispieldaten">Beispieldaten einfügen</button>
             </div>
 
-            <p class="wk-hinweis pflicht-hinweis">Bitte füllen Sie alle Felder aus.</p>
+            <p class="wk-hinweis pflicht-hinweis">Bitte fülle alle Felder aus.</p>
             <!-- Angemeldet oder Gast? Den Text setzt js/kasse.js (wird vorgelesen) -->
-            <p class="wk-hinweis" id="konto-status" role="status">Sie bestellen als Gast. Mit einem <a href="anmelden.html">Kundenkonto</a> sind Ihre Angaben beim nächsten Mal schon ausgefüllt.</p>
+            <p class="wk-hinweis" id="konto-status" role="status">Du bestellst als Gast. Mit einem <a href="anmelden.html">Kundenkonto</a> sind deine Angaben beim nächsten Mal schon ausgefüllt.</p>
 
             <fieldset>
-              <legend>Ihre Kontaktdaten</legend>
+              <legend>Deine Kontaktdaten</legend>
 
               <div class="feld-reihe">
                 <div class="feld">
@@ -109,7 +109,7 @@
             <fieldset>
               <legend>Rechnungsadresse</legend>
               <!-- Nur für Angemeldete ohne gespeicherte Adresse sichtbar (js/kasse.js) -->
-              <p id="adresse-fehlt" hidden>In Ihrem Kundenkonto ist noch keine vollständige Adresse hinterlegt. Bitte ergänzen Sie sie hier. Wir speichern sie für Ihre nächste Bestellung.</p>
+              <p id="adresse-fehlt" hidden>In deinem Kundenkonto ist noch keine vollständige Adresse hinterlegt. Bitte ergänze sie hier. Wir speichern sie für deine nächste Bestellung.</p>
 
               <div class="feld-reihe feld-reihe-hausnummer">
                 <div class="feld">
@@ -212,7 +212,7 @@
             </fieldset>
 
             <div class="kasse-abschluss">
-              <p class="wk-hinweis">Wie wir mit Ihren Angaben umgehen, lesen Sie in den <a href="datenschutz.html" target="_blank">Datenschutzhinweisen (öffnet in neuem Tab)</a>.</p>
+              <p class="wk-hinweis">Wie wir mit deinen Angaben umgehen, liest du in den <a href="datenschutz.html" target="_blank">Datenschutzhinweisen (öffnet in neuem Tab)</a>.</p>
               <!-- In einem echten Shop muss der Button eindeutig "zahlungspflichtig bestellen" heißen
                    (Pflicht nach § 312j BGB). Hier ist es nur eine Demo. -->
               <button type="submit" class="button button-gross">Demo-Bestellung abschicken</button>

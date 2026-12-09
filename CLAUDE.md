@@ -26,7 +26,7 @@
     Link nur auf "Mein Konto" für Admins. Schutz über RLS. Laut RLS darf der Admin Ereignisse
     löschen (Testdaten); das geschieht im Supabase-Dashboard, nicht auf der Seite.
   - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter,
-    mit Abschnitt Statistik und Tabelle "Was Ihr Browser speichert"),
+    mit Abschnitt Statistik und Tabelle "Was dein Browser speichert"),
     bildnachweis.html (Herkunft und Lizenz aller Bilder). Im Fuß jeder Seite außerdem der Link
     "Datenschutz-Einstellungen" (öffnet den Einwilligungsbanner wieder).
   - css/style.css (das gesamte CSS für alle Seiten)
@@ -89,7 +89,7 @@
     vorausgewählt. Wird der Banner-Text geändert: EINWILLIGUNG_VERSION in js/einwilligung.js
     erhöhen und den Nachweis in implementierungsplan.md (Abschnitt 12) ergänzen.
   - Keine Cookies. Kommt ein neuer Eintrag im Browser-Speicher dazu, die Tabelle
-    "Was Ihr Browser speichert" in datenschutz.html nachziehen.
+    "Was dein Browser speichert" in datenschutz.html nachziehen.
   - Neue Ereignisse: zuerst in implementierungsplan.md (Messplan) und datenmodell.md,
     dann in die Prüfregel in schema.sql, erst dann in den Code.
   - Keine Personendaten in Ereignissen: keine Namen, E-Mail-Adressen, Bestellnummern.
@@ -166,7 +166,10 @@
 - Pflichtseiten: Impressum und Datenschutz sind Platzhalterseiten mit dem Hinweis,
   dass sie in einem echten Shop vollständig sein müssten. Neue Seiten bekommen dieselbe
   Fußzeile mit Impressum, Datenschutz und Bildnachweis.
-- Texte auf der Website: ruhig, respektvoll, erwachsen, Ansprache mit "Sie".
+- Texte auf der Website: ruhig, respektvoll, erwachsen, Ansprache mit "du" (klein geschrieben:
+  du, dich, dir, dein). Gilt überall: auch Datenschutz, Impressum, Verwaltung und Fehlermeldungen
+  der Datenbank. Befehlsformen ausgeschrieben ("prüfe", nicht "prüf").
+  Seit 09.12.2026 (vorher "Sie"; Grund: fast alle vergleichbaren Pflegemarken duzen).
   Keine Jugendsprache, keine Angstmache vor dem Älterwerden.
   Markenversprechen: "Pflege, die Haut ab 40 versteht. Klare Inhaltsstoffe."
 - Git und GitHub: Git ist eingerichtet (Zweig main), GitHub-CLI gh ist installiert.

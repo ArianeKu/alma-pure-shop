@@ -89,20 +89,20 @@ function holeKontoVerbindung() {
 // (z. B. "invalid_credentials"). Hier steht für jeden Code ein deutscher Satz.
 
 const FEHLER_TEXTE = {
-  invalid_credentials: "E-Mail-Adresse oder Passwort stimmen nicht. Bitte prüfen Sie Ihre Eingaben.",
-  email_not_confirmed: "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Den Link dazu finden Sie in der E-Mail, die wir Ihnen geschickt haben.",
-  user_already_exists: "Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melden Sie sich an.",
-  email_exists: "Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melden Sie sich an.",
-  weak_password: "Dieses Passwort ist zu unsicher. Bitte wählen Sie ein längeres Passwort mit Buchstaben und Ziffern.",
-  email_address_invalid: "Diese E-Mail-Adresse wird nicht angenommen. Bitte prüfen Sie die Schreibweise oder nutzen Sie eine andere Adresse.",
-  email_address_not_authorized: "An diese E-Mail-Adresse kann im Moment keine Bestätigungs-E-Mail gesendet werden. Bitte versuchen Sie es später noch einmal.",
-  over_email_send_rate_limit: "Es wurden gerade zu viele E-Mails verschickt. Bitte versuchen Sie es in etwa einer Stunde noch einmal.",
-  over_request_rate_limit: "Zu viele Versuche in kurzer Zeit. Bitte warten Sie einen Moment und versuchen Sie es dann noch einmal.",
+  invalid_credentials: "E-Mail-Adresse oder Passwort stimmen nicht. Bitte prüfe deine Eingaben.",
+  email_not_confirmed: "Bitte bestätige zuerst deine E-Mail-Adresse. Den Link dazu findest du in der E-Mail, die wir dir geschickt haben.",
+  user_already_exists: "Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melde dich an.",
+  email_exists: "Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melde dich an.",
+  weak_password: "Dieses Passwort ist zu unsicher. Bitte wähle ein längeres Passwort mit Buchstaben und Ziffern.",
+  email_address_invalid: "Diese E-Mail-Adresse wird nicht angenommen. Bitte prüfe die Schreibweise oder nutze eine andere Adresse.",
+  email_address_not_authorized: "An diese E-Mail-Adresse kann im Moment keine Bestätigungs-E-Mail gesendet werden. Bitte versuche es später noch einmal.",
+  over_email_send_rate_limit: "Es wurden gerade zu viele E-Mails verschickt. Bitte versuche es in etwa einer Stunde noch einmal.",
+  over_request_rate_limit: "Zu viele Versuche in kurzer Zeit. Bitte warte einen Moment und versuche es dann noch einmal.",
   signup_disabled: "Neue Kundenkonten können im Moment nicht angelegt werden.",
   email_provider_disabled: "Die Anmeldung mit E-Mail-Adresse ist im Moment ausgeschaltet.",
   user_banned: "Dieses Kundenkonto ist gesperrt.",
-  session_not_found: "Ihre Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an.",
-  refresh_token_not_found: "Ihre Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an."
+  session_not_found: "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.",
+  refresh_token_not_found: "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an."
 };
 
 function fehlerAufDeutsch(fehler) {
@@ -116,12 +116,12 @@ function fehlerAufDeutsch(fehler) {
     String(fehler.message).includes("Failed to fetch")
   );
   if (keineVerbindung) {
-    return "Der Anmeldedienst ist gerade nicht erreichbar. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es später noch einmal.";
+    return "Der Anmeldedienst ist gerade nicht erreichbar. Bitte prüfe deine Internetverbindung und versuche es später noch einmal.";
   }
 
   // Alles andere: Für uns in der Konsole (F12) die Originalmeldung, für die Besucherin ein ruhiger Satz
   console.warn("Fehler vom Login-Dienst:", fehler);
-  return "Das hat leider nicht geklappt. Bitte versuchen Sie es später noch einmal.";
+  return "Das hat leider nicht geklappt. Bitte versuche es später noch einmal.";
 }
 
 

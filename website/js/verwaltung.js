@@ -221,7 +221,7 @@ async function ladeStatistik(verbindung) {
     console.warn("Statistik konnte nicht geladen werden:", fehler);
     document.getElementById("statistik-zeitraum").textContent = "";
     document.getElementById("statistik-fehler").textContent =
-      "Die Statistik konnte gerade nicht geladen werden. Bitte versuchen Sie es später noch einmal.";
+      "Die Statistik konnte gerade nicht geladen werden. Bitte versuche es später noch einmal.";
   }
 }
 
@@ -342,7 +342,7 @@ async function ladeAbTest(verbindung) {
     console.warn("A/B-Test konnte nicht geladen werden:", fehler);
     document.getElementById("ab-zeitraum").textContent = "";
     document.getElementById("ab-fehler").textContent =
-      "Der A/B-Test konnte gerade nicht geladen werden. Bitte versuchen Sie es später noch einmal.";
+      "Der A/B-Test konnte gerade nicht geladen werden. Bitte versuche es später noch einmal.";
   }
 }
 
@@ -354,7 +354,7 @@ function zeigeKeinZugriff() {
   inhalt.innerHTML = `
     <div class="wk-leer">
       <h2 id="kein-zugriff-titel" tabindex="-1">Kein Zugriff</h2>
-      <p>Diese Seite ist nur für Admins. Ihr Kundenkonto hat keine Admin-Rechte.</p>
+      <p>Diese Seite ist nur für Admins. Dein Kundenkonto hat keine Admin-Rechte.</p>
       <a class="button" href="konto.html">Zu Mein Konto</a>
     </div>`;
   // Fokus auf die Überschrift: Screenreader lesen den Hinweis sofort vor

@@ -55,7 +55,7 @@ Großbuchstaben bedeuten: Das sind feste Einstellungen. Will man die Versandgren
 
 ## Die Warenkorb-Seite (`warenkorb.html`)
 
-- **Leer:** „Ihr Warenkorb ist leer“ mit Button zu den Produkten.
+- **Leer:** „Dein Warenkorb ist leer“ mit Button zu den Produkten.
 - **Mit Produkten:** je Produkt eine Zeile mit Name, Preis, Mengen-Buttons **−** und **+**, Summe, „Entfernen“.
   - Bei Menge 1 ist **−** gesperrt, bei 10 ist **+** gesperrt (`disabled`).
 - **Rechnung:** Zwischensumme + Versand = Gesamtsumme, dazu „Noch … bis zur kostenlosen Lieferung“.

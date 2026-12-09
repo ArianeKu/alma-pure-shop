@@ -154,7 +154,7 @@ const produkte = [
     duftfrei: true,
     vegan: true,
     kurztext: "Reinigungsöl, Tagescreme und Nachtcreme als Einstieg in eine einfache Pflegeroutine.",
-    beschreibung: "Drei aufeinander abgestimmte Produkte für eine einfache Routine: am Abend reinigen und reichhaltig pflegen, am Morgen leicht pflegen. Das Set eignet sich gut, wenn Sie Alma Pure in Ruhe kennenlernen möchten. Alle drei Produkte sind vegan und ohne Duftstoffe.",
+    beschreibung: "Drei aufeinander abgestimmte Produkte für eine einfache Routine: am Abend reinigen und reichhaltig pflegen, am Morgen leicht pflegen. Das Set eignet sich gut, wenn du Alma Pure in Ruhe kennenlernen möchtest. Alle drei Produkte sind vegan und ohne Duftstoffe.",
     anwendung: "Reinigungsöl und Nachtcreme am Abend, Tagescreme am Morgen verwenden."
   }
 ];

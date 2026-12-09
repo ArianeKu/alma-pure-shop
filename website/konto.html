@@ -54,17 +54,17 @@
       <div class="container">
         <span class="ueberzeile">Kundenkonto</span>
         <h1 id="seitentitel">Mein Konto</h1>
-        <p class="einleitung">Hier sehen Sie Ihre Angaben und können Ihre Adresse ändern.</p>
+        <p class="einleitung">Hier siehst du deine Angaben und kannst deine Adresse ändern.</p>
       </div>
     </section>
 
     <section aria-label="Kontodaten">
       <div class="container konto-spalte" id="konto-inhalt">
 
-        <noscript><p>Bitte aktivieren Sie JavaScript, um Ihr Kundenkonto zu sehen.</p></noscript>
+        <noscript><p>Bitte aktiviere JavaScript, um dein Kundenkonto zu sehen.</p></noscript>
 
         <!-- Solange die Angaben geladen werden -->
-        <p class="lade-hinweis" id="konto-laden">Ihre Angaben werden geladen …</p>
+        <p class="lade-hinweis" id="konto-laden">Deine Angaben werden geladen …</p>
         <!-- Falls etwas nicht klappt (wird vorgelesen) -->
         <p class="fehler-text" id="konto-fehler" role="alert"></p>
 
@@ -72,7 +72,7 @@
         <div id="konto-bereich" hidden>
 
           <div class="konto-karte">
-            <h2>Ihre Angaben</h2>
+            <h2>Deine Angaben</h2>
             <dl class="konto-daten">
               <dt>Name</dt>
               <dd id="konto-name"></dd>
@@ -84,7 +84,7 @@
           <!-- novalidate: Wir prüfen selbst (js/formular.js), mit Meldungen direkt am Feld -->
           <form class="formular" id="adress-formular" novalidate>
             <fieldset>
-              <legend>Ihre Adresse</legend>
+              <legend>Deine Adresse</legend>
               <p>Bitte nur erfundene Angaben, zum Beispiel Musterweg 3a, 01099 Dresden.</p>
 
               <div class="feld-reihe feld-reihe-hausnummer">
@@ -121,13 +121,13 @@
           <!-- Nur für Admins sichtbar (js/kontoseite.js). Den Schutz der Daten übernimmt die Datenbank. -->
           <div class="konto-karte" id="verwaltung-karte" hidden>
             <h2>Verwaltung</h2>
-            <p>Ihr Konto hat Admin-Rechte. In der Verwaltung sehen Sie Kundenkonten, Produkte und Bestellungen.</p>
+            <p>Dein Konto hat Admin-Rechte. In der Verwaltung siehst du Kundenkonten, Produkte und Bestellungen.</p>
             <a class="button" href="verwaltung.html">Zur Verwaltung</a>
           </div>
 
           <div class="konto-karte konto-abmelden">
             <h2>Abmelden</h2>
-            <p>Wenn Sie fertig sind oder einen fremden Computer nutzen, melden Sie sich bitte ab.</p>
+            <p>Wenn du fertig bist oder einen fremden Computer nutzt, melde dich bitte ab.</p>
             <button type="button" class="button hell" id="abmelden">Abmelden</button>
           </div>
 

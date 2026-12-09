@@ -18,13 +18,13 @@ holeKontoVerbindung().auth.getSession().then(function (antwort) {
 // ---------- 2. Regeln: Was muss in welchem Feld stehen? ----------
 const regeln = [
   { id: "email", pruefe: function (wert) {
-      if (!wert) return "Bitte geben Sie Ihre E-Mail-Adresse ein.";
-      if (!istEmail(wert)) return "Bitte prüfen Sie die E-Mail-Adresse, z. B. name@example.com.";
+      if (!wert) return "Bitte gib deine E-Mail-Adresse ein.";
+      if (!istEmail(wert)) return "Bitte prüfe die E-Mail-Adresse, z. B. name@example.com.";
       return "";
     } },
   { id: "passwort", pruefe: function (wert, feld) {
       // feld.value statt wert: Beim Passwort zählen auch Leerzeichen am Anfang und Ende
-      return feld.value ? "" : "Bitte geben Sie Ihr Passwort ein.";
+      return feld.value ? "" : "Bitte gib dein Passwort ein.";
     } }
 ];
 
@@ -32,7 +32,7 @@ const regeln = [
 // ---------- 3. Anmelden ----------
 // async/await: "warte auf die Antwort des Login-Dienstes, ohne dass die Seite einfriert"
 async function melden() {
-  setzeWartend(absendeButton, true, "Sie werden angemeldet …");
+  setzeWartend(absendeButton, true, "Du wirst angemeldet …");
   try {
     const antwort = await holeKontoVerbindung().auth.signInWithPassword({
       email: wertVon(formular.email),

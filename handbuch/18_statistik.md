@@ -154,10 +154,10 @@ Produkte und Bestellungen trotzdem.
 ## Die Datenschutzseite
 
 `datenschutz.html` (weiter ein Platzhalter) hat drei neue Abschnitte:
-- **„Statistik (nur mit Ihrer Einwilligung)“:** Zweck, Rechtsgrundlage, was gezählt wird und was
+- **„Statistik (nur mit deiner Einwilligung)“:** Zweck, Rechtsgrundlage, was gezählt wird und was
   nicht, Irland, 30 Tage, Tagesgrenze, Widerruf. Dazu ein Button, der den Banner öffnet.
-- **„Was Ihr Browser speichert“:** die Tabelle mit den vier Einträgen
-- **„Ihre Rechte“**
+- **„Was dein Browser speichert“:** die Tabelle mit den vier Einträgen
+- **„Deine Rechte“**
 
 Der alte Satz „keine Analyse-Werkzeuge“ wurde richtiggestellt: „keine **fremden**
 Analyse-Werkzeuge“.

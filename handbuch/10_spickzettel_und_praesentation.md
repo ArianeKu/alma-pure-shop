@@ -46,7 +46,7 @@
 | Verwaltung zeigt „Kein Zugriff“ | Konto hat die Rolle „kunde“ | im SQL Editor `rolle = 'admin'` setzen (Kapitel 16) |
 | `test_bestellung.sql` zeigt „Failed … ERROR P0001: TESTERGEBNIS“ | gewollt: der Test nimmt am Ende alles zurück | in der Meldung nach 7 × „ok“ schauen (Kapitel 17) |
 | Bestellnummern haben Lücken (z. B. 1001 fehlt) | eine Nummer wird auch bei zurückgenommenen Versuchen verbraucht | harmlos, nichts tun |
-| Kasse meldet „Bitte wählen Sie je Produkt eine Menge von 1 bis 10.“ | die Datenbank hat die Bestellung abgelehnt | Warenkorb prüfen; nichts wurde gespeichert |
+| Kasse meldet „Bitte wähle je Produkt eine Menge von 1 bis 10.“ | die Datenbank hat die Bestellung abgelehnt | Warenkorb prüfen; nichts wurde gespeichert |
 | Statistik zählt nichts | Statistik abgelehnt, als Admin angemeldet oder alte JavaScript-Datei im Browser | „Datenschutz-Einstellungen“ → „Alle akzeptieren“, abmelden, **Strg + F5** (Kapitel 18) |
 | `test_ereignisse.sql` oder `test_statistik.sql` zeigt eine rote Meldung | gewollt: der Test nimmt am Ende alles zurück | in der Meldung nach „ok“ bei jedem Punkt schauen (Kapitel 18) |
 | Verwaltung schickt zur Anmeldung, obwohl angemeldet | Anmeldung gilt nur für eine Adresse in einem Browser (Datei, `localhost:8000`, GitHub Pages getrennt) | auf genau dieser Adresse anmelden |

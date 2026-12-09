@@ -8,7 +8,8 @@
 
 - **Name:** *Alma* (nährend, Seele) + *Pure* (rein). Der Name ist erfunden.
 - **Zielgruppe:** Frauen ab 40, die bewusst einkaufen und auf Inhaltsstoffe achten.
-- **Ton:** ruhig, respektvoll, erwachsen, Ansprache mit „Sie“. Keine Angstmache vor dem Älterwerden.
+- **Ton:** ruhig, respektvoll, erwachsen, Ansprache mit „du“ (klein geschrieben; bis 08.12.2026
+  mit „Sie“). Keine Angstmache vor dem Älterwerden.
 - **Versprechen:** kurze, verständliche Inhaltsstofflisten; ohne Mikroplastik, Parabene und
   synthetische Duftstoffe; vegan; recycelbare Verpackung.
 

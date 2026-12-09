@@ -52,26 +52,26 @@
       <div class="container">
         <span class="ueberzeile">Kundenkonto</span>
         <h1 id="seitentitel">Registrieren</h1>
-        <p class="einleitung">Legen Sie ein Kundenkonto an. Dort sehen Sie Ihre Angaben auf einen Blick und können Ihre Adresse hinterlegen.</p>
+        <p class="einleitung">Lege ein Kundenkonto an. Dort siehst du deine Angaben auf einen Blick und kannst deine Adresse hinterlegen.</p>
       </div>
     </section>
 
     <section aria-label="Registrierung">
       <div class="container konto-spalte" id="registrier-inhalt">
 
-        <noscript><p>Bitte aktivieren Sie JavaScript, um ein Kundenkonto anzulegen.</p></noscript>
+        <noscript><p>Bitte aktiviere JavaScript, um ein Kundenkonto anzulegen.</p></noscript>
 
         <!-- novalidate: Wir prüfen selbst (js/formular.js), mit Meldungen direkt am Feld -->
         <form class="formular" id="registrier-formular" novalidate>
 
           <div class="formular-hinweis">
-            <p><strong>Bitte keine echten Daten eingeben.</strong> Dies ist ein Übungsprojekt. Nutzen Sie erfundene Angaben, zum Beispiel „Erika Musterfrau“, und kein Passwort, das Sie woanders nutzen.</p>
+            <p><strong>Bitte keine echten Daten eingeben.</strong> Dies ist ein Übungsprojekt. Nutze erfundene Angaben, zum Beispiel „Erika Musterfrau“, und kein Passwort, das du woanders nutzt.</p>
           </div>
 
           <p class="wk-hinweis pflicht-hinweis">Alle Felder außer der Adresse müssen ausgefüllt werden.</p>
 
           <fieldset>
-            <legend>Ihre Angaben</legend>
+            <legend>Deine Angaben</legend>
 
             <div class="feld-reihe">
               <div class="feld">
@@ -86,7 +86,7 @@
 
             <div class="feld">
               <label for="email">E-Mail-Adresse</label>
-              <span class="feld-hinweis" id="email-hinweis">Damit melden Sie sich später an, z. B. name@example.com</span>
+              <span class="feld-hinweis" id="email-hinweis">Damit meldest du dich später an, z. B. name@example.com</span>
               <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-hinweis" required>
             </div>
 
@@ -100,8 +100,8 @@
           <!-- ADRESSE: freiwillig, darum KEIN required. Die Kasse verlangt sie spätestens bei der ersten Bestellung.
                aria-describedby: Vorleseprogramme lesen den Hinweis zusammen mit der Überschrift vor. -->
           <fieldset aria-describedby="adresse-hinweis">
-            <legend>Ihre Adresse (freiwillig)</legend>
-            <p class="feld-hinweis" id="adresse-hinweis">Optional. Spätestens bei Ihrer ersten Bestellung benötigen wir Ihre Adresse. Bitte nur erfundene Angaben, zum Beispiel Musterstraße 1, 12345 Musterstadt.</p>
+            <legend>Deine Adresse (freiwillig)</legend>
+            <p class="feld-hinweis" id="adresse-hinweis">Optional. Spätestens bei deiner ersten Bestellung benötigen wir deine Adresse. Bitte nur erfundene Angaben, zum Beispiel Musterstraße 1, 12345 Musterstadt.</p>
 
             <div class="feld-reihe feld-reihe-hausnummer">
               <div class="feld">
@@ -135,14 +135,14 @@
           </fieldset>
 
           <div class="kasse-abschluss">
-            <p class="wk-hinweis">Wie wir mit Ihren Angaben umgehen, lesen Sie in den <a href="datenschutz.html" target="_blank">Datenschutzhinweisen (öffnet in neuem Tab)</a>.</p>
+            <p class="wk-hinweis">Wie wir mit deinen Angaben umgehen, liest du in den <a href="datenschutz.html" target="_blank">Datenschutzhinweisen (öffnet in neuem Tab)</a>.</p>
             <button type="submit" class="button button-gross">Konto anlegen</button>
             <!-- Hier erscheint ein Hinweis, falls etwas fehlt oder die Registrierung nicht klappt (wird vorgelesen) -->
             <p class="fehler-text" id="formular-meldung" role="alert"></p>
           </div>
         </form>
 
-        <p class="konto-wechsel">Sie haben schon ein Kundenkonto? <a href="anmelden.html">Zur Anmeldung</a></p>
+        <p class="konto-wechsel">Du hast schon ein Kundenkonto? <a href="anmelden.html">Zur Anmeldung</a></p>
 
       </div>
     </section>
