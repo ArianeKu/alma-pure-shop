@@ -66,7 +66,8 @@ jeder alte Satz genau so gefunden wird. Sonst ändert es gar nichts.
 | 9 | Endkontrolle | Restsuche, Zitate im Handbuch, dieses Kapitel |
 
 Nach jedem Schritt wurde in der Vorschau (`localhost:8010`) geprüft, ob die Seiten die neuen Texte
-zeigen und keine Fehler melden.
+zeigen und keine Fehler melden. Veröffentlicht am 09.12.2026 (Merge von develop nach main, auf der
+Live-Seite geprüft).
 
 ## Zwei Stellen, die besonders wichtig waren
 
@@ -90,12 +91,16 @@ mehr in den Funktionen, neue Meldung vorhanden, Set-Text neu.
 - **Das Handbuch selbst** bleibt beim „Sie“: Es spricht die Leserin an, nicht die Kundschaft im Shop.
   Nur Zitate von Shop-Texten wurden angepasst.
 
-## Noch offen
+## Die Registrierungs-E-Mail
 
-- Den Text der Registrierungs-E-Mail in Supabase (Authentication → Emails → Templates →
-  „Confirm signup“) prüfen. Steht dort ein deutscher Text mit „Sie“, ebenfalls umstellen.
+Geprüft am 09.12.2026 in Supabase (Authentication → Emails → „Confirm sign up“): Dort steht der
+**englische Standardtext** von Supabase („Confirm your email address“), ohne deutsche Anrede. Es gab
+also nichts umzustellen.
 
-Veröffentlicht am 09.12.2026 (Merge von develop nach main, auf der Live-Seite geprüft).
+Ändern ließe sich der Text erst mit einem eigenen E-Mail-Dienst („custom SMTP“). Für den Demo-Shop
+lohnt sich das nicht. In einem echten Shop würde man ihn einrichten und die E-Mail auf Deutsch
+(mit „du“) schreiben. Die Zugangsdaten des E-Mail-Dienstes kämen dann nur in die Einstellungen von
+Supabase, nie in den Code oder auf GitHub.
 
 ## Fragen zum Üben
 
