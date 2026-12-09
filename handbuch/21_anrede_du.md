@@ -73,8 +73,8 @@ zeigen und keine Fehler melden.
 **Der Einwilligungsbanner (Schritt 5).** Eine Einwilligung gilt nur für den Text, den die Person
 gesehen hat. Deshalb wurde `EINWILLIGUNG_VERSION` von 2 auf 3 erhöht. Alle, die vorher entschieden
 haben, sehen den Banner einmal neu. Bis zur neuen Antwort wird nichts gezählt. Der neue Text steht
-wörtlich in `implementierungsplan.md`, Abschnitt 12 („Version 3“). Das Datum „gültig ab“ wird beim
-Veröffentlichen nachgetragen.
+wörtlich in `implementierungsplan.md`, Abschnitt 12 („Version 3“), gültig ab 09.12.2026
+(Tag der Veröffentlichung).
 
 **Die Datenbank (Schritt 7).** Manche Fehlermeldungen an der Kasse kommen direkt aus der Funktion
 `bestellung_anlegen`. Sie wurden in `schema.sql` geändert und im SQL Editor neu ausgeführt. Der
@@ -94,7 +94,8 @@ mehr in den Funktionen, neue Meldung vorhanden, Set-Text neu.
 
 - Den Text der Registrierungs-E-Mail in Supabase (Authentication → Emails → Templates →
   „Confirm signup“) prüfen. Steht dort ein deutscher Text mit „Sie“, ebenfalls umstellen.
-- Beim Veröffentlichen das Datum bei Banner-Version 3 in `implementierungsplan.md` nachtragen.
+
+Veröffentlicht am 09.12.2026 (Merge von develop nach main, auf der Live-Seite geprüft).
 
 ## Fragen zum Üben
 

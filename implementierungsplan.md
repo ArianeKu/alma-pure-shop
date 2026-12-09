@@ -235,7 +235,7 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 
 **Gültig ab:** 07.12.2026 (Veröffentlichung auf GitHub Pages, A/B-Test Schritt 9). Wer vorher nach Version 1 zugestimmt oder abgelehnt hat, wird beim nächsten Besuch einmal neu gefragt.
 
-### Version 3 (Text vom 09.12.2026, gültig ab Veröffentlichung auf GitHub Pages: Datum nachtragen)
+### Version 3 (Text vom 09.12.2026, gültig ab 09.12.2026)
 
 **Anlass:** Der ganze Shop spricht die Kundschaft jetzt mit „du“ an statt mit „Sie“ (Recherche 09.12.2026: fast alle vergleichbaren Pflegemarken duzen). Geändert ist nur die Anrede, Zweck, Daten, Speicherdauer und Ablauf sind gleich wie in Version 2. Trotzdem neue Version: Wer zugestimmt hat, soll genau diesem Text zugestimmt haben.
 
@@ -251,7 +251,7 @@ Beim Speichern des Plans wurden die Namen mit dem bestehenden Stand verglichen:
 >
 > [Alles ablehnen] [Alle akzeptieren]
 
-**Gültig ab:** Tag des Merge von develop nach main (Veröffentlichung auf GitHub Pages), Datum hier nachtragen. Wer vorher nach Version 2 zugestimmt oder abgelehnt hat, wird beim nächsten Besuch einmal neu gefragt.
+**Gültig ab:** 09.12.2026 (Merge von develop nach main, Commit `313fd95`, Veröffentlichung auf GitHub Pages erfolgreich, Banner-Version 3 auf der Live-Seite geprüft). Wer vorher nach Version 2 zugestimmt oder abgelehnt hat, wird beim nächsten Besuch einmal neu gefragt.
 
 ## 13. Ergebnis der Gesamtprüfung (Schritt 9, 04.12.2026)
 
