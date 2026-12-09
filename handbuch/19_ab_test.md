@@ -2,6 +2,12 @@
 
 [← Statistik mit Einwilligung](18_statistik.md) · [Übersicht](README.md) · [Sicherheitsregeln →](20_sicherheitsregeln_claude_code.md)
 
+> **Stand 08.12.2026: Der Test ist beendet.** Er lief vom 07.12. bis zum 08.12.2026 und wurde wegen
+> des Präsentationstermins vorzeitig beendet. Ergebnis: kein Nachweis eines Unterschieds,
+> **Fassung A bleibt**, `AB_TEST_AKTIV = false`. Einzelheiten im Abschnitt
+> [Ergebnis und Ende des Tests](#ergebnis-und-ende-des-tests). Das Kapitel beschreibt weiter, wie der
+> Test gebaut ist, damit man ihn erklären und für einen nächsten Test wiederverwenden kann.
+
 ## Die Idee
 
 Bei einem **A/B-Test** sehen Besucher zufällig eine von zwei Fassungen einer Seite. Danach vergleicht
@@ -206,6 +212,42 @@ Wie immer: Die Datenbank rechnet, JavaScript schreibt nur mit `textContent`.
 | Die neue Zeile erscheint nicht | Der Browser zeigt noch die alte JavaScript-Datei | **Strg + F5** |
 | Vorschau startet nicht | Port 8000 ist belegt | Port 8010 nutzen |
 
+## Ergebnis und Ende des Tests
+
+**Vorzeitig beendet am 08.12.2026, 15:40 Uhr.** Geplant war eine Laufzeit bis zum 20.12.2026. Grund für
+das frühere Ende: der Termin der Abschlusspräsentation. Wichtig ist, **wie** die Entscheidung fiel:
+**ohne Blick auf die Zahlen.** Die Karte „A/B-Test“ war seit dem Start nicht geöffnet worden. Der Test
+wurde also nicht beendet, weil eine Fassung vorne lag (kein „Peeking“). Die Entscheidungsregel blieb
+unverändert. Alles steht mit Uhrzeit im Testprotokoll in `ab-test.md`.
+
+**Die Zahlen** (abgelesen in der Karte „A/B-Test“ direkt nach dem Ende):
+
+| | Fassung A (wie bisher) | Fassung B (mit Versandvorteil) |
+|---|---|---|
+| Besuche insgesamt (Zuteilung) | 3 | 3 |
+| Besuche mit Produktseite | 1 | 1 |
+| **Warenkorb-Quote (Hauptkennzahl)** | 100 % (1 von 1) | 0 % (0 von 1) |
+
+Die Karte zeigte „−100 Prozentpunkte“ und „B nachweislich schlechter“. **Das stimmt so nicht.** Je
+Fassung gab es nur **einen** Besuch mit Produktseite. Die Rechenformel für das Intervall braucht viele
+Besuche. Bei 1 von 1 und 0 von 1 schrumpft das Intervall auf einen Punkt und täuscht Sicherheit vor.
+Nötig gewesen wären rund 1 100 Produktbesuche je Fassung.
+
+**Entscheidung nach der vorab festgelegten Regel:** B wird nicht übernommen, **Fassung A bleibt**.
+Festgehalten wird „**kein Nachweis eines Unterschieds**“, ausdrücklich **nicht** „B ist schlechter“.
+
+**Umsetzung:** In `js/tracking.js` steht jetzt `AB_TEST_AKTIV = false`. Damit sehen alle Besucher
+Fassung A, und neue Ereignisse haben keine Fassung mehr. Die Ereignisse des Tests werden nach 30 Tagen
+automatisch gelöscht. Das Ergebnis bleibt in `ab-test.md` (Abschnitt 11) erhalten.
+
+**Was wir daraus lernen:**
+1. Der ganze Ablauf funktioniert: Hypothese, Zuteilung, Messung, Auswertung in der Datenbank,
+   Entscheidungsregel, Protokoll.
+2. Ohne genug Besuche ist jedes Ergebnis Zufall. Eine Zahl wie „−100 Prozentpunkte“ wirkt eindeutig,
+   beruht hier aber auf zwei Besuchen.
+3. Für einen nächsten Test: Bei kleinen Zahlen sollte die Karte „zu wenige Daten“ anzeigen statt
+   „nachweislich“, oder eine Formel nutzen, die auch bei kleinen Zahlen trägt (z. B. Wilson-Intervall).
+
 ## Grenzen (ehrlich gesagt)
 
 - **Zu wenig Besuche** für ein sicheres Ergebnis (Lern-Test).
@@ -227,5 +269,8 @@ Wie immer: Die Datenbank rechnet, JavaScript schreibt nur mit `textContent`.
 - Was sagt eine Zuteilung von 65 : 35 nach 200 Besuchen aus, und was tun Sie dann?
 - Warum hätte der Fehler mit der fehlenden Spalte im Shop niemand bemerkt, und wie haben wir ihn
   trotzdem gefunden?
+- Die Karte zeigte „B nachweislich schlechter“. Warum haben wir trotzdem „kein Nachweis eines
+  Unterschieds“ festgehalten?
+- Warum war es wichtig, dass beim vorzeitigen Ende niemand vorher auf die Zahlen geschaut hatte?
 
 [← Statistik mit Einwilligung](18_statistik.md) · [Übersicht](README.md) · [Sicherheitsregeln →](20_sicherheitsregeln_claude_code.md)

@@ -1,7 +1,7 @@
 # Handbuch: Alma Pure – Demo-Shop mit HTML, CSS und JavaScript
 
 Dieses Handbuch beschreibt Schritt für Schritt, wie der Demo-Shop **Alma Pure** entstanden ist
-(Stand: 07.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
+(Stand: 09.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
 
 ## Worum geht es?
 
@@ -25,9 +25,9 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 4 | [Produktdaten und Produktkarten](04_produktdaten_und_karten.md) | `produkte.js`, Karten erzeugen, Filter, Grundpreis |
 | 5 | [Die Produktseite](05_produktseite.md) | Eine Seite für alle Produkte, mitlaufendes Bild, Handy-Leiste |
 | 6 | [Warenkorb, Kasse und Kontakt](06_warenkorb.md) | Speichern im Browser, Mengen, Versand, Kasse, Kontaktformular |
-| 7 | [Rechtliches und Texte](07_rechtliches_und_texte.md) | Demo-Hinweis, Impressum, Datenschutz, keine Heilversprechen |
+| 7 | [Rechtliches und Texte](07_rechtliches_und_texte.md) | Demo-Hinweis, Impressum, Datenschutz, keine Heilversprechen, Fehlerseite 404, Häufige Fragen |
 | 8 | [Bilder im Shop (Tag 46)](08_bilder.md) | Rechte, WebP, Alt-Texte, verzögertes Laden, KI-Kennzeichnung, Bildnachweis |
-| 9 | [Sichern und veröffentlichen](09_git_und_github_pages.md) | Git, GitHub, GitHub Pages |
+| 9 | [Sichern und veröffentlichen](09_git_und_github_pages.md) | Git, GitHub, GitHub Pages, Zweige `develop` und `main` |
 | 10 | [Spickzettel, Probleme und Präsentation](10_spickzettel_und_praesentation.md) | Befehle, typische Fehler, Begriffe, Fragen zum Üben |
 | 11 | [Das Datenmodell (Tag 47)](11_datenmodell.md) | Tabellen, Schlüssel, Normalisierung, ER-Diagramm, Löschregeln |
 | 12 | [Die Datenbank in Supabase (Tag 48)](12_supabase_sql.md) | SQL-Dateien, Rechte, RLS, Trigger beim Registrieren, mehrfach ausführbar |
@@ -37,7 +37,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 16 | [Verwaltung, Prüfen und Veröffentlichen (Tag 49)](16_verwaltung_und_veroeffentlichen.md) | Admin-Rolle, Verwaltungsseite, Prüfung vor dem Push, Online-Test als Besucher |
 | 17 | [Bestellen als Gast (Tag 49, Bonus)](17_bestellen_als_gast.md) | Bestellungen in der Datenbank, Funktion `bestellung_anlegen`, Test im SQL Editor, Spalte „Bestellt als“ |
 | 18 | [Statistik mit Einwilligung (Tag 50)](18_statistik.md) | Einwilligungsbanner, sieben Ereignisse (eines als Bonus), Tabelle `ereignisse`, Funktion `statistik_auswerten`, Karte „Statistik“ |
-| 19 | [A/B-Test: Versandvorteil am Button](19_ab_test.md) | Hypothese, Kennzahlen und Leitplanken, Stichprobe, Zuteilung je Besuch, Spalte `variante`, Funktion `ab_test_auswerten`, Karte „A/B-Test“ |
+| 19 | [A/B-Test: Versandvorteil am Button](19_ab_test.md) | Hypothese, Kennzahlen und Leitplanken, Stichprobe, Zuteilung je Besuch, Spalte `variante`, Funktion `ab_test_auswerten`, Karte „A/B-Test“, Ergebnis und Ende des Tests |
 | 20 | [Sicherheitsregeln für Claude Code](20_sicherheitsregeln_claude_code.md) | `.claude/settings.json`, deny / ask / allow, Gegenprobe |
 
 ## Ablauf auf einen Blick
@@ -52,7 +52,8 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → Verwaltung für Admins → alles prüfen → veröffentlichen und online testen
    → Bestellen als Gast (Bestellungen über eine Datenbank-Funktion speichern)
    → Statistik mit Einwilligung (Banner, Ereignisse zählen, Auswertung für Admins)
-   → A/B-Test (Konzept zuerst, dann Fassung B, Auswertung je Fassung)
+   → A/B-Test (Konzept zuerst, dann Fassung B, Auswertung je Fassung, Ergebnis: Fassung A bleibt)
+   → Arbeiten auf develop, Freigabe nach main → Fehlerseite 404 → Häufige Fragen
 ```
 
 ## Meilensteine (aus der Git-Geschichte)
@@ -74,6 +75,10 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 04.12.2026 | Skript-Reihenfolge korrigiert, Bonus-Ereignis „Kasse geöffnet“ |
 | 07.12.2026 | A/B-Test „Versandvorteil am Button“ vorbereitet (Konzept, Banner Version 2, Karte „A/B-Test“) |
 | 08.12.2026 | Sicherheitsregeln für Claude Code, Geburtsdatum aus der Kasse entfernt, Aufräumen |
+| 08.12.2026 | Ab jetzt zwei Zweige: `develop` zum Arbeiten, `main` ist live |
+| 08.12.2026 | Fußzeile mit Blättern, ruhigere Produktkarten, eigene Fehlerseite (404) ohne Statistik |
+| 08.12.2026 | A/B-Test vorzeitig beendet: kein Nachweis eines Unterschieds, Fassung A bleibt |
+| 09.12.2026 | Neue Seite „Häufige Fragen“ mit aufklappbaren Antworten |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

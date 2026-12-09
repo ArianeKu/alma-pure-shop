@@ -40,6 +40,7 @@ Das ausführliche Konzept steht in `Konzept_Alma_Pure_1.md` im Projektordner.
 | Unsere Philosophie | `philosophie.html` | Grundsätze und „Ohne-Liste“ |
 | Impressum, Datenschutz | `impressum.html`, `datenschutz.html` | Platzhalter |
 | Bildnachweis | `bildnachweis.html` | Herkunft und Lizenz aller Bilder |
+| Seite nicht gefunden | `404.html` | Fehlerseite bei falscher Adresse, Wege zurück in den Shop |
 
 **Weg durch den Shop:** Startseite → Produktübersicht → Produktseite → Warenkorb → Demo-Bestellung
 

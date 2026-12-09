@@ -55,6 +55,28 @@ Inhaltsstoffliste.
 - keine Jugendsprache, keine Angstmache vor dem Älterwerden
 - Markenversprechen: „Pflege, die Haut ab 40 versteht. Klare Inhaltsstoffe.“
 
+## Fehlerseite „Seite nicht gefunden“ (`404.html`)
+
+Seit 08.12.2026 hat der Shop eine eigene Fehlerseite im Alma-Pure-Design. Ruft jemand eine Adresse
+auf, die es nicht gibt (z. B. wegen eines Tippfehlers), zeigt **GitHub Pages diese Datei automatisch**.
+Der Name `404.html` ist dafür fest vorgegeben, wir müssen nichts einstellen. (404 ist die Nummer, mit
+der ein Server „nicht gefunden“ meldet.)
+
+**Was auf der Seite steht:** ein ruhiger Satz („Diese Seite gibt es leider nicht.“), zwei Buttons
+„Zur Startseite“ und „Alle Produkte ansehen“ (auf dem Handy untereinander) und ein Link zum
+Kontaktformular. Kopf, Menü, Demo-Hinweis und Fußzeile sind dieselben wie auf allen anderen Seiten.
+
+**Zwei bewusste Unterschiede zu den anderen Seiten:**
+
+| Was | Warum |
+|---|---|
+| **Kein `js/tracking.js`** | Die Adresse einer Fehlerseite ist ein vertippter Pfad, in dem alles Mögliche stehen kann, im schlimmsten Fall etwas Persönliches. Die Seite wird deshalb nie gezählt. |
+| `<meta name="robots" content="noindex">` | Suchmaschinen sollen die Fehlerseite nicht in ihre Ergebnisse aufnehmen. |
+
+**Lokal testen:** Die Vorschau auf Port 8010 zeigt die Fehlerseite bei falschen Adressen nicht
+automatisch. Darum direkt `http://localhost:8010/404.html` öffnen. Online genügt eine erfundene
+Adresse, z. B. `https://arianeku.github.io/alma-pure-shop/gibt-es-nicht.html`.
+
 ## Häufige Fragen (`fragen.html`)
 
 Seit 09.12.2026 gibt es eine Seite mit zehn Fragen und Antworten in drei Gruppen:

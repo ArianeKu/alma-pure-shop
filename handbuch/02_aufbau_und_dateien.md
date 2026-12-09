@@ -18,6 +18,7 @@ alma_pure_shop/
 │   ├── impressum.html      Platzhalter
 │   ├── datenschutz.html    Platzhalter
 │   ├── bildnachweis.html   Herkunft der Bilder
+│   ├── 404.html            Fehlerseite „Seite nicht gefunden“ (ohne Statistik)
 │   ├── css/style.css       das gesamte Aussehen aller Seiten
 │   ├── js/produkte.js      Produktdaten und Produktkarten
 │   ├── js/warenkorb.js     Warenkorb-Logik

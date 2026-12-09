@@ -47,6 +47,16 @@ IP-Adresse der Besucher. Das LG München I hat das ohne Einwilligung als Rechtsv
 
 **Schriftgröße:** Fließtext 17 px, nirgends unter 16 px (Regel aus der CLAUDE.md).
 
+## Feinschliff vom 08.12.2026
+
+- **Fußzeile mit Blättern:** Vor den Links in der Fußzeile stehen jetzt kleine Blätter in Creme statt
+  einfacher Kreise. Es ist dasselbe Blatt wie in den Listen auf der Seite. Es ist reine Dekoration
+  und wird mit CSS (`::before`) gezeichnet, darum lesen Vorleseprogramme es nicht vor.
+- **Ruhigere Produktkarten:** Die Karten sind klarer abgestuft, ohne dass etwas größer wird. Der
+  Produktname (20 px) bleibt die größte Schrift. Die Kategorie steht in normaler Schreibweise statt in
+  Großbuchstaben. Der Preis ist 16 px und fett. Größe und Grundpreis sind in hellerem Grau `#666666`:
+  Auf Creme ergibt das einen Kontrast von etwa 5,3 : 1, nötig sind mindestens 4,5 : 1.
+
 ## Handy-Ansicht (Responsive)
 
 „Responsive“ heißt: Die Seite passt sich der Bildschirmbreite an. Das geht mit **Media Queries**

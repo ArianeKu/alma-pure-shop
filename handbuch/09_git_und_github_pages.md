@@ -53,7 +53,7 @@ Schnappschuss mit kurzer, verständlicher Beschreibung speichern:
 git commit -m "Bilder: WebP, Bildliste, Bildnachweis und KI-Kennzeichnung"
 ```
 
-Auf GitHub hochladen:
+Auf GitHub hochladen (auf dem Zweig `develop` ist das noch **nicht** live, siehe nächster Abschnitt):
 
 ```powershell
 git push
@@ -69,6 +69,63 @@ git log --oneline
 „Warenkorb: Menge 1 bis 10“ oder „Produktseite: Bild bleibt beim Scrollen links stehen“.
 
 **Regel mit Claude:** Commit und Push macht Claude nur, wenn man ausdrücklich darum bittet.
+
+## Zwei Zweige: `develop` zum Arbeiten, `main` ist live (seit 08.12.2026)
+
+Ein **Zweig** (englisch *branch*) ist eine eigene Linie von Schnappschüssen. Bis zum 07.12.2026 lief
+alles über `main`. Jeder Push war damit sofort auf der Website. Seit dem 08.12.2026 gibt es zwei
+Zweige:
+
+| Zweig | Wofür? | Wird veröffentlicht? |
+|---|---|---|
+| `develop` | Hier wird gearbeitet, gesichert und lokal getestet. | **Nein** |
+| `main` | Nur freigegebene Stände. | **Ja**, jeder Push auf `main` geht live |
+
+**Ablauf einer Änderung:**
+
+```
+1. auf develop arbeiten und in der Vorschau (localhost:8010) prüfen
+2. Commit auf develop                     → gesichert, nur auf dem eigenen Rechner
+3. Push von develop                        → Kopie auf GitHub, noch NICHT live
+4. Freigabe: develop in main übernehmen    → Merge
+5. Push von main                           → GitHub Pages veröffentlicht, jetzt live
+6. zurück auf develop
+```
+
+Jeder Schritt wird einzeln abgefragt: Claude fragt vor Commit, Push und Merge jeweils nach. So kann
+nichts aus Versehen live gehen.
+
+Welcher Zweig ist gerade aktiv?
+
+```powershell
+git branch --show-current
+```
+
+Die Befehle für Schritt 4 bis 6:
+
+```powershell
+git checkout main
+```
+
+```powershell
+git merge develop
+```
+
+```powershell
+git push origin main
+```
+
+```powershell
+git checkout develop
+```
+
+**Beispiel vom 09.12.2026 (Seite „Häufige Fragen“):** Git meldete beim Merge **„Fast-forward“**. Das
+heißt: Auf `main` war seit dem letzten Mal nichts Neues passiert. Git musste nichts zusammenführen,
+sondern hat `main` einfach auf den neuesten Stand von `develop` vorgerückt. Konflikte gab es nicht.
+
+> **Gut zu wissen:** Beim Wechsel mit `git checkout` tauscht Git die Dateien im Projektordner aus.
+> Auf `main` fehlen kurz die neuesten Änderungen aus `develop`. Das ist normal: Nach dem Merge bzw.
+> nach `git checkout develop` sind sie wieder da.
 
 ## Wie die Website automatisch online kommt
 
