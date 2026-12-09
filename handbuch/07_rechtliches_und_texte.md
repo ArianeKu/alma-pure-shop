@@ -55,6 +55,32 @@ Inhaltsstoffliste.
 - keine Jugendsprache, keine Angstmache vor dem Älterwerden
 - Markenversprechen: „Pflege, die Haut ab 40 versteht. Klare Inhaltsstoffe.“
 
+## Häufige Fragen (`fragen.html`)
+
+Seit 09.12.2026 gibt es eine Seite mit zehn Fragen und Antworten in drei Gruppen:
+**Produkte**, **Bestellung und Versand**, **Über diesen Demo-Shop**.
+Sie ist in der Fußzeile jeder Seite verlinkt („Häufige Fragen“, vor „Kontakt“) und auf der
+Kontaktseite („Vielleicht finden Sie die Antwort schon bei den häufigen Fragen.“).
+
+**Aufklappen ohne Skript:** Jede Frage steht in einem `<details>`-Kasten, die Frage selbst in
+`<summary>`. Diese Bausteine bringt der Browser mit: Ein Klick, Tippen oder die Eingabetaste öffnet
+die Antwort, ein zweiter schließt sie. Vorleseprogramme sagen an, ob eine Frage offen oder zu ist.
+Darum braucht die Seite kein eigenes JavaScript. Das Aussehen (weiße Karte, Plus und Minus rechts)
+steht in `css/style.css`, Abschnitt 26.
+
+**Woher die Antworten stammen:** Die Antworten übernehmen nur Angaben, die schon im Shop stehen,
+damit sich nichts widerspricht:
+
+| Angabe | Quelle |
+|---|---|
+| 4,90 € Versand, ab 79,00 € versandkostenfrei | `js/warenkorb.js` (`VERSANDKOSTEN`, `VERSANDKOSTENFREI_AB`) |
+| Lieferzeit 2–4 Werktage, 14 Tage Widerrufsrecht | Kasten „Versand und Rückgabe“ in `js/produktseite.js` |
+| vegan; ohne Mikroplastik, Parabene, synthetische Duftstoffe | `philosophie.html` |
+| Bestellen als Gast möglich | `js/kasse.js` (siehe [Kapitel 17](17_bestellen_als_gast.md)) |
+
+> **Achtung:** Diese Angaben stehen auf der Fragen-Seite als fester Text. Werden Versandkosten,
+> Versandgrenze, Lieferzeit oder Rückgabe geändert, muss `fragen.html` mit angepasst werden.
+
 ## Daten und Geheimnisse
 
 - **Nur erfundene Daten** – keine echten Namen, Adressen, E-Mails oder Bestellungen.

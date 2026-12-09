@@ -700,3 +700,21 @@ main[tabindex="-1"]:focus { outline: none; }
    Zeilenköpfe (Name der Kennzahl) ohne farbigen Hintergrund und mit Umbruch,
    damit die Tabelle auf dem Handy nicht unnötig breit wird. */
 .verwaltung-tabelle th[scope="row"] { background: none; white-space: normal; min-width: 10rem; }
+
+/* ===== 26. NEU: Häufige Fragen (fragen.html) =====
+   Jede Frage ist ein <details>-Kasten: Der Browser klappt ihn ohne JavaScript auf und zu.
+   Weiße Karte wie die Formular-Gruppen, darüber die Frage (summary), darunter die Antwort. */
+.textspalte h2 + .frage { margin-top: 1rem; }
+.frage { background: var(--weiss); border-radius: 12px; margin-bottom: .75rem; }
+.frage:last-of-type { margin-bottom: 2.5rem; }
+/* Die Frage: ganze Zeile anklickbar, rechts ein Plus (zu) bzw. Minus (offen) */
+.frage summary { cursor: pointer; list-style: none; position: relative;
+  padding: 1rem 3rem 1rem 1.25rem; font-size: 1.1rem; font-weight: bold; color: var(--text); }
+.frage summary::-webkit-details-marker { display: none; }   /* altes Dreieck in Safari ausblenden */
+.frage summary::after { content: "+"; position: absolute; right: 1.25rem; top: 50%; transform: translateY(-50%);
+  font-size: 1.5rem; font-weight: normal; line-height: 1; color: var(--salbei-dunkel); }
+.frage[open] summary::after { content: "–"; }
+/* Mit der Tastatur sichtbar, wo man gerade ist (wie bei Links und Buttons) */
+.frage summary:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 3px; border-radius: 12px; }
+.frage .antwort { padding: 0 1.25rem 1.1rem; }
+.frage .antwort p { margin: 0; }

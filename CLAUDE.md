@@ -13,6 +13,9 @@
 - Aktuelle Struktur (alles im Ordner website/):
   - Seiten: index.html (Startseite), produkte.html, produkt.html, warenkorb.html,
     kasse.html (Kundenangaben und Demo-Bestellung), kontakt.html (Kontaktformular, im Fuß verlinkt),
+    fragen.html (Häufige Fragen, im Fuß jeder Seite und auf kontakt.html verlinkt; Fragen klappen mit
+    <details> ohne eigenes Skript auf; Versandkosten, Versandgrenze, Lieferzeit und Rückgabe stehen
+    dort als fester Text: bei Änderungen in js/warenkorb.js oder js/produktseite.js mit anpassen),
     philosophie.html, 404.html (Fehlerseite "Seite nicht gefunden"; GitHub Pages zeigt sie
     automatisch; lädt bewusst KEIN tracking.js, weil der vertippte Pfad nicht gezählt werden darf)
   - Kundenkonto (Supabase Auth): registrieren.html, anmelden.html, konto.html ("Mein Konto":

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sicherheitsregeln (Content-Security-Policy): Der Browser lädt nur Dateien von dieser Website
+       und verbindet sich nur mit unserer Supabase-Datenbank. Skripte nur aus eigenen Dateien. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://yxcaqhcbugavmklsafku.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Häufige Fragen – Alma Pure (Demo-Shop)</title>
+  <meta name="description" content="Häufige Fragen und Antworten zu Alma Pure, einem fiktiven Demo-Shop: Produkte, Versand, Rückgabe und Bestellung.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="bilder/alma-pure-symbol.svg">
+</head>
+
+<body>
+  <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+  <div class="kopfbereich">
+  <div class="demo-hinweis">
+      Demo-Shop: Alma Pure ist ein fiktives Übungsprojekt. Es gibt keine echten Bestellungen oder Zahlungen.
+    </div>
+
+    <!-- KOPFZEILE (gleich wie auf der Startseite) -->
+    <header>
+      <div class="header-inner">
+        <a class="logo" href="index.html">
+          <img src="bilder/alma-pure-symbol.svg" alt="" width="40" height="40">
+          <span>Alma Pure</span>
+        </a>
+        <!-- Button nur auf dem Handy sichtbar (siehe css/style.css, Abschnitt 17, und js/app.js) -->
+        <!-- Warenkorb mit Zähler: nur auf dem Handy, immer sichtbar neben dem Menü-Button -->
+        <a class="warenkorb-link warenkorb-mobil" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel"><span class="warenkorb-zahl">0</span></a>
+        <button type="button" class="menue-button" aria-expanded="false" aria-controls="hauptmenue">Menü</button>
+        <nav id="hauptmenue" aria-label="Hauptmenü">
+          <ul>
+            <li><a href="index.html">Start</a></li>
+            <li><a href="produkte.html">Produkte</a></li>
+            <li><a href="philosophie.html">Unsere Philosophie</a></li>
+            <li><a class="warenkorb-link" href="warenkorb.html">Warenkorb (0)</a></li>
+            <!-- "Anmelden" oder "Mein Konto": setzt js/konto.js -->
+            <li><a class="konto-link" href="anmelden.html">Anmelden</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  </div>
+
+  <main id="inhalt">
+
+    <!-- SEITENKOPF -->
+    <section class="seiten-kopf" aria-labelledby="seitentitel">
+      <div class="container">
+        <span class="ueberzeile">Häufige Fragen</span>
+        <h1 id="seitentitel">Fragen und Antworten</h1>
+        <p class="einleitung">Hier finden Sie Antworten auf Fragen, die uns oft gestellt werden. Tippen oder klicken Sie auf eine Frage, um die Antwort zu öffnen.</p>
+      </div>
+    </section>
+
+    <!-- FRAGEN: <details> und <summary> klappen ohne JavaScript auf und zu.
+         Der Browser kümmert sich um Tastatur (Eingabe- oder Leertaste) und Vorleseprogramme. -->
+    <section aria-labelledby="produkte-titel">
+      <div class="container textspalte">
+
+        <h2 id="produkte-titel">Produkte</h2>
+
+        <details class="frage">
+          <summary>Für wen sind die Produkte von Alma Pure gedacht?</summary>
+          <div class="antwort">
+            <p>Unsere Pflege ist für Haut ab 40 gedacht. Bei jedem Produkt finden Sie unter „Produktdetails“, für welchen Hauttyp es sich eignet, zum Beispiel „alle Hauttypen“ oder „normale bis trockene Haut“.</p>
+          </div>
+        </details>
+
+        <details class="frage">
+          <summary>Sind die Produkte vegan?</summary>
+          <div class="antwort">
+            <p>Ja. Alle Produkte kommen ohne tierische Inhaltsstoffe aus.</p>
+          </div>
+        </details>
+
+        <details class="frage">
+          <summary>Worauf verzichten Sie bei den Inhaltsstoffen?</summary>
+          <div class="antwort">
+            <p>Unsere Produkte sind ohne Mikroplastik, Parabene und synthetische Duftstoffe. Bei jedem Produkt nennen wir alle Inhaltsstoffe und erklären kurz, wofür sie da sind. Mehr dazu lesen Sie auf der Seite <a href="philosophie.html">Unsere Philosophie</a>.</p>
+          </div>
+        </details>
+
+        <details class="frage">
+          <summary>Womit fange ich am besten an?</summary>
+          <div class="antwort">
+            <p>Wenn Sie Alma Pure in Ruhe kennenlernen möchten, eignet sich das <a href="produkt.html?id=7">Set „Basis-Routine“</a>: Reinigung, Tagespflege und Nachtpflege, aufeinander abgestimmt.</p>
+          </div>
+        </details>
+
+        <h2 id="versand-titel">Bestellung und Versand</h2>
+
+        <details class="frage">
+          <summary>Was kostet der Versand?</summary>
+          <div class="antwort">
+            <p>Der Versand kostet 4,90 € pro Bestellung. Ab einem Bestellwert von 79,00 € liefern wir versandkostenfrei.</p>
+          </div>
+        </details>
+
+        <details class="frage">
+          <summary>Wie lange dauert die Lieferung?</summary>
+          <div class="antwort">
+            <p>Innerhalb Deutschlands dauert die Lieferung 2 bis 4 Werktage.</p>
+          </div>
+        </details>
+
+        <details class="frage">
+          <summary>Kann ich etwas zurückgeben?</summary>
+          <div class="antwort">
+            <p>Ja. Sie haben ein Widerrufsrecht von 14 Tagen ab Erhalt der Ware.</p>
+          </div>
+        </details>
+
+        <details class="frage">
+          <summary>Brauche ich ein Kundenkonto?</summary>
+          <div class="antwort">
+            <p>Nein. Sie können auch als Gast bestellen. Mit einem Kundenkonto sind Ihr Name und Ihre Adresse bei der nächsten Bestellung schon ausgefüllt.</p>
+          </div>
+        </details>
+
+        <h2 id="demo-titel">Über diesen Demo-Shop</h2>
+
+        <details class="frage">
+          <summary>Wird meine Bestellung wirklich verschickt?</summary>
+          <div class="antwort">
+            <p>Nein. Alma Pure ist ein Übungsprojekt. Es werden keine Waren verschickt und keine Zahlungen verarbeitet. Alle Preise, Versandkosten und Lieferzeiten auf dieser Seite sind Beispielangaben.</p>
+          </div>
+        </details>
+
+        <details class="frage">
+          <summary>Wie erreiche ich Sie?</summary>
+          <div class="antwort">
+            <p>Schreiben Sie uns gern über das <a href="kontakt.html">Kontaktformular</a>. In diesem Demo-Shop wird Ihre Nachricht allerdings nicht verschickt.</p>
+          </div>
+        </details>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FUSSZEILE (gleich wie auf der Startseite) -->
+  <footer class="seitenfuss">
+    <div class="container">
+      <div class="fuss-grid">
+        <div>
+          <p class="logo" style="font-size:1.4rem; margin-bottom:.5rem;">Alma Pure</p>
+          <p>Pflege, die Haut ab 40 versteht. Klare Inhaltsstoffe.</p>
+        </div>
+        <nav aria-label="Shop">
+          <ul>
+            <li><a href="produkte.html">Produkte</a></li>
+            <li><a href="philosophie.html">Philosophie</a></li>
+            <li><a href="warenkorb.html">Warenkorb</a></li>
+            <li><a href="fragen.html" aria-current="page">Häufige Fragen</a></li>
+            <li><a href="kontakt.html">Kontakt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Rechtliches">
+          <ul>
+            <li><a href="impressum.html">Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+            <li><a href="datenschutz.html" class="einwilligung-oeffnen">Datenschutz-Einstellungen</a></li>
+            <li><a href="bildnachweis.html">Bildnachweis</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="fuss-demo">Dies ist ein Demo-Shop zu Lernzwecken. Alle Produkte, Preise, Namen und Bewertungen sind erfunden. Es werden keine echten Bestellungen oder Zahlungen verarbeitet.</p>
+    </div>
+  </footer>
+
+  <script src="js/warenkorb.js"></script>
+  <script src="js/vendor/supabase-js-2.119.0.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/einwilligung.js"></script>
+  <script src="js/konto.js"></script>
+  <script src="js/tracking.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
