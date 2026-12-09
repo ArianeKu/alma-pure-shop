@@ -73,7 +73,7 @@
   kopf.appendChild(kopfText);
   kopf.appendChild(schliessen);
 
-  // KI-Hinweis: sichtbar vor der ersten Frage (und bleibt stehen)
+  // KI-Hinweis: sichtbar vor der ersten Frage
   const hinweis = element("p", "chat-hinweis");
   hinweis.appendChild(element("strong", null, "Du chattest mit einer KI."));
   hinweis.appendChild(document.createTextNode(
@@ -122,7 +122,9 @@
   formular.appendChild(zeile);
 
   fenster.appendChild(kopf);
-  fenster.appendChild(hinweis);
+  // Der KI-Hinweis steht als Erstes im Verlauf: vor der ersten Frage sichtbar,
+  // danach scrollt er mit nach oben und macht Platz für das Gespräch
+  verlaufBereich.appendChild(hinweis);
   fenster.appendChild(verlaufBereich);
   fenster.appendChild(schnell);
   fenster.appendChild(formular);

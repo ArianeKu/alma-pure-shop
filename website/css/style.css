@@ -743,9 +743,10 @@ main[tabindex="-1"]:focus { outline: none; }
 
 .chat-fenster {
   position: fixed; right: 1rem; bottom: 6.5rem; z-index: 15;
-  width: min(24rem, calc(100vw - 2rem));
-  max-height: calc(100vh - 8rem);
-  max-height: calc(100dvh - 8rem);   /* Handy: sichtbare Höhe ohne Adressleiste */
+  width: min(28rem, calc(100vw - 2rem));
+  /* Feste Höhe, damit der Verlauf den ganzen freien Platz bekommt (sonst nur ca. 3 Zeilen) */
+  height: min(44rem, calc(100vh - 8rem));
+  height: min(44rem, calc(100dvh - 8rem));   /* Handy: sichtbare Höhe ohne Adressleiste */
   display: flex; flex-direction: column;
   padding: 0;                        /* section hat sonst viel Abstand oben und unten (Abschnitt 1) */
   background: var(--weiss); color: var(--text);
@@ -774,7 +775,8 @@ body:has(section.einwilligung:not([hidden])) .chat-fenster { display: none; }
 
 .chat-hinweis {
   margin: 0; padding: .6rem 1rem; font-size: 1rem; line-height: 1.45;
-  background: var(--salbei-hell); border-bottom: 1px solid #d6dccf;
+  background: var(--salbei-hell); border: 1px solid #d6dccf; border-radius: 10px;
+  /* steht als Erstes im Verlauf: vor der ersten Frage sichtbar, scrollt danach mit nach oben */
 }
 
 .chat-verlauf {
@@ -817,7 +819,7 @@ body:has(section.einwilligung:not([hidden])) .chat-fenster { display: none; }
 @media (max-width: 480px) {
   .chat-knopf { right: .75rem; bottom: .75rem; min-width: 4.25rem; min-height: 4.25rem; }
   /* Offenes Fenster nutzt fast den ganzen Bildschirm und liegt über dem Knopf; schließen mit × */
-  .chat-fenster { right: .5rem; left: .5rem; top: .5rem; bottom: .5rem; width: auto; max-height: none; z-index: 16; }
+  .chat-fenster { right: .5rem; left: .5rem; top: .5rem; bottom: .5rem; width: auto; height: auto; z-index: 16; }
   .chat-kopf { padding: .5rem .75rem; }
   .chat-hinweis { padding: .5rem .75rem; line-height: 1.35; }
   .chat-verlauf { padding: .5rem .75rem; }

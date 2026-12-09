@@ -116,6 +116,9 @@ direkt an die Funktion schickt, wird dort abgelehnt, **bevor** Claude gefragt wi
 
 - Antworten werden nur mit `textContent` angezeigt, nie als HTML.
 - Begrüßung und drei **Schnellfragen** als Knöpfe; sie verschwinden nach der ersten Frage.
+- Der **KI-Hinweis** steht als Erstes im Verlauf. Vor der ersten Frage ist er sichtbar, danach
+  scrollt er mit nach oben. Das Fenster hat eine feste Höhe (bis 44rem), damit der Verlauf den
+  freien Platz bekommt. In der ersten Fassung war er nur etwa drei Zeilen hoch.
 - Eingabetaste sendet, Umschalt + Eingabe macht eine neue Zeile, **Esc** schließt.
 - **Handy (bis 480 px):** Das offene Fenster füllt fast den ganzen Bildschirm, die Schnellfragen
   stehen in einer Zeile zum Wischen. Geprüft bei 320 px Breite.
