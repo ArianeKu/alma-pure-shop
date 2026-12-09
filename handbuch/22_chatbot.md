@@ -179,9 +179,25 @@ Rolle gehalten. Bei kleinen Stilfragen (Befehlsform, drei Sätze) nicht immer. W
 gelten muss, wird deshalb zusätzlich im Code abgesichert. So entfernt die Funktion auch Markdown
 und maskiert persönliche Daten.
 
+## Veröffentlicht
+
+Am 09.12.2026 wurde zuerst geprüft, dass in keiner Datei des Repositorys ein Schlüssel steht
+(Suche nach `sk-ant-`, `sb_secret_`, `eyJhbGci`) und dass `.env`, `settings.local.json` und
+`bilder-original/` nicht im Repository sind. Danach: Commit auf `develop`, Übernahme nach `main`
+(ohne eigenen Merge-Commit), Push beider Zweige. Die Veröffentlichung auf GitHub Pages dauerte
+16 Sekunden.
+
+**Test im Live-Shop:** Beim ersten Besuch war der Einwilligungsbanner offen und der Chat
+ausgeblendet. Nach „Alles ablehnen“ erschien der Knopf. Die Schnellfrage „Was kostet der
+Versand?“ wurde nach 2 Sekunden richtig beantwortet. Die Aufgabe ist damit erfüllt: Alle
+Anforderungen sind erfüllt, und der Chat antwortet im Live-Shop.
+
+**Gut zu wissen:** Der Chat antwortet nur unter `https://arianeku.github.io` und in der Vorschau
+`http://localhost:8010`. Öffnet man eine Seite per Doppelklick (`file:///…`) oder über einen
+anderen Port, lehnt die Funktion ab, und das Chatfenster meldet „nicht erreichbar“.
+
 ## Was noch offen ist
 
-- **Veröffentlichen:** Commit auf `develop`, Merge nach `main`, Push. Danach im Live-Shop testen.
 - **Datenschutz:** Der Abschnitt „Chat-Assistent (KI)“ ist eine erste Fassung. Ausführlicher am
   Freitag (Rechtsgrundlage, Übermittlung in die USA, Vertrag mit Anthropic).
 - **Bekannte Grenze:** Manchmal mehr als drei Sätze. Die Länge begrenzen die 400 Tokens sicher.

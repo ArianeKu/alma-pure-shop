@@ -84,7 +84,8 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 08.12.2026 | A/B-Test vorzeitig beendet: kein Nachweis eines Unterschieds, Fassung A bleibt |
 | 09.12.2026 | Neue Seite „Häufige Fragen“ mit aufklappbaren Antworten |
 | 09.12.2026 | Anrede auf „du“ umgestellt: ganzer Shop, Einwilligungsbanner (Version 3), Meldungen der Datenbank |
-| 09.12.2026 | Chat-Assistent mit KI auf develop: Funktion `chat`, Chat-Protokoll, Chatfenster, Anweisung Version 3, Tests |
+| 09.12.2026 | Chat-Assistent mit KI: Funktion `chat`, Chat-Protokoll, Chatfenster, Anweisung Version 3, Tests |
+| 09.12.2026 | Chatfenster größer; Chat-Assistent veröffentlicht und im Live-Shop getestet |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.
