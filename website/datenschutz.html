@@ -90,6 +90,16 @@
         <!-- Öffnet den Hinweis (js/einwilligung.js); ohne JavaScript bleibt man einfach auf dieser Seite -->
         <p><a href="datenschutz.html" class="button einwilligung-oeffnen">Datenschutz-Einstellungen öffnen</a></p>
 
+        <!-- CHAT-ASSISTENT: muss zu js/chat.js, supabase/functions/chat/index.ts und
+             supabase/chat_protokoll.sql passen. Ausführlicher Abschnitt folgt im Kurs am Freitag. -->
+        <h2 id="chat-titel">Chat-Assistent (KI)</h2>
+        <p><strong>Was ist das?</strong> Unten rechts auf jeder Shop-Seite kannst du einem Chat-Assistenten Fragen zu unseren Produkten, zum Versand, zur Rückgabe und zur Bezahlung stellen. Die Antworten schreibt eine KI (das Sprachmodell Claude von Anthropic), kein Mensch. Sie können Fehler enthalten. Verbindlich sind die Angaben auf den Seiten des Shops.</p>
+        <p><strong>Wohin gehen deine Fragen?</strong> Deine Frage und die letzten Nachrichten des Gesprächs gehen über eine Funktion bei unserem Datenbank-Anbieter Supabase (Irland, EU) an die Schnittstelle von Anthropic (USA), die daraus die Antwort berechnet. E-Mail-Adressen, Telefonnummern und IBANs ersetzen wir vorher durch Platzhalter. Anthropic verwendet diese Daten nach eigenen Angaben nicht zum Training und löscht sie in der Regel nach 30 Tagen.</p>
+        <p><strong>Was speichern wir?</strong> Je Antwort: eine Zufallsnummer für das Gespräch, die Nummer der Frage, die Seite, ob du am Handy oder Computer chattest, Zeitpunkt, Antwortzeit, Anzahl der verarbeiteten Textbausteine (Tokens), Kosten und ob ein Fehler auftrat. Dazu deine Frage und die Antwort, beide mit Platzhaltern statt E-Mail, Telefon und IBAN. <strong>Nicht gespeichert</strong> werden deine IP-Adresse und dein Kundenkonto. Einsehen kann das Protokoll nur der Betreiber.</p>
+        <p><strong>Wie lange?</strong> Fragen und Antworten löschen wir nach 30 Tagen automatisch. Die Zahlen ohne Text (z.&nbsp;B. Kosten und Antwortzeit) bleiben 12 Monate, danach wird auch der Rest gelöscht. In deinem Browser speichert der Chat nichts: Nach dem Neuladen der Seite beginnt ein neues Gespräch.</p>
+        <p><strong>Bitte gib keine persönlichen Daten ein</strong>, also keinen Namen, keine Adresse und keine Bestellnummer. Für Fragen zu einer Bestellung nutze bitte das <a href="kontakt.html">Kontaktformular</a>.</p>
+        <p>[In einem echten Shop zu ergänzen: Rechtsgrundlage, Übermittlung in die USA und Vertrag mit Anthropic. Wird fachkundig geprüft.]</p>
+
         <h2 id="speicher-titel">Was dein Browser speichert</h2>
         <p>Dieser Shop setzt <strong>keine Cookies</strong>. Er nutzt nur den Speicher deines Browsers:</p>
         <!-- tabindex="0": Auf dem Handy lässt sich die Tabelle auch mit der Tastatur seitlich verschieben -->
@@ -188,6 +198,7 @@
   <script src="js/einwilligung.js"></script>
   <script src="js/konto.js"></script>
   <script src="js/tracking.js"></script>
+  <script src="js/chat.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

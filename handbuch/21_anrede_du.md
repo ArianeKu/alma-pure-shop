@@ -1,6 +1,6 @@
 # 21. Anrede: von „Sie“ zu „du“
 
-[← Sicherheitsregeln](20_sicherheitsregeln_claude_code.md) · [Übersicht](README.md)
+[← Sicherheitsregeln](20_sicherheitsregeln_claude_code.md) · [Übersicht](README.md) · [Chat-Assistent →](22_chatbot.md)
 
 ## Die Idee
 
@@ -119,4 +119,4 @@ Supabase, nie in den Code oder auf GitHub.
 - Shopify: Best-Ager-Marketing (https://www.shopify.com/de/blog/best-ager-marketing)
 - Startseiten der genannten Marken, abgerufen am 09.12.2026
 
-[← Sicherheitsregeln](20_sicherheitsregeln_claude_code.md) · [Übersicht](README.md)
+[← Sicherheitsregeln](20_sicherheitsregeln_claude_code.md) · [Übersicht](README.md) · [Chat-Assistent →](22_chatbot.md)

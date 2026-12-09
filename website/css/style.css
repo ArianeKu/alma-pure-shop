@@ -718,3 +718,112 @@ main[tabindex="-1"]:focus { outline: none; }
 .frage summary:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 3px; border-radius: 12px; }
 .frage .antwort { padding: 0 1.25rem 1.1rem; }
 .frage .antwort p { margin: 0; }
+
+/* ===== 27. NEU: Chatfenster des KI-Assistenten (js/chat.js, Tag 53) =====
+   Runder Knopf unten rechts, darüber das Fenster. Liegt über dem Kopfbereich
+   (z-index 15), aber unter dem "Zum Inhalt springen"-Link (20).
+   Passt ab 320 px Breite: Das Fenster ist nie breiter als der Bildschirm. */
+.visually-hidden, .chat-label {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.chat-knopf {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 15;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 4.75rem; min-height: 4.75rem; padding: .5rem;
+  border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--salbei-dunkel); color: var(--weiss);
+  font-family: var(--schrift-text); font-size: 1rem; line-height: 1.2;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+.chat-knopf:hover { background: var(--text); }
+.chat-knopf-text { font-weight: bold; }
+.chat-knopf-zusatz { font-size: 1rem; }
+
+.chat-fenster {
+  position: fixed; right: 1rem; bottom: 6.5rem; z-index: 15;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 8rem);
+  max-height: calc(100dvh - 8rem);   /* Handy: sichtbare Höhe ohne Adressleiste */
+  display: flex; flex-direction: column;
+  padding: 0;                        /* section hat sonst viel Abstand oben und unten (Abschnitt 1) */
+  background: var(--weiss); color: var(--text);
+  border: 1px solid var(--salbei-hell); border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+  overflow: hidden;
+}
+.chat-fenster[hidden], .chat-schnellfragen[hidden] { display: none; }
+.chat-kopf, .chat-hinweis, .chat-schnellfragen, .chat-formular { flex: none; }
+/* Solange der Einwilligungsbanner offen ist, bleibt der Chat ausgeblendet:
+   so verdeckt er den Banner nie (erst entscheiden, dann chatten). */
+body:has(section.einwilligung:not([hidden])) .chat-knopf,
+body:has(section.einwilligung:not([hidden])) .chat-fenster { display: none; }
+
+.chat-kopf {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem;
+  padding: .75rem 1rem; background: var(--salbei-dunkel); color: var(--weiss);
+}
+.chat-titel { font-size: 1.2rem; margin: 0; color: var(--weiss); }
+.chat-untertitel { font-size: 1rem; margin: 0; }
+.chat-schliessen {
+  border: 0; background: transparent; color: var(--weiss); cursor: pointer;
+  font-size: 1.75rem; line-height: 1; padding: .1rem .4rem; border-radius: 6px;
+}
+.chat-kopf button:focus-visible { outline-color: var(--weiss); }
+
+.chat-hinweis {
+  margin: 0; padding: .6rem 1rem; font-size: 1rem; line-height: 1.45;
+  background: var(--salbei-hell); border-bottom: 1px solid #d6dccf;
+}
+
+.chat-verlauf {
+  flex: 1 1 0; min-height: 4.5rem; overflow-y: auto;   /* der Verlauf schrumpft und scrollt, alles andere bleibt sichtbar */
+  padding: .75rem 1rem; display: flex; flex-direction: column; gap: .5rem;
+  background: var(--creme);
+}
+.chat-nachricht {
+  margin: 0; padding: .55rem .8rem; border-radius: 12px; max-width: 88%;
+  font-size: 1rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.chat-von-ki  { align-self: flex-start; background: var(--weiss); border: 1px solid var(--salbei-hell); }
+.chat-von-dir { align-self: flex-end; background: var(--salbei-dunkel); color: var(--weiss); }
+.chat-wartet  { font-style: italic; }
+.chat-fehler  { border-color: #b0413e; }
+
+.chat-schnellfragen { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem 1rem 0; background: var(--creme); }
+.chat-schnellfrage {
+  font-family: inherit; font-size: 1rem; cursor: pointer;
+  padding: .35rem .75rem; border-radius: 999px;
+  background: var(--weiss); color: var(--salbei-dunkel); border: 1px solid var(--salbei);
+}
+.chat-schnellfrage:hover { background: var(--salbei-hell); }
+
+.chat-formular { padding: .6rem 1rem .75rem; border-top: 1px solid var(--salbei-hell); background: var(--weiss); }
+.chat-eingabe {
+  width: 100%; resize: none; font-family: inherit; font-size: 1rem; line-height: 1.4;
+  padding: .5rem .6rem; border: 1px solid #8a8a8a; border-radius: 8px; color: var(--text);
+}
+.chat-eingabe:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 1px; }
+.chat-zeile { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .4rem; }
+.chat-zaehler { font-size: 1rem; }
+.chat-senden {
+  font-family: inherit; font-size: 1rem; cursor: pointer; border: 0; border-radius: 999px;
+  padding: .45rem 1.1rem; background: var(--salbei-dunkel); color: var(--weiss);
+}
+.chat-senden:disabled { opacity: .6; cursor: wait; }
+
+/* Kleine Bildschirme: Knopf etwas kleiner, Fenster nutzt fast die ganze Breite */
+@media (max-width: 480px) {
+  .chat-knopf { right: .75rem; bottom: .75rem; min-width: 4.25rem; min-height: 4.25rem; }
+  /* Offenes Fenster nutzt fast den ganzen Bildschirm und liegt über dem Knopf; schließen mit × */
+  .chat-fenster { right: .5rem; left: .5rem; top: .5rem; bottom: .5rem; width: auto; max-height: none; z-index: 16; }
+  .chat-kopf { padding: .5rem .75rem; }
+  .chat-hinweis { padding: .5rem .75rem; line-height: 1.35; }
+  .chat-verlauf { padding: .5rem .75rem; }
+  /* Schnellfragen in einer Zeile, seitlich verschiebbar */
+  .chat-schnellfragen { flex-wrap: nowrap; overflow-x: auto; padding: .4rem .75rem; }
+  .chat-schnellfrage { white-space: nowrap; }
+  .chat-formular { padding: .5rem .75rem .6rem; }
+}
+@media print { .chat-knopf, .chat-fenster { display: none; } }

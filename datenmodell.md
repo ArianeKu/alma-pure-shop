@@ -1,6 +1,6 @@
 # Datenmodell Alma Pure (Demo-Shop)
 
-Stand: 07.12.2026 (neu: Spalte `variante` für den A/B-Test, abgestimmt) · Tag 49 · Bauplan für die Datenbank in Supabase
+Stand: 09.12.2026 (neu: Tabelle `chat_protokoll` für den Chat-Assistenten, abgestimmt; 07.12.2026: Spalte `variante` für den A/B-Test) · Tag 49 · Bauplan für die Datenbank in Supabase
 (umgesetzt in `supabase/schema.sql`, Produktdaten in `supabase/seed.sql`)
 
 > Alle Personen, Adressen und Bestellungen in diesem Dokument sind **erfunden** (Testdaten).
@@ -17,6 +17,7 @@ Stand: 07.12.2026 (neu: Spalte `variante` für den A/B-Test, abgestimmt) · Tag 
 | `bestellungen` | wer (Kundenkonto oder Gast) wann was bestellt hat, E-Mail, Rechnungs- und Lieferadresse, Versand, Summe | `id` (Bestellnummer ab 1001) |
 | `bestellpositionen` | welches Produkt in welcher Menge zu welchem Preis | `bestellung_id` + `produkt_id` |
 | `ereignisse` | **neu (04.12.2026):** Statistik-Ereignisse, pseudonym (ohne Namen, Konto oder Bestellnummer), nur nach Einwilligung, 30 Tage aufbewahrt | `id` (automatisch fortlaufend) |
+| `chat_protokoll` | **neu (09.12.2026), abgestimmt:** eine Zeile je Antwort des Chat-Assistenten: Tokens, Kosten, Status, Antwortzeit; Texte maskiert und nach 30 Tagen geleert | `id` (automatisch fortlaufend) |
 
 **Namensregel:** Tabellen und Spalten klein, ohne Umlaute und Leerzeichen, Wörter mit Unterstrich.
 
@@ -250,6 +251,56 @@ Rechnet die Kennzahlen aus `ab-test.md`, Abschnitte 5 bis 8, **je Variante**. Be
 - Heraus kommen **nur Summen**, keine Sitzungsnummern und keine einzelnen Einträge.
 - **Schutz wie bei `statistik_auswerten()`:** erst `ist_admin()` prüfen, `security invoker`, `revoke all … from public, anon, authenticated`, dann nur `grant execute … to authenticated`.
 
+### chat_protokoll (neu 09.12.2026, abgestimmt)
+
+Eine Zeile **je Antwort** des Chat-Assistenten (Tag 53). Geschrieben wird sie nur von der
+Funktion `chat` bei Supabase (Edge Function), nie vom Browser. Grundlage: `chatbot-regeln.md`.
+Zweck: Kosten und Fehler von Anfang an im Blick behalten und Antworten mit den Regeln vergleichen.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**; automatisch fortlaufend | 1 |
+| `erstellt_am` | timestamptz | Pflichtfeld; Standard: jetzt (genau, für Fehlersuche und Löschfristen); setzt nur die Datenbank | 09.12.2026, 14:32 Uhr |
+| `gespraech_id` | text | Pflichtfeld; Zufallsnummer, die das Chatfenster beim Öffnen erzeugt (`crypto.randomUUID()`, nur im Arbeitsspeicher, nach Neuladen eine neue); **nur genau dieses Format** (36 Zeichen, a–f, Ziffern, Bindestriche) | 6f1c2b3a-…-e2a9 |
+| `frage_nr` | integer | Pflichtfeld; 1 bis 50; die wievielte Frage im Gespräch | 2 |
+| `modell` | text | Pflichtfeld; höchstens 50 Zeichen | claude-haiku-5-5 |
+| `anweisung_version` | integer | Pflichtfeld; mindestens 1; Version aus `chatbot-regeln.md` | 1 |
+| `tokens_ein` | integer | darf leer sein (bei Fehler vor der Antwort); mindestens 0 | 2850 |
+| `tokens_aus` | integer | darf leer sein; mindestens 0 | 62 |
+| `kosten_usd` | numeric(10,6) | darf leer sein; mindestens 0; Tokens × Preis von Haiku 5.5 (Eingabe 0,10 $, Ausgabe 0,50 $ je 1 Mio.) | 0.000316 |
+| `status` | text | Pflichtfeld; nur `ok`, `abgeschnitten` (Antwort hat die 400-Token-Grenze erreicht), `fehler` | ok |
+| `fehlercode` | text | darf leer sein; nur bei `fehler`; höchstens 50 Zeichen, z. B. `kein_schluessel`, `claude_401`, `claude_400` (z. B. Guthaben leer, Ursache steht in den Logs), `abgelehnt`, `zeitueberschreitung` | – |
+| `antwortzeit_ms` | integer | Pflichtfeld; 0 bis 150 000 (Grenze einer Edge Function) | 1240 |
+| `seite` | text | darf leer sein; nur der Pfad, gleiche Zeichenregel wie `ereignisse.seite` | /produkt.html |
+| `geraet` | text | darf leer sein; nur `handy` oder `desktop` (nach Bildschirmbreite) | handy |
+| `frage_text` | text | darf leer sein; höchstens 500 Zeichen; **maskiert**; nach 30 Tagen geleert | Was kostet der Versand? |
+| `antwort_text` | text | darf leer sein; höchstens 3000 Zeichen; **maskiert**; nach 30 Tagen geleert | Der Versand kostet 4,90 Euro … |
+
+- **Maskiert:** Vor dem Speichern (und schon vor dem Senden an Claude) ersetzt die Funktion
+  E-Mail-Adressen durch `[E-Mail]`, Telefonnummern durch `[Telefon]` und IBANs durch `[IBAN]`.
+  Namen oder Adressen erkennt sie nicht zuverlässig; darum bittet das Chatfenster, keine
+  persönlichen Daten einzugeben.
+- **Bewusst nicht gespeichert:** IP-Adresse, Konto-ID, Bestellnummer, Browser-Kennung. Darum
+  **kein Verweis** auf `profiles` oder `bestellungen`. Die Gesprächs-ID gilt nur für ein
+  geöffnetes Fenster; es gibt keine Wiedererkennung über Besuche hinweg.
+- **Pseudonym, nicht anonym:** Wer eine Frage eintippt, kann trotzdem etwas Persönliches
+  hineinschreiben, das die Maskierung nicht erkennt (z. B. einen Namen). Deshalb Texte nur
+  30 Tage.
+- **Löschen in zwei Stufen** (Datenbank-Job mit `pg_cron`, stündlich, wie bei `ereignisse`):
+  nach **30 Tagen** werden `frage_text` und `antwort_text` geleert; nach **12 Monaten** wird
+  die ganze Zeile gelöscht (Kennzahlen bleiben also ein Jahr, z. B. Kosten je Monat).
+- **Tagesgrenze als zusätzliche Kostenbremse:** Hat die Tabelle heute (UTC) schon
+  **1 000 Zeilen**, ruft die Funktion Claude nicht mehr auf und antwortet „Der Chat ist heute
+  ausgelastet“. Schützt das gemeinsame API-Guthaben, falls jemand die Funktion mit einem
+  Programm dauernd aufruft.
+- **Nicht protokolliert:** Anfragen, die die Funktion schon vorher ablehnt (fremde Website,
+  zu lang, falsches Format). Sie kosten nichts, weil Claude gar nicht gefragt wird.
+- **Lesen nur im Supabase-Dashboard** (Table Editor). Die Website hat keinerlei Rechte auf die
+  Tabelle, auch der Admin nicht über `verwaltung.html`. Die Funktion schreibt mit dem
+  Server-Schlüssel, den Supabase ihr selbst bereitstellt; er steht nirgends im Code.
+- **Ausnahme von der Grundregel „Geld in Cent“:** Eine Antwort kostet Bruchteile eines Cents
+  in US-Dollar. Darum hier `numeric` mit 6 Nachkommastellen in Dollar.
+
 ## Bewusste Ausnahmen (Denormalisierung)
 
 Was sich ändern darf, steht einmal. Was **zum Zeitpunkt des Kaufs** galt, wird in der Bestellung festgehalten, wie auf einem Beleg:
@@ -402,6 +453,7 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | Funktion `bestellung_anlegen` | aufrufen (Gastbestellung) | aufrufen | aufrufen |
 | `ereignisse` (neu) | eintragen (nur nach Einwilligung) | eintragen (nur nach Einwilligung) | alle lesen, löschen (nicht ändern); eigene Besuche werden nicht gezählt |
 | Funktion `statistik_auswerten` (neu) | – | – (wird abgelehnt) | aufrufen |
+| `chat_protokoll` (neu) | – | – | – (nur im Supabase-Dashboard lesbar; schreiben nur die Funktion `chat`) |
 
 - **RLS** (Row Level Security, Zeilen-Schutz) ist auf allen Tabellen eingeschaltet: Ohne passende Regel sieht niemand eine Zeile.
 - Die Rechte werden **ausdrücklich** mit `grant` vergeben, vorher nimmt `revoke` alle Standardrechte weg. Das Ändern im Profil ist **spaltengenau** erlaubt (nur `vorname`, `nachname`, `strasse`, `hausnummer`, `plz`, `ort`).
@@ -524,6 +576,7 @@ Alle Einträge des Besuchs tragen dieselbe Fassung (`b`): Der Besuch hat die Pro
 11. ~~**Statistik, Löschen nach 30 Tagen:** Erlaubt der Supabase-Tarif einen Datenbank-Job?~~ → ja, Supabase Cron (`pg_cron`) gibt es auch im kostenlosen Tarif; Job läuft stündlich (siehe `ereignisse`).
 12. **Statistik, Bonus-Ereignis:** Welche zusätzliche Zählung kommt dazu (z. B. Beginn der Kasse)? Erst hier eintragen, dann Prüfregel erweitern (Schritt 12).
 13. ~~**A/B-Test:** Neue Spalte `ereignisse.variante` und Funktion `ab_test_auswerten()`?~~ → freigegeben am 07.12.2026, umgesetzt in `supabase/schema.sql` (Test: `supabase/test_ab_test.sql`).
+14. ~~**Chat-Protokoll:** Neue Tabelle `chat_protokoll` mit Löschen in zwei Stufen (Texte 30 Tage, Zeile 12 Monate) und Tagesgrenze 1 000 Antworten?~~ → freigegeben am 09.12.2026, umgesetzt in `supabase/chat_protokoll.sql`.
 
 ### Erledigt (03.12.2026)
 

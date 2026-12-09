@@ -40,6 +40,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 19 | [A/B-Test: Versandvorteil am Button](19_ab_test.md) | Hypothese, Kennzahlen und Leitplanken, Stichprobe, Zuteilung je Besuch, Spalte `variante`, Funktion `ab_test_auswerten`, Karte „A/B-Test“, Ergebnis und Ende des Tests |
 | 20 | [Sicherheitsregeln für Claude Code](20_sicherheitsregeln_claude_code.md) | `.claude/settings.json`, deny / ask / allow, Gegenprobe |
 | 21 | [Anrede: von „Sie“ zu „du“](21_anrede_du.md) | Recherche bei ähnlichen Marken, Regeln für „du“, Umstellung in neun Schritten, Banner Version 3, Meldungen der Datenbank |
+| 22 | [Der Chat-Assistent mit KI (Tag 53)](22_chatbot.md) | Schlüssel nur in Supabase, Funktion `chat`, Systemanweisung, Kostenbremse, Protokoll mit Maskierung, Einrichten in vier Schritten, Tests, „Anweisung ist keine Garantie“ |
 
 ## Ablauf auf einen Blick
 
@@ -56,6 +57,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → A/B-Test (Konzept zuerst, dann Fassung B, Auswertung je Fassung, Ergebnis: Fassung A bleibt)
    → Arbeiten auf develop, Freigabe nach main → Fehlerseite 404 → Häufige Fragen
    → Anrede „du“ statt „Sie“ (erst Recherche, dann Shop, Banner und Datenbank umgestellt)
+   → Chat-Assistent mit KI (Funktion bei Supabase, Schlüssel nur dort, Tests, Anweisung Version 3)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)
@@ -82,6 +84,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 08.12.2026 | A/B-Test vorzeitig beendet: kein Nachweis eines Unterschieds, Fassung A bleibt |
 | 09.12.2026 | Neue Seite „Häufige Fragen“ mit aufklappbaren Antworten |
 | 09.12.2026 | Anrede auf „du“ umgestellt: ganzer Shop, Einwilligungsbanner (Version 3), Meldungen der Datenbank |
+| 09.12.2026 | Chat-Assistent mit KI auf develop: Funktion `chat`, Chat-Protokoll, Chatfenster, Anweisung Version 3, Tests |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

@@ -51,9 +51,13 @@
     Einwilligung, nie für Admins; Sitzungsnummer und Fassung des A/B-Tests im sessionStorage
     unter "alma-pure-sitzung"; Schalter AB_TEST_AKTIV; holeTestVariante() gibt "a" oder "b",
     ohne Einwilligung, für Admins und bei Fehlern immer "a")
+  - Chat-Assistent: js/chat.js (Knopf "Fragen? KI-Chat" unten rechts und Chatfenster; auf allen
+    Shop-Seiten außer verwaltung.html und 404.html; schickt Fragen an die Supabase-Funktion
+    "chat", Adresse aus SUPABASE_URL; Verlauf nur im Arbeitsspeicher, nichts im Browser-Speicher;
+    ausgeblendet, solange der Einwilligungsbanner offen ist; CSS in Abschnitt 27 von style.css)
   - Skript-Reihenfolge auf jeder Seite: supabase-js und js/supabase-config.js laden auf allen
     Seiten; danach js/einwilligung.js, js/konto.js, js/tracking.js direkt hintereinander,
-    dann das Seitenskript (z. B. js/warenkorbseite.js), js/app.js immer zuletzt.
+    dann das Seitenskript (z. B. js/warenkorbseite.js), dann js/chat.js, js/app.js immer zuletzt.
     Seitenskripte stehen nie vor tracking.js, sonst kann beim ersten Besuch ein Ereignis
     verloren gehen (Daten aus der Datenbank kommen an, bevor tracking.js geladen ist).
     Seitenskripte, die etwas zählen, rufen zaehleEreignis trotzdem nur mit der Prüfung
@@ -78,7 +82,12 @@
     (Teil 9c), Neuladen des Schema-Caches (Teil 9d); seed.sql = Produktdaten aus js/produkte.js;
     beide dürfen mehrfach laufen, bei Änderungen an datenmodell.md nachziehen;
     test_bestellung.sql, test_ereignisse.sql, test_statistik.sql, test_ab_test.sql = Tests im
-    SQL Editor, nehmen am Ende alles zurück),
+    SQL Editor, nehmen am Ende alles zurück; chat_protokoll.sql = Tabelle chat_protokoll mit
+    RLS ohne Rechte für Besucher und Lösch-Job, darf mehrfach laufen;
+    functions/chat/index.ts = Edge Function "chat" für den Chat-Assistenten, wird im
+    Supabase-Dashboard eingefügt und deployt),
+    chatbot-regeln.md (Original der Systemanweisung mit Versionsnummer, Kundenfragen,
+    Testfragen, Testergebnisse, Änderungen der Anweisung),
     dokumentation/datenmodell.html (Übersichtsseite zum Datenmodell fürs Onboarding; nicht Teil
     der Website; bei Änderungen an datenmodell.md nachziehen).
 - Datenmodell: Änderungen am Datenmodell (Tabellen, Spalten, Regeln, Beziehungen) immer
@@ -116,6 +125,32 @@
   - Test beenden: AB_TEST_AKTIV in js/tracking.js auf false setzen oder Fassung B fest übernehmen.
   - Stand: Test "Versandvorteil am Button" am 08.12.2026 vorzeitig beendet (Präsentationstermin),
     kein Nachweis eines Unterschieds, Fassung A bleibt, AB_TEST_AKTIV = false. Derzeit läuft kein Test.
+- Chat-Assistent (KI, seit 09.12.2026, Details in chatbot-regeln.md und handbuch/22_chatbot.md):
+  - Der Claude-Schlüssel steht NUR in Supabase (Edge Functions → Secrets, Name
+    ANTHROPIC_API_KEY). Nie in eine Datei, einen Commit, einen Prompt oder einen Screenshot,
+    auch nicht teilweise. Ich trage ihn selbst ein. Taucht er irgendwo auf: sofort anhalten,
+    mich warnen, Schlüssel in der Claude Console sperren lassen.
+  - Weg einer Frage: js/chat.js → Funktion "chat" bei Supabase → Claude (Haiku 5.5,
+    claude-haiku-5-5) → zurück. Der Browser spricht nie direkt mit Claude.
+  - Systemanweisung: Original in chatbot-regeln.md, Kopie als SYSTEMANWEISUNG in
+    supabase/functions/chat/index.ts. Bei jeder Änderung beide gleich halten,
+    ANWEISUNG_VERSION in beiden erhöhen, im Dashboard "Deploy updates", danach die
+    betroffenen Testfragen erneut stellen und das Ergebnis eintragen.
+  - Wissen nur aus dem Shop. Ändern sich Preise, Versand, Rückgabe oder Bezahlung
+    (js/produkte.js, fragen.html, kasse.html), die Anweisung mit anpassen.
+  - Weiterleitung (Bestellungen, Reklamationen, Mensch gewünscht) ans Kontaktformular.
+  - Kostenbremse: höchstens 500 Zeichen je Frage (Fenster und Funktion), die letzten
+    10 Nachrichten, 400 Tokens je Antwort, höchstens 1000 Antworten pro Tag.
+  - Erlaubte Herkunft (CORS): https://arianeku.github.io (nur bis .io), http://localhost:8010,
+    http://127.0.0.1:8010. Neue Adressen nur nach Absprache.
+  - Vor der ersten Frage sichtbar: KI-Hinweis, keine persönlichen Daten, 30 Tage, Link zum
+    Datenschutz. Antworten nur mit textContent anzeigen.
+  - E-Mail, Telefon und IBAN werden in der Funktion durch Platzhalter ersetzt, bevor etwas
+    zu Claude geht oder gespeichert wird. Protokoll nur im Dashboard lesbar, Texte nach
+    30 Tagen geleert, Zeilen nach 12 Monaten gelöscht.
+  - Was immer gelten muss, im Code absichern, nicht nur in der Anweisung (Beispiel:
+    befehlsformAusschreiben in index.ts). Die Anweisung ist eine Bitte, keine Garantie.
+  - Testfragen vorher fragen: Jede Frage kostet etwas aus dem gemeinsamen Guthaben.
 - SQL in Supabase: Nach jedem Lauf im SQL Editor mit einer kurzen Prüfabfrage nachsehen, ob die
   Änderung wirklich in der Datenbank angekommen ist (Spalte, Regel, Funktion). Eine fehlende
   Fehlermeldung allein ist kein Beweis.
