@@ -13,6 +13,7 @@
 --      Schlüssel, den Supabase ihr selbst gibt. Lesen nur im Dashboard.
 --   3) Lösch-Job: Texte nach 30 Tagen leeren, Zeilen nach 12 Monaten löschen
 --   4) Prüfabfrage: zeigt, ob alles angekommen ist
+--   Seit 10.12.2026 (Bonus 2): Spalte art ("chat" oder "vorschlag"), siehe 1b)
 -- =====================================================================
 
 
@@ -44,6 +45,16 @@ create table if not exists public.chat_protokoll (
   constraint chat_protokoll_fehlercode_passt
     check ((status = 'fehler') = (fehlercode is not null))
 );
+
+-- ---------------------------------------------------------------------
+-- 1b) NEUE SPALTE art (10.12.2026, Bonus 2: Antwortvorschläge)
+--     "chat" = Frage im Chatfenster, "vorschlag" = Antwortentwurf für eine
+--     Kontaktanfrage in der Verwaltung. Vorhandene Zeilen bekommen "chat".
+--     Bei "vorschlag" speichert die Funktion keine Texte.
+-- ---------------------------------------------------------------------
+alter table public.chat_protokoll
+  add column if not exists art text not null default 'chat'
+  constraint chat_protokoll_art_pruefen check (art in ('chat', 'vorschlag'));
 
 comment on table public.chat_protokoll is
   'Eine Zeile je Antwort des Chat-Assistenten. Texte maskiert, nach 30 Tagen geleert; Zeilen nach 12 Monaten gelöscht. Nur im Dashboard lesbar.';
@@ -128,5 +139,13 @@ select pruefung, ergebnis from (
                     where jobname = 'chat-protokoll-aufraeumen'
                       and schedule = '0 * * * *' and active) = 1
               then 'ok' else 'PRÜFEN: Lösch-Job fehlt oder ist doppelt' end
+  union all
+  select 8, 'Spalte art vorhanden (chat oder vorschlag, Standard chat)',
+         case when exists (select 1 from information_schema.columns
+                           where table_schema = 'public' and table_name = 'chat_protokoll'
+                             and column_name = 'art' and is_nullable = 'NO'
+                             and column_default like '''chat''%')
+               and not exists (select 1 from public.chat_protokoll where art not in ('chat', 'vorschlag'))
+              then 'ok' else 'PRÜFEN: Spalte art fehlt' end
 ) as kontrolle
 order by nr;

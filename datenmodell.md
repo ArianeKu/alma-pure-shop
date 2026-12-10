@@ -303,6 +303,35 @@ Zweck: Kosten und Fehler von Anfang an im Blick behalten und Antworten mit den R
 - **Ausnahme von der Grundregel „Geld in Cent“:** Eine Antwort kostet Bruchteile eines Cents
   in US-Dollar. Darum hier `numeric` mit 6 Nachkommastellen in Dollar.
 
+**Neu 10.12.2026 (Bonus 2, abgestimmt): Spalte `art`**
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `art` | text | Pflichtfeld; nur `chat` (Frage im Chatfenster) oder `vorschlag` (Antwortvorschlag für eine Kontaktanfrage in der Verwaltung); Standard `chat` | vorschlag |
+
+- **Warum:** Antwortvorschläge kosten auch Tokens. Mit `art` zeigt das Dashboard sie getrennt
+  von den Chat-Kosten, und die Zahl der Gespräche zählt nur echte Chats.
+- **Vorhandene Zeilen** bekommen automatisch `chat` (Standardwert). Nichts geht verloren.
+- **Zeilen mit `vorschlag`:**
+  - `gespraech_id`: eine neue Zufallsnummer je Vorschlag, `frage_nr` = 1.
+  - `seite` = `/verwaltung.html`, `geraet` wie beim Chat.
+  - **`frage_text` und `antwort_text` bleiben leer.** Das Anliegen steht schon in
+    `kontaktanfragen`, der Entwurf landet im Textfeld der Verwaltung. Keine doppelten Personendaten.
+  - **Kein Verweis** auf die Kontaktanfrage (keine `kontaktanfrage_id`): Das Protokoll bleibt
+    pseudonym.
+- **Tagesgrenze 1 000** gilt für beide Arten zusammen.
+- **Wer darf einen Vorschlag anfordern?** Nur ein angemeldeter Admin. Das Fenster der Verwaltung
+  schickt das Login-Token mit; die Funktion fragt mit diesem Token die Datenbank (`ist_admin()`)
+  und lädt die Anfrage selbst aus `kontaktanfragen` (der Browser schickt nur die Nummer, nicht
+  den Text). Kein Admin: Abbruch, Claude wird nicht gefragt.
+- **Was geht an Claude:** nur das Anliegen, **maskiert** (E-Mail, Telefon, IBAN). **Nicht**
+  Name und E-Mail-Adresse der Person. Dazu Produktdaten und häufige Fragen, damit der Entwurf
+  stimmt. Eigene kurze Anweisung für Entwürfe (Version in `chatbot-regeln.md`).
+- **Gesendet wird nichts.** Der Entwurf erscheint in einem Textfeld, du bearbeitest ihn.
+  Gespeichert wird er erst mit Bonus 3 (`kontaktanfragen.antwort_text`).
+- **Datenschutz:** Der Satz „Dein Anliegen geht nicht an die KI“ in `datenschutz.html` wird
+  ersetzt: Für einen Antwortentwurf geht das Anliegen ohne Name und E-Mail-Adresse an die KI.
+
 ### faq (neu 10.12.2026, abgestimmt)
 
 Häufige Fragen und Antworten des Shops als **Wissen für den Chat-Assistenten** (Tag 54,
@@ -670,6 +699,9 @@ Alle Einträge des Besuchs tragen dieselbe Fassung (`b`): Der Besuch hat die Pro
 16. ~~**Kontaktanfragen:** Neue Tabelle `kontaktanfragen`?~~ **Erledigt 10.12.2026:**
     Tabelle freigegeben. Löschfrist **90 Tage**, Name **freiwillig**, Grenzen **3 je
     Gespräch** und **50 pro Tag**.
+17. ~~**Antwortvorschlag:** Neue Spalte `chat_protokoll.art`?~~ **Erledigt 10.12.2026:**
+    freigegeben (`chat` / `vorschlag`), Texte bei Vorschlägen leer, Anliegen maskiert und
+    ohne Name und E-Mail an Claude, umgesetzt in `supabase/chat_protokoll.sql` (Teil 1b).
 
 ### Erledigt (03.12.2026)
 

@@ -437,7 +437,9 @@ function zeigeChatAuswertung(c) {
   fuegeKopfZeileAn(gesamt, "Ø Tokens Eingabe je Antwort", alsZahl(c.gesamt.schnitt_tokens_ein));
   fuegeKopfZeileAn(gesamt, "Ø Tokens Ausgabe je Antwort", alsZahl(c.gesamt.schnitt_tokens_aus));
   fuegeKopfZeileAn(gesamt, "Ø Kosten je Antwort", alsDollar(c.gesamt.kosten_je_antwort));
-  fuegeKopfZeileAn(gesamt, "Ø Kosten je Gespräch", alsDollar(c.gesamt.kosten_je_gespraech));
+  fuegeKopfZeileAn(gesamt, "Ø Kosten je Gespräch (nur Chat)", alsDollar(c.gesamt.kosten_je_gespraech));
+  fuegeKopfZeileAn(gesamt, "Antwortvorschläge (Verwaltung)",
+    (c.gesamt.vorschlaege || 0) + " für zusammen " + alsDollar(c.gesamt.kosten_vorschlaege));
   fuegeKopfZeileAn(gesamt, "Ø Antwortzeit",
     c.gesamt.schnitt_antwortzeit_ms === null ? "–"
       : (c.gesamt.schnitt_antwortzeit_ms / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Sekunden");
@@ -451,7 +453,7 @@ function zeigeChatAuswertung(c) {
   // Je Anweisung und Modell
   const versionen = document.getElementById("chat-version-liste");
   c.je_version.forEach(function (v) {
-    fuegeZeileAn(versionen, [String(v.version), v.modell, String(v.antworten), alsDollar(v.kosten),
+    fuegeZeileAn(versionen, [(v.art === "vorschlag" ? "Vorschlag " : "Chat ") + v.version, v.modell, String(v.antworten), alsDollar(v.kosten),
       alsZahl(v.schnitt_tokens_ein), alsZahl(v.schnitt_tokens_aus)], [0, 2, 3, 4, 5]);
   });
 
@@ -499,6 +501,87 @@ async function ladeChatAuswertung(verbindung) {
 // ---------- 2e. Kontaktanfragen (Tag 54, Teil B/C) ----------
 // Liest die Tabelle kontaktanfragen direkt (RLS: nur der Admin sieht etwas).
 // Ändern darf der Admin nur den Status (Spaltenrecht in supabase/kontaktanfragen.sql).
+// Bonus 2: Knopf "Antwort vorschlagen". Die Funktion chat bekommt nur die Nummer
+// der Anfrage und das Login, lädt das Anliegen selbst und fragt Claude.
+// Der Entwurf erscheint in einem Textfeld. Gesendet und gespeichert wird nichts.
+
+const entwuerfe = new Map();   // Anfrage-Nummer -> Entwurf (nur im Arbeitsspeicher)
+
+// Zeile unter der Anfrage mit Textfeld für den Entwurf
+function zeigeEntwurfZeile(zeile, id, text) {
+  let entwurfZeile = zeile.nextElementSibling;
+  if (!entwurfZeile || !entwurfZeile.classList.contains("entwurf-zeile")) {
+    entwurfZeile = document.createElement("tr");
+    entwurfZeile.className = "entwurf-zeile";
+    zeile.after(entwurfZeile);
+  }
+  entwurfZeile.textContent = "";
+  const zelle = document.createElement("td");
+  zelle.colSpan = 6;
+
+  const label = document.createElement("label");
+  label.htmlFor = "entwurf-" + id;
+  label.textContent = "Antwortvorschlag (KI-Entwurf, bitte prüfen und anpassen)";
+  const feld = document.createElement("textarea");
+  feld.id = "entwurf-" + id;
+  feld.className = "entwurf-feld";
+  feld.rows = 9;
+  feld.value = text;
+  feld.addEventListener("input", function () { entwuerfe.set(id, feld.value); });
+
+  const hinweis = document.createElement("p");
+  hinweis.className = "wk-hinweis";
+  hinweis.textContent = "Nichts wird gesendet oder gespeichert. Lücken in eckigen Klammern füllst du selbst aus.";
+
+  const schliessen = document.createElement("button");
+  schliessen.type = "button";
+  schliessen.className = "button hell anfrage-knopf";
+  schliessen.textContent = "Entwurf schließen";
+  schliessen.addEventListener("click", function () {
+    entwuerfe.delete(id);
+    entwurfZeile.remove();
+  });
+
+  zelle.appendChild(label);
+  zelle.appendChild(feld);
+  zelle.appendChild(hinweis);
+  zelle.appendChild(schliessen);
+  entwurfZeile.appendChild(zelle);
+  return feld;
+}
+
+async function holeVorschlag(verbindung, id, knopf, zeile) {
+  knopf.disabled = true;
+  const alterText = knopf.textContent;
+  knopf.textContent = "Wird erstellt …";
+  document.getElementById("anfragen-fehler").textContent = "";
+  try {
+    const sitzung = await verbindung.auth.getSession();
+    const token = sitzung.data.session && sitzung.data.session.access_token;
+    if (!token) throw new Error("Nicht angemeldet");
+    const antwort = await fetch(SUPABASE_URL + "/functions/v1/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({
+        art: "vorschlag",
+        anfrage_id: id,
+        geraet: window.matchMedia("(max-width: 800px)").matches ? "handy" : "desktop"
+      })
+    });
+    const daten = await antwort.json().catch(function () { return {}; });
+    if (!antwort.ok || typeof daten.entwurf !== "string") {
+      throw new Error(typeof daten.fehler === "string" ? daten.fehler : "Fehler " + antwort.status);
+    }
+    entwuerfe.set(id, daten.entwurf);
+    zeigeEntwurfZeile(zeile, id, daten.entwurf).focus();
+  } catch (fehler) {
+    console.warn("Antwortvorschlag nicht möglich:", fehler);
+    document.getElementById("anfragen-fehler").textContent =
+      "Der Antwortvorschlag konnte gerade nicht erstellt werden (" + fehler.message + ").";
+  }
+  knopf.textContent = alterText;
+  knopf.disabled = false;
+}
 
 function zeigeAnfragen(verbindung, anfragen) {
   const tabelle = document.getElementById("anfragen-liste");
@@ -544,7 +627,20 @@ function zeigeAnfragen(verbindung, anfragen) {
       ladeAnfragen(verbindung);
     });
     zelle.appendChild(knopf);
+
+    // Bonus 2: Antwortvorschlag von Claude
+    const vorschlagKnopf = document.createElement("button");
+    vorschlagKnopf.type = "button";
+    vorschlagKnopf.className = "button hell anfrage-knopf";
+    vorschlagKnopf.textContent = "Antwort vorschlagen";
+    vorschlagKnopf.addEventListener("click", function () {
+      holeVorschlag(verbindung, a.id, vorschlagKnopf, zeile);
+    });
+    zelle.appendChild(vorschlagKnopf);
     zeile.appendChild(zelle);
+
+    // Ein schon erstellter Entwurf bleibt sichtbar, auch nach "Als erledigt markieren"
+    if (entwuerfe.has(a.id)) zeigeEntwurfZeile(zeile, a.id, entwuerfe.get(a.id));
   });
 }
 

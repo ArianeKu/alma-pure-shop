@@ -25,7 +25,9 @@
   - Verwaltung (nur Admins, profiles.rolle = 'admin'): verwaltung.html (Statistik mit Kennzahlen,
     Trichter und Zahlen je Produkt; Karte "A/B-Test" mit Zuteilung, Kennzahlen je Fassung und
     Ergebnis; Karte "Chat-Assistent: Kosten und Nutzung" (Funktion chat_auswerten, Budget 5 $
-    im Monat, nur Summen, keine Texte); Karte "Kontaktanfragen" (Status neu/erledigt umschalten);
+    im Monat, nur Summen, keine Texte, Antwortvorschläge getrennt); Karte "Kontaktanfragen"
+    (Status neu/erledigt umschalten; Knopf "Antwort vorschlagen": KI-Entwurf im Textfeld,
+    nichts wird gesendet oder gespeichert);
     Übersicht Kundenkonten, Produkte, Bestellungen; die Seite liest nur, einzige Ausnahme:
     der Status einer Kontaktanfrage).
     Link nur auf "Mein Konto" für Admins. Schutz über RLS. Laut RLS darf der Admin Ereignisse
@@ -96,6 +98,7 @@
     kontaktanfragen.sql = Tabelle kontaktanfragen (Formular im Chat: Name freiwillig, E-Mail,
     Anliegen, Status; Besucher dürfen nichts, eintragen nur die Funktion chat, Admin liest und
     ändert nur status; Lösch-Job nach 90 Tagen), darf mehrfach laufen;
+    chat_protokoll.sql enthält seit 10.12.2026 auch die Spalte art (chat/vorschlag, Teil 1b);
     chat_auswertung.sql = Funktion chat_auswerten() für die Verwaltung (Kosten, Tokens, Fehler,
     Versionen aus chat_protokoll; security definer mit ist_admin()-Prüfung in der ersten Zeile;
     Budget 5 $ steht in der Funktion), darf mehrfach laufen;
@@ -147,6 +150,12 @@
     mich warnen, Schlüssel in der Claude Console sperren lassen.
   - Weg einer Frage: js/chat.js → Funktion "chat" bei Supabase → Claude (Haiku 5.5,
     claude-haiku-5-5) → zurück. Der Browser spricht nie direkt mit Claude.
+  - Antwortvorschläge (Bonus 2, seit 10.12.2026): art "vorschlag" in derselben Funktion, nur
+    mit Login-Token eines Admins (Prüfung ist_admin() mit diesem Token, kein Server-Schlüssel);
+    die Funktion lädt das Anliegen selbst, nur das Anliegen geht maskiert an Claude (nie Name
+    oder E-Mail); eigene Anweisung ANWEISUNG_VORSCHLAG (Original: chatbot-regeln.md Abschnitt 5,
+    VORSCHLAG_VERSION in beiden erhöhen); Protokoll mit art = 'vorschlag' ohne Texte.
+    CORS erlaubt dafür zusätzlich den Header authorization.
   - Systemanweisung: Original in chatbot-regeln.md, Kopie als SYSTEMANWEISUNG in
     supabase/functions/chat/index.ts. Bei jeder Änderung beide gleich halten,
     ANWEISUNG_VERSION in beiden erhöhen, im Dashboard "Deploy updates", danach die

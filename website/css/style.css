@@ -706,6 +706,18 @@ main[tabindex="-1"]:focus { outline: none; }
 .anfrage-knopf { padding: .4rem .9rem; font-size: 1rem; white-space: nowrap; }
 #anfragen-liste td:nth-child(4) { min-width: 14rem; max-width: 28rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 #anfragen-liste td:nth-child(3) { overflow-wrap: anywhere; }
+#anfragen-liste td .anfrage-knopf { display: block; margin-bottom: .4rem; }
+/* Bonus 2: Entwurf unter der Anfrage */
+.entwurf-zeile td { background: var(--creme); }
+.entwurf-zeile label { display: block; font-weight: bold; margin-bottom: .3rem; }
+/* Die Tabelle ist breiter als der Bildschirm: Entwurf nur so breit wie der sichtbare Bereich
+   und beim seitlichen Verschieben links stehen lassen (sticky) */
+.entwurf-zeile td > * { position: sticky; left: .75rem; max-width: min(48rem, calc(100vw - 8.5rem)); }
+.entwurf-feld {
+  width: 100%; min-width: 16rem; font-family: inherit; font-size: 1rem; line-height: 1.5;
+  padding: .6rem .7rem; border: 1px solid #8a8a8a; border-radius: 8px; color: var(--text); resize: vertical;
+}
+.entwurf-feld:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 1px; }
 
 /* ===== 26. NEU: Häufige Fragen (fragen.html) =====
    Jede Frage ist ein <details>-Kasten: Der Browser klappt ihn ohne JavaScript auf und zu.

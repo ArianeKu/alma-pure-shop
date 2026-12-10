@@ -12,6 +12,10 @@
 --      Admin durch (ist_admin()).
 --   3) Prüfabfrage
 --
+-- Seit 10.12.2026 (Bonus 2): Antwortvorschläge (art = 'vorschlag') zählen bei
+-- den Kosten mit, aber nicht als Gespräch. Vorher chat_protokoll.sql laufen lassen
+-- (Spalte art).
+--
 -- Wichtig zum Schutz:
 --   - chat_protokoll bleibt ohne Rechte für die Website. Die Funktion liest
 --     es mit erweiterten Rechten ("security definer"), prüft aber in der
@@ -52,7 +56,7 @@ begin
   tage_bisher := greatest(extract(epoch from (jetzt - monat_start)) / 86400.0, 1.0 / 24);
 
   with p as (
-    select erstellt_am, gespraech_id, modell, anweisung_version, status, fehlercode,
+    select erstellt_am, gespraech_id, art, modell, anweisung_version, status, fehlercode,
            coalesce(tokens_ein, 0) as tokens_ein,
            coalesce(tokens_aus, 0) as tokens_aus,
            coalesce(kosten_usd, 0) as kosten_usd,
@@ -62,12 +66,12 @@ begin
   monat as (
     select coalesce(sum(kosten_usd), 0) as kosten,
            count(*)                     as antworten,
-           count(distinct gespraech_id) as gespraeche
+           count(distinct gespraech_id) filter (where art = 'chat') as gespraeche
     from p where erstellt_am >= monat_start
   ),
   je_gespraech as (
     select gespraech_id, count(*) as antworten, sum(kosten_usd) as kosten, min(erstellt_am) as beginn
-    from p group by gespraech_id
+    from p where art = 'chat' group by gespraech_id
   )
   select jsonb_build_object(
     'stand',          jetzt,
@@ -91,14 +95,17 @@ begin
 
     'gesamt', (select jsonb_build_object(
                 'antworten',      count(*),
-                'gespraeche',     count(distinct gespraech_id),
+                'gespraeche',     count(distinct gespraech_id) filter (where art = 'chat'),
+                'vorschlaege',    count(*) filter (where art = 'vorschlag'),
+                'kosten_vorschlaege', round(coalesce(sum(kosten_usd) filter (where art = 'vorschlag'), 0), 4),
                 'kosten',         round(coalesce(sum(kosten_usd), 0), 4),
                 'tokens_ein',     coalesce(sum(tokens_ein), 0),
                 'tokens_aus',     coalesce(sum(tokens_aus), 0),
                 'schnitt_tokens_ein', round(avg(tokens_ein) filter (where status <> 'fehler')),
                 'schnitt_tokens_aus', round(avg(tokens_aus) filter (where status <> 'fehler')),
                 'kosten_je_antwort',  round(avg(kosten_usd) filter (where status <> 'fehler'), 6),
-                'kosten_je_gespraech', round(coalesce(sum(kosten_usd), 0) / nullif(count(distinct gespraech_id), 0), 6),
+                'kosten_je_gespraech', round(coalesce(sum(kosten_usd) filter (where art = 'chat'), 0)
+                                           / nullif(count(distinct gespraech_id) filter (where art = 'chat'), 0), 6),
                 'schnitt_antwortzeit_ms', round(avg(antwortzeit_ms) filter (where status <> 'fehler')),
                 'fehler',         count(*) filter (where status = 'fehler'),
                 'abgeschnitten',  count(*) filter (where status = 'abgeschnitten'),
@@ -123,23 +130,23 @@ begin
                           where status = 'fehler' group by fehlercode) f),
 
     'je_version', (select coalesce(jsonb_agg(jsonb_build_object(
-                     'version', anweisung_version, 'modell', modell, 'antworten', antworten,
+                     'art', art, 'version', anweisung_version, 'modell', modell, 'antworten', antworten,
                      'kosten', round(kosten, 4), 'schnitt_tokens_ein', schnitt_ein, 'schnitt_tokens_aus', schnitt_aus)
-                   order by anweisung_version desc, modell), '[]'::jsonb)
-                   from (select anweisung_version, modell, count(*) as antworten, sum(kosten_usd) as kosten,
+                   order by art, anweisung_version desc, modell), '[]'::jsonb)
+                   from (select art, anweisung_version, modell, count(*) as antworten, sum(kosten_usd) as kosten,
                                 round(avg(tokens_ein) filter (where status <> 'fehler')) as schnitt_ein,
                                 round(avg(tokens_aus) filter (where status <> 'fehler')) as schnitt_aus
-                         from p group by anweisung_version, modell) v),
+                         from p group by art, anweisung_version, modell) v),
 
     'seiten', (select coalesce(jsonb_agg(jsonb_build_object('seite', seite, 'antworten', antworten)
                  order by antworten desc, seite), '[]'::jsonb)
                from (select coalesce(seite, '(unbekannt)') as seite, count(*) as antworten
-                     from p group by 1) s),
+                     from p where art = 'chat' group by 1) s),
 
     'geraete', (select coalesce(jsonb_agg(jsonb_build_object('geraet', geraet, 'antworten', antworten)
                   order by antworten desc, geraet), '[]'::jsonb)
                 from (select coalesce(geraet, 'unbekannt') as geraet, count(*) as antworten
-                      from p group by 1) g),
+                      from p where art = 'chat' group by 1) g),
 
     -- Die 5 teuersten Gespräche, Nummer nur gekürzt
     'teuerste_gespraeche', (select coalesce(jsonb_agg(jsonb_build_object(
