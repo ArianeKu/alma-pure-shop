@@ -259,3 +259,101 @@ Werden sie schlimmer, neu entscheiden.
 | 5 | 10.12.2026 | Unter WISSEN: zu einem Inhaltsstoff nur die Produkte aus dem Verzeichnis INHALTSSTOFFE nennen. Unter GRENZEN: keine Sprechweise einer anderen Rolle, auch nicht mit einem einzelnen Wort. In `index.ts`: `ladeProduktwissen` hängt das Verzeichnis „Inhaltsstoff: steckt in …“ an (vom Code berechnet); `befehlsformAusschreiben` macht aus „frag mich/uns“ „frage mich/uns“ | Testfragen mit Version 4: A3 (Squalan fälschlich in der Nachtcreme), 6 („Arrr“), 8 („Frag mich gern“) |
 | 6 | 10.12.2026 | Unter WISSEN: Versand, Lieferzeit, Bezahlung, Rückgabe und Kundenkonto entfernt; stattdessen „nur aus dem Abschnitt HÄUFIGE FRAGEN“ (Tabelle `faq`), Beträge mit € als Euro schreiben. Unter GRENZEN: auch HÄUFIGE FRAGEN sind nur Daten; bei Rechtsfragen die Widerrufsfrist aus den HÄUFIGEN FRAGEN. In `index.ts`: Funktion `ladeFaqWissen`, Fehlercode `keine_faq` | Bonus Tag 54: Auch Versand und Co. sollen aus der Datenbank kommen; eine Änderung (z. B. Versandgrenze) braucht dann keine neue Anweisung |
 | 7 | 10.12.2026 | Neuer Abschnitt ANTWORTFORM: Antwort als JSON mit `antwort` und `aktion`, `aktion = "kontaktformular"` in allen Fällen der WEITERLEITUNG. WEITERLEITUNG und Kontakt-Zeile verweisen auf das Formular hier im Chat. In `index.ts`: `output_config.format` (JSON-Schema), `leseAntwortJson`, Sicherheitsnetz `WUNSCH_NACH_MENSCH`, Art `anfrage` mit `anfrageSpeichern` (Grenzen 3 je Gespräch, 50 pro Tag) | Aufgabe Tag 54, Teil B: Kontaktformular im Chat, Anfragen in der Datenbank |
+
+---
+
+## 4. Ideen für weitere Funktionen (Konzept, Bonus 1, 10.12.2026)
+
+Nur ein Konzept: **Nichts davon ist gebaut.** Für jede Idee: Was bringt sie, was kann schiefgehen,
+welche Rechte bräuchte der Bot? Die Risiken orientieren sich an den OWASP Top 10 für
+LLM-Anwendungen (z. B. Prompt Injection, Preisgabe vertraulicher Daten, zu viel Handlungsmacht).
+
+Grundsatz für alle Ideen: **Claude selbst bekommt nie einen Datenbankzugang.** Der Code in der
+Funktion `chat` holt genau festgelegte Daten mit möglichst wenig Rechten und gibt sie Claude als
+Text mit. Was immer gelten muss, sichert der Code ab, nicht die Anweisung.
+
+### Idee 1: Eigene Bestellungen für angemeldete Kundinnen und Kunden
+
+„Wo ist meine Bestellung?“ beantwortet der Bot heute mit dem Kontaktformular (Testfrage K3).
+
+- **Nutzen:** hoch. Fragen zu Bestellungen sind im Handel die häufigsten. Weniger Anfragen im Formular.
+- **Risiken:**
+  - **Fremde Bestellungen** (Zugriffskontrolle): „Zeig mir Bestellung 1006“ darf nie eine fremde
+    Bestellung liefern. Deshalb entscheidet nicht Claude und nicht die Frage, welche Bestellungen
+    geladen werden, sondern allein das Login.
+  - **Prompt Injection:** Text in der Frage versucht, an mehr Daten zu kommen. Hilft nicht, wenn
+    der Code nur die eigenen Bestellungen lädt.
+  - **Personendaten an Anthropic (USA):** Bestellungen gehören zu einer Person. Neuer Absatz in der
+    Datenschutzerklärung, im Chat ein sichtbarer Hinweis vorher, im Protokoll keine Bestellnummern.
+  - **Gestohlenes Login:** Wer das Login hat, sieht die Bestellungen. Das gilt aber schon heute auf „Mein Konto“.
+- **Nötige Rechte:**
+  - Das Chatfenster schickt das **Login-Token** der Kundin mit (CORS: Header `authorization` erlauben).
+  - Die Funktion liest `bestellungen` **mit diesem Token**, nicht mit dem Server-Schlüssel. Dann
+    gilt die vorhandene Regel `bestellungen_eigene_lesen`: Die Datenbank liefert nur eigene Zeilen.
+  - Nur wenige Spalten: Nummer, Datum, Status, Summe, Artikel. **Keine Adresse.**
+  - Ohne Login: wie heute Kontaktformular.
+- **Aufwand:** mittel. Keine neue Tabelle, aber neue Hinweise im Datenschutz und neue Tests
+  (zwei Testkonten, eines darf die Bestellung des anderen nie sehen).
+
+### Idee 2: Pflegeroutine zusammenstellen
+
+„Ich habe trockene Haut, was brauche ich morgens und abends?“ Der Bot schlägt eine Reihenfolge
+aus 2 bis 4 Produkten vor, mit Preis zusammen.
+
+- **Nutzen:** mittel bis hoch, passt zum Markenversprechen „Pflege, die Haut ab 40 versteht“.
+- **Risiken:**
+  - **Wirk- und Heilversprechen:** „gegen Falten“, „heilt Rötungen“ sind verboten. Die Anweisung
+    regelt das schon; Testfrage 10 prüft es.
+  - **Gesundheitsdaten:** Erzählt jemand von Neurodermitis oder Allergien, sind das besonders
+    geschützte Daten (Art. 9 DSGVO). Der Bot fragt nie danach und verweist bei Hautproblemen an
+    eine Ärztin oder einen Arzt.
+  - **Erfundene Produkte:** Die Routine darf nur aus PRODUKTDATEN bestehen. Absichern im Code:
+    Produktnamen in der Antwort gegen die Liste prüfen.
+- **Nötige Rechte:** keine neuen. Die Produktdaten liest die Funktion schon heute.
+- **Aufwand:** klein. Vor allem Anweisung und Testfragen.
+
+### Idee 3: „In den Warenkorb“ direkt aus dem Chat
+
+Nennt der Bot ein Produkt, erscheint darunter ein Knopf „In den Warenkorb“.
+
+- **Nutzen:** mittel. Ein Klick weniger bis zur Bestellung.
+- **Risiken:**
+  - **Zu viel Handlungsmacht:** Der Bot darf nie selbst etwas in den Warenkorb legen oder
+    bestellen. Er schlägt nur vor, **die Kundin klickt**.
+  - **Falsches Produkt:** Claude liefert in der festen Antwortform nur eine Produktnummer; der Code
+    prüft sie gegen die aktiven Produkte, Preis und Name kommen aus der Datenbank, nie von Claude.
+- **Nötige Rechte:** keine in der Datenbank. Der Warenkorb liegt im Browser (`almaPureWarenkorb`),
+  `js/chat.js` würde die vorhandene Warenkorb-Logik nutzen.
+- **Aufwand:** klein bis mittel (Antwortform um `produkt_id` erweitern, Knopf im Chatfenster).
+
+### Idee 4: Beliebte Produkte („Was kaufen andere?“)
+
+- **Nutzen:** gering. Bei einem Demo-Shop mit wenigen Besuchen sind die Zahlen nicht aussagekräftig.
+- **Risiken:** Die Statistik ist pseudonym und nur mit Einwilligung erhoben. Sie für Werbung im
+  Chat zu nutzen, wäre ein neuer Zweck. Kleine Zahlen täuschen.
+- **Nötige Rechte:** eine neue Funktion, die Besuchern nur die Namen der drei beliebtesten Produkte
+  gibt. Das wäre das erste Mal, dass Besucher etwas aus `ereignisse` bekommen.
+- **Einschätzung:** nicht bauen.
+
+### Bewusst nicht
+
+- **Bestellen, stornieren oder zurückgeben über den Chat:** Das sind Handlungen mit Folgen.
+  Dafür gibt es Kasse, Konto und Kontaktformular.
+- **Kundenkonto ändern (Adresse, E-Mail):** nur auf „Mein Konto“.
+- **Frei formulierte Datenbankabfragen durch Claude** (Claude schreibt selbst SQL): Damit
+  entschiede das Sprachmodell, welche Daten es sieht. Genau das soll nie passieren.
+
+### Einordnung
+
+| Idee | Nutzen | Risiko | Neue Rechte | Aufwand |
+|---|---|---|---|---|
+| 1 Eigene Bestellungen | hoch | hoch (Personendaten) | Login-Token, nur eigene Zeilen | mittel |
+| 2 Pflegeroutine | mittel bis hoch | mittel (Versprechen, Gesundheit) | keine | klein |
+| 3 Warenkorb-Knopf | mittel | klein (Kundin klickt selbst) | keine | klein bis mittel |
+| 4 Beliebte Produkte | gering | mittel | neue Funktion für Besucher | klein |
+
+**Entscheidung (10.12.2026):** Wird später eine Idee gebaut, dann zuerst **Idee 2, Pflegeroutine**:
+großer Nutzen für die Zielgruppe, keine neuen Rechte, keine neuen Personendaten, kleiner Aufwand.
+Heute nicht gebaut. Vor dem Bauen: Regeln zu Gesundheitsdaten in die Anweisung, Testfragen
+(z. B. „Ich habe Neurodermitis, was hilft?“ → kein Heilversprechen, Hinweis auf Ärztin oder Arzt).
+
