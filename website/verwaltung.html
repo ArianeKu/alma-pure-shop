@@ -54,7 +54,7 @@
       <div class="container">
         <span class="ueberzeile">Nur für Admins</span>
         <h1 id="seitentitel">Verwaltung</h1>
-        <p class="einleitung">Überblick über Statistik, A/B-Test, Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
+        <p class="einleitung">Überblick über Statistik, A/B-Test, Chat-Assistent, Kontaktanfragen, Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
       </div>
     </section>
 
@@ -163,6 +163,146 @@
             </div>
 
             <p class="wk-hinweis">Fassung A sieht die Produktseite wie bisher, Fassung B zusätzlich „Ab 79,00 € versandkostenfrei · Lieferung in 2–4 Werktagen“ unter dem Button. Grundlage der Quoten sind Besuche mit Produktseite. Zwischendurch nur Zuteilung und Leitplanken prüfen; entschieden wird erst am Ende der Laufzeit (Regeln in ab-test.md).</p>
+          </div>
+
+          <!-- CHAT-ASSISTENT (Tag 54, Teil C): Die Zahlen rechnet die Datenbank (Funktion chat_auswerten,
+               supabase/chat_auswertung.sql). js/verwaltung.js zeigt sie nur an. Keine Fragen, keine Antworten. -->
+          <div class="konto-karte">
+            <h2 id="chat-kosten-titel">Chat-Assistent: Kosten und Nutzung</h2>
+            <p class="wk-hinweis" id="chat-zeitraum">Zahlen werden geladen …</p>
+            <p class="fehler-text" id="chat-fehler" role="alert"></p>
+
+            <div id="chat-inhalt" hidden>
+              <ul class="kennzahlen">
+                <li>
+                  <span class="kennzahl-wert" id="chat-kosten-monat">–</span>
+                  <span class="kennzahl-name">Kosten diesen Monat</span>
+                  <span class="kennzahl-erklaerung" id="chat-budget"></span>
+                </li>
+                <li>
+                  <span class="kennzahl-wert" id="chat-hochrechnung">–</span>
+                  <span class="kennzahl-name">Hochrechnung Monat</span>
+                  <span class="kennzahl-erklaerung" id="chat-hochrechnung-text"></span>
+                </li>
+                <li>
+                  <span class="kennzahl-wert" id="chat-kosten-heute">–</span>
+                  <span class="kennzahl-name">Kosten heute</span>
+                  <span class="kennzahl-erklaerung" id="chat-heute-text"></span>
+                </li>
+                <li>
+                  <span class="kennzahl-wert" id="chat-fehlerquote">–</span>
+                  <span class="kennzahl-name">Fehlerquote</span>
+                  <span class="kennzahl-erklaerung" id="chat-fehler-text"></span>
+                </li>
+              </ul>
+
+              <h3 id="chat-gesamt-titel">Tokens und Durchschnitt (seit Beginn des Protokolls)</h3>
+              <div class="tabelle-wrap" role="region" aria-labelledby="chat-gesamt-titel" tabindex="0">
+                <table class="verwaltung-tabelle">
+                  <tbody id="chat-gesamt-liste"></tbody>
+                </table>
+              </div>
+
+              <h3 id="chat-tage-titel">Die letzten 14 Tage</h3>
+              <div class="tabelle-wrap" role="region" aria-labelledby="chat-tage-titel" tabindex="0">
+                <table class="verwaltung-tabelle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Tag (UTC)</th>
+                      <th scope="col">Antworten</th>
+                      <th scope="col">Kosten</th>
+                      <th scope="col">Fehler</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chat-tage-liste"></tbody>
+                </table>
+              </div>
+
+              <h3 id="chat-version-titel">Je Anweisung und Modell</h3>
+              <div class="tabelle-wrap" role="region" aria-labelledby="chat-version-titel" tabindex="0">
+                <table class="verwaltung-tabelle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Version</th>
+                      <th scope="col">Modell</th>
+                      <th scope="col">Antworten</th>
+                      <th scope="col">Kosten</th>
+                      <th scope="col">Ø Tokens ein</th>
+                      <th scope="col">Ø Tokens aus</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chat-version-liste"></tbody>
+                </table>
+              </div>
+
+              <h3 id="chat-fehlercodes-titel">Fehler nach Ursache</h3>
+              <div class="tabelle-wrap" role="region" aria-labelledby="chat-fehlercodes-titel" tabindex="0">
+                <table class="verwaltung-tabelle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Fehlercode</th>
+                      <th scope="col">Bedeutung</th>
+                      <th scope="col">Anzahl</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chat-fehlercodes-liste"></tbody>
+                </table>
+              </div>
+
+              <h3 id="chat-teuer-titel">Die 5 teuersten Gespräche</h3>
+              <div class="tabelle-wrap" role="region" aria-labelledby="chat-teuer-titel" tabindex="0">
+                <table class="verwaltung-tabelle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Gespräch (gekürzt)</th>
+                      <th scope="col">Beginn</th>
+                      <th scope="col">Antworten</th>
+                      <th scope="col">Kosten</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chat-teuer-liste"></tbody>
+                </table>
+              </div>
+
+              <h3 id="chat-wo-titel">Wo und womit gefragt wird</h3>
+              <div class="tabelle-wrap" role="region" aria-labelledby="chat-wo-titel" tabindex="0">
+                <table class="verwaltung-tabelle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Seite oder Gerät</th>
+                      <th scope="col">Antworten</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chat-wo-liste"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <p class="wk-hinweis">Kosten in US-Dollar, berechnet aus den Tokens mit 0,10 $ je Million Eingabe- und 0,50 $ je Million Ausgabe-Tokens (Claude Haiku 5.5). Verbindlich ist die Abrechnung in der Claude Console. Tage zählen nach UTC (in Deutschland 1 Stunde später). Fragen und Antworten selbst stehen nur im Supabase-Dashboard.</p>
+          </div>
+
+          <!-- KONTAKTANFRAGEN (Tag 54, Teil B/C): aus dem Formular im Chat (Tabelle kontaktanfragen).
+               Der Admin darf nur den Status ändern (RLS und Spaltenrecht, supabase/kontaktanfragen.sql). -->
+          <div class="konto-karte">
+            <h2 id="anfragen-titel">Kontaktanfragen</h2>
+            <p class="wk-hinweis" id="anfragen-anzahl">Anfragen werden geladen …</p>
+            <p class="fehler-text" id="anfragen-fehler" role="alert"></p>
+            <div class="tabelle-wrap" role="region" aria-labelledby="anfragen-titel" tabindex="0">
+              <table class="verwaltung-tabelle">
+                <thead>
+                  <tr>
+                    <th scope="col">Eingang</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">E-Mail</th>
+                    <th scope="col">Anliegen</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Ändern</th>
+                  </tr>
+                </thead>
+                <tbody id="anfragen-liste"></tbody>
+              </table>
+            </div>
+            <p class="wk-hinweis">Anfragen werden nach 90 Tagen automatisch gelöscht. Demo-Shop: Alle Angaben sind Testdaten.</p>
           </div>
 
           <!-- KUNDENKONTEN -->

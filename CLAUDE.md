@@ -24,7 +24,10 @@
     Name und E-Mail, Adresse ändern, abmelden). Im Menü jeder Seite "Anmelden" bzw. "Mein Konto".
   - Verwaltung (nur Admins, profiles.rolle = 'admin'): verwaltung.html (Statistik mit Kennzahlen,
     Trichter und Zahlen je Produkt; Karte "A/B-Test" mit Zuteilung, Kennzahlen je Fassung und
-    Ergebnis; Übersicht Kundenkonten, Produkte, Bestellungen; die Seite liest nur).
+    Ergebnis; Karte "Chat-Assistent: Kosten und Nutzung" (Funktion chat_auswerten, Budget 5 $
+    im Monat, nur Summen, keine Texte); Karte "Kontaktanfragen" (Status neu/erledigt umschalten);
+    Übersicht Kundenkonten, Produkte, Bestellungen; die Seite liest nur, einzige Ausnahme:
+    der Status einer Kontaktanfrage).
     Link nur auf "Mein Konto" für Admins. Schutz über RLS. Laut RLS darf der Admin Ereignisse
     löschen (Testdaten); das geschieht im Supabase-Dashboard, nicht auf der Seite.
   - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter,
@@ -93,6 +96,9 @@
     kontaktanfragen.sql = Tabelle kontaktanfragen (Formular im Chat: Name freiwillig, E-Mail,
     Anliegen, Status; Besucher dürfen nichts, eintragen nur die Funktion chat, Admin liest und
     ändert nur status; Lösch-Job nach 90 Tagen), darf mehrfach laufen;
+    chat_auswertung.sql = Funktion chat_auswerten() für die Verwaltung (Kosten, Tokens, Fehler,
+    Versionen aus chat_protokoll; security definer mit ist_admin()-Prüfung in der ersten Zeile;
+    Budget 5 $ steht in der Funktion), darf mehrfach laufen;
     functions/chat/index.ts = Edge Function "chat" für den Chat-Assistenten, wird im
     Supabase-Dashboard eingefügt und deployt),
     chatbot-regeln.md (Original der Systemanweisung mit Versionsnummer, Kundenfragen,

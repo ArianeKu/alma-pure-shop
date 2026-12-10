@@ -1,6 +1,6 @@
 # Datenmodell Alma Pure (Demo-Shop)
 
-Stand: 09.12.2026 (neu: Tabelle `chat_protokoll` für den Chat-Assistenten, abgestimmt; 07.12.2026: Spalte `variante` für den A/B-Test) · Tag 49 · Bauplan für die Datenbank in Supabase
+Stand: 10.12.2026 (neu: Tabellen `faq` und `kontaktanfragen`, Funktion `chat_auswerten()`; 09.12.2026: Tabelle `chat_protokoll` für den Chat-Assistenten, abgestimmt; 07.12.2026: Spalte `variante` für den A/B-Test) · Tag 49 · Bauplan für die Datenbank in Supabase
 (umgesetzt in `supabase/schema.sql`, Produktdaten in `supabase/seed.sql`)
 
 > Alle Personen, Adressen und Bestellungen in diesem Dokument sind **erfunden** (Testdaten).
@@ -532,7 +532,7 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | Funktion `bestellung_anlegen` | aufrufen (Gastbestellung) | aufrufen | aufrufen |
 | `ereignisse` (neu) | eintragen (nur nach Einwilligung) | eintragen (nur nach Einwilligung) | alle lesen, löschen (nicht ändern); eigene Besuche werden nicht gezählt |
 | Funktion `statistik_auswerten` (neu) | – | – (wird abgelehnt) | aufrufen |
-| `chat_protokoll` (neu) | – | – | – (nur im Supabase-Dashboard lesbar; schreiben nur die Funktion `chat`) |
+| `chat_protokoll` (neu) | – | – | – (Zeilen und Texte nur im Supabase-Dashboard; schreiben nur die Funktion `chat`; Summen ohne Texte über die Funktion `chat_auswerten()`, seit 10.12.2026) |
 | `faq` (neu) | aktive lesen | aktive lesen | aktive lesen (pflegen nur im Supabase-Dashboard) |
 | `kontaktanfragen` (neu) | – (eintragen nur über die Funktion `chat`) | – (ebenso) | alle lesen, nur `status` ändern (nicht löschen) |
 

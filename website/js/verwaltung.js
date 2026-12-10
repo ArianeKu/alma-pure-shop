@@ -1,6 +1,8 @@
 // js/verwaltung.js
 // Skript der Seite verwaltung.html (nur für Admins):
-// Statistik, A/B-Test und Übersicht über Kundenkonten, Produkte und Bestellungen. Hier wird nur gelesen, nichts geändert.
+// Statistik, A/B-Test, Chat-Assistent (Kosten), Kontaktanfragen und Übersicht über Kundenkonten,
+// Produkte und Bestellungen. Hier wird nur gelesen. Einzige Ausnahme: der Status einer
+// Kontaktanfrage (neu/erledigt); mehr erlaubt die Datenbank dem Admin dort nicht.
 // Braucht vorher: vendor/supabase-js-2.119.0.js, supabase-config.js, konto.js
 //
 // Wer darf was sehen?
@@ -347,6 +349,222 @@ async function ladeAbTest(verbindung) {
 }
 
 
+// ---------- 2d. Chat-Assistent: Kosten und Nutzung (Tag 54, Teil C) ----------
+// Alle Zahlen rechnet die Datenbank (Funktion chat_auswerten, supabase/chat_auswertung.sql).
+// Hier wird nur geschrieben, immer mit textContent.
+
+// 0.0123 -> "0,0123 $" (kleine Beträge mit bis zu 4 Nachkommastellen)
+function alsDollar(wert) {
+  return Number(wert || 0).toLocaleString("de-DE", {
+    style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 4
+  });
+}
+
+// 12345 -> "12.345"
+function alsZahl(wert) {
+  return wert === null || wert === undefined ? "–" : Number(wert).toLocaleString("de-DE");
+}
+
+// "2026-12-10" -> "10.12.2026" (ohne Umrechnung der Zeitzone)
+function tagAlsText(tag) {
+  const teile = String(tag).split("-");
+  return teile.length === 3 ? teile[2] + "." + teile[1] + "." + teile[0] : String(tag);
+}
+
+// Was die Fehlercodes bedeuten (siehe datenmodell.md, chat_protokoll)
+const FEHLER_BEDEUTUNG = {
+  kein_schluessel: "Claude-Schlüssel fehlt in Supabase (Secrets)",
+  keine_produktdaten: "Datenbank lieferte keine Produktdaten, Claude nicht gefragt",
+  keine_faq: "Datenbank lieferte keine häufigen Fragen, Claude nicht gefragt",
+  abgelehnt: "Claude hat aus Sicherheitsgründen abgelehnt",
+  zeitueberschreitung: "Claude hat nicht rechtzeitig geantwortet",
+  claude_400: "Anfrage abgelehnt, z. B. Guthaben leer (Logs der Funktion ansehen)",
+  claude_401: "Claude-Schlüssel ungültig oder gesperrt",
+  claude_429: "Zu viele Anfragen an Claude",
+  claude_529: "Claude überlastet",
+  unbekannt: "Unbekannter Fehler (Logs der Funktion ansehen)"
+};
+
+// Zeile mit Zeilenkopf: "Antworten gesamt | 42"
+function fuegeKopfZeileAn(tabelle, name, wert) {
+  const zeile = document.createElement("tr");
+  const kopf = document.createElement("th");
+  kopf.scope = "row";
+  kopf.textContent = name;
+  const zelle = document.createElement("td");
+  zelle.className = "zahl";
+  zelle.textContent = wert;
+  zeile.appendChild(kopf);
+  zeile.appendChild(zelle);
+  tabelle.appendChild(zeile);
+}
+
+function zeigeChatAuswertung(c) {
+  const zeitraum = document.getElementById("chat-zeitraum");
+  if (c.gesamt.antworten === 0) {
+    zeitraum.textContent = "Noch keine Einträge im Chat-Protokoll.";
+    return;
+  }
+  zeitraum.textContent = "Protokoll seit " + alsDatum(c.von) + " · " +
+    anzahlText(c.gesamt.antworten, "Antwort", "Antworten") + " in " +
+    anzahlText(c.gesamt.gespraeche, "Gespräch", "Gesprächen") + " · Stand " +
+    new Date(c.stand).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
+
+  // Kennzahlen
+  document.getElementById("chat-kosten-monat").textContent = alsDollar(c.monat.kosten);
+  document.getElementById("chat-budget").textContent =
+    String(c.monat.budget_anteil).replace(".", ",") + " % vom Budget (" + alsDollar(c.budget_usd) + "), " +
+    anzahlText(c.monat.antworten, "Antwort", "Antworten") + ".";
+  document.getElementById("chat-hochrechnung").textContent = alsDollar(c.monat.hochrechnung);
+  document.getElementById("chat-hochrechnung-text").textContent =
+    c.monat.hochrechnung > c.budget_usd
+      ? "Achtung: Geht es so weiter, wird das Budget in diesem Monat überschritten."
+      : "Geht es so weiter wie bisher, bleibt der Monat im Budget.";
+  document.getElementById("chat-kosten-heute").textContent = alsDollar(c.heute.kosten);
+  document.getElementById("chat-heute-text").textContent =
+    anzahlText(c.heute.antworten, "Antwort", "Antworten") + " heute (UTC), " +
+    alsZahl(c.heute.tokens_ein) + " Tokens ein, " + alsZahl(c.heute.tokens_aus) + " aus.";
+  document.getElementById("chat-fehlerquote").textContent = alsProzent(c.gesamt.fehler_quote);
+  document.getElementById("chat-fehler-text").textContent =
+    c.gesamt.fehler + " von " + c.gesamt.antworten + " Anfragen mit Fehler, " +
+    c.gesamt.abgeschnitten + " Antworten abgeschnitten (Grenze 400 Tokens).";
+
+  // Tokens und Durchschnitt
+  const gesamt = document.getElementById("chat-gesamt-liste");
+  fuegeKopfZeileAn(gesamt, "Kosten gesamt", alsDollar(c.gesamt.kosten));
+  fuegeKopfZeileAn(gesamt, "Tokens Eingabe gesamt", alsZahl(c.gesamt.tokens_ein));
+  fuegeKopfZeileAn(gesamt, "Tokens Ausgabe gesamt", alsZahl(c.gesamt.tokens_aus));
+  fuegeKopfZeileAn(gesamt, "Ø Tokens Eingabe je Antwort", alsZahl(c.gesamt.schnitt_tokens_ein));
+  fuegeKopfZeileAn(gesamt, "Ø Tokens Ausgabe je Antwort", alsZahl(c.gesamt.schnitt_tokens_aus));
+  fuegeKopfZeileAn(gesamt, "Ø Kosten je Antwort", alsDollar(c.gesamt.kosten_je_antwort));
+  fuegeKopfZeileAn(gesamt, "Ø Kosten je Gespräch", alsDollar(c.gesamt.kosten_je_gespraech));
+  fuegeKopfZeileAn(gesamt, "Ø Antwortzeit",
+    c.gesamt.schnitt_antwortzeit_ms === null ? "–"
+      : (c.gesamt.schnitt_antwortzeit_ms / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Sekunden");
+
+  // Die letzten 14 Tage
+  const tage = document.getElementById("chat-tage-liste");
+  c.je_tag.forEach(function (t) {
+    fuegeZeileAn(tage, [tagAlsText(t.tag), String(t.antworten), alsDollar(t.kosten), String(t.fehler)], [1, 2, 3]);
+  });
+
+  // Je Anweisung und Modell
+  const versionen = document.getElementById("chat-version-liste");
+  c.je_version.forEach(function (v) {
+    fuegeZeileAn(versionen, [String(v.version), v.modell, String(v.antworten), alsDollar(v.kosten),
+      alsZahl(v.schnitt_tokens_ein), alsZahl(v.schnitt_tokens_aus)], [0, 2, 3, 4, 5]);
+  });
+
+  // Fehler nach Ursache
+  const fehler = document.getElementById("chat-fehlercodes-liste");
+  if (c.fehlercodes.length === 0) {
+    zeigeLeer(fehler, 3, "Keine Fehler.");
+  } else {
+    c.fehlercodes.forEach(function (f) {
+      fuegeZeileAn(fehler, [f.code, FEHLER_BEDEUTUNG[f.code] || "–", String(f.anzahl)], [2]);
+    });
+  }
+
+  // Die 5 teuersten Gespräche
+  const teuer = document.getElementById("chat-teuer-liste");
+  c.teuerste_gespraeche.forEach(function (g) {
+    fuegeZeileAn(teuer, [g.kurz + " …", alsDatum(g.beginn), String(g.antworten), alsDollar(g.kosten)], [2, 3]);
+  });
+
+  // Seiten und Geräte
+  const wo = document.getElementById("chat-wo-liste");
+  c.seiten.forEach(function (s) { fuegeZeileAn(wo, [s.seite, String(s.antworten)], [1]); });
+  c.geraete.forEach(function (g) {
+    fuegeZeileAn(wo, [g.geraet === "handy" ? "Gerät: Handy" : g.geraet === "desktop" ? "Gerät: Computer" : "Gerät: unbekannt",
+      String(g.antworten)], [1]);
+  });
+
+  document.getElementById("chat-inhalt").hidden = false;
+}
+
+async function ladeChatAuswertung(verbindung) {
+  try {
+    const antwort = await verbindung.rpc("chat_auswerten");
+    if (antwort.error) throw antwort.error;
+    zeigeChatAuswertung(antwort.data);
+  } catch (fehler) {
+    console.warn("Chat-Auswertung konnte nicht geladen werden:", fehler);
+    document.getElementById("chat-zeitraum").textContent = "";
+    document.getElementById("chat-fehler").textContent =
+      "Die Zahlen zum Chat-Assistenten konnten gerade nicht geladen werden. Bitte versuche es später noch einmal.";
+  }
+}
+
+
+// ---------- 2e. Kontaktanfragen (Tag 54, Teil B/C) ----------
+// Liest die Tabelle kontaktanfragen direkt (RLS: nur der Admin sieht etwas).
+// Ändern darf der Admin nur den Status (Spaltenrecht in supabase/kontaktanfragen.sql).
+
+function zeigeAnfragen(verbindung, anfragen) {
+  const tabelle = document.getElementById("anfragen-liste");
+  tabelle.textContent = "";
+  const offen = anfragen.filter(function (a) { return a.status === "neu"; }).length;
+  document.getElementById("anfragen-anzahl").textContent =
+    anzahlText(anfragen.length, "Anfrage", "Anfragen") + ", davon " + offen + " offen.";
+
+  if (anfragen.length === 0) {
+    zeigeLeer(tabelle, 6, "Noch keine Kontaktanfragen.");
+    return;
+  }
+
+  anfragen.forEach(function (a) {
+    const zeile = fuegeZeileAn(tabelle, [
+      new Date(a.erstellt_am).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }),
+      a.name || "–",
+      a.email,
+      a.anliegen,
+      a.status === "neu" ? "offen" : "erledigt"
+    ]);
+    if (a.status === "erledigt") zeile.className = "inaktiv";
+
+    // Knopf: Status umschalten
+    const zelle = document.createElement("td");
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.className = "button hell anfrage-knopf";
+    knopf.textContent = a.status === "neu" ? "Als erledigt markieren" : "Wieder öffnen";
+    knopf.addEventListener("click", async function () {
+      knopf.disabled = true;
+      const neuerStatus = a.status === "neu" ? "erledigt" : "neu";
+      const antwort = await verbindung.from("kontaktanfragen")
+        .update({ status: neuerStatus }).eq("id", a.id).select("id");
+      if (antwort.error || !antwort.data || antwort.data.length !== 1) {
+        console.warn("Status konnte nicht geändert werden:", antwort.error);
+        document.getElementById("anfragen-fehler").textContent =
+          "Der Status konnte gerade nicht geändert werden. Bitte versuche es später noch einmal.";
+        knopf.disabled = false;
+        return;
+      }
+      document.getElementById("anfragen-fehler").textContent = "";
+      ladeAnfragen(verbindung);
+    });
+    zelle.appendChild(knopf);
+    zeile.appendChild(zelle);
+  });
+}
+
+async function ladeAnfragen(verbindung) {
+  try {
+    const antwort = await verbindung.from("kontaktanfragen")
+      .select("id, erstellt_am, name, email, anliegen, status")
+      .order("status", { ascending: false })            // "neu" vor "erledigt"
+      .order("erstellt_am", { ascending: false });
+    if (antwort.error) throw antwort.error;
+    zeigeAnfragen(verbindung, antwort.data);
+  } catch (fehler) {
+    console.warn("Kontaktanfragen konnten nicht geladen werden:", fehler);
+    document.getElementById("anfragen-anzahl").textContent = "";
+    document.getElementById("anfragen-fehler").textContent =
+      "Die Kontaktanfragen konnten gerade nicht geladen werden. Bitte versuche es später noch einmal.";
+  }
+}
+
+
 // ---------- 3. Kein Zugriff ----------
 function zeigeKeinZugriff() {
   verwaltungLaden.hidden = true;
@@ -385,6 +603,8 @@ async function ladeVerwaltung() {
   // Statistik und A/B-Test starten sofort und laufen nebenher (eigene Fehlermeldungen, siehe 2b und 2c)
   ladeStatistik(verbindung);
   ladeAbTest(verbindung);
+  ladeChatAuswertung(verbindung);
+  ladeAnfragen(verbindung);
 
   // Alle drei Übersichten gleichzeitig laden (schneller als nacheinander)
   const antworten = await Promise.all([
