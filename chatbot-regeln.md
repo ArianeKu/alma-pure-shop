@@ -431,3 +431,41 @@ Jeder Vorschlag kostet etwa so viel wie eine Chat-Antwort. V4 und V5 kosten nich
 | 1 | 10.12.2026 | erste Fassung | – |
 | 2 | 10.12.2026 | Unter WISSEN: Bei unklarem Anliegen trotzdem an die Person schreiben und um eine genauere Beschreibung bitten, nie an das Team. In `index.ts`: `befehlsformAusschreiben` macht aus „schau dir/mal/gern/doch“ „schaue …“ (gilt auch für den Chat) | V1 (Nachricht ans Team), V3 („schau dir … an“) |
 
+---
+
+## 6. Kosten-Monitoring
+
+Wo die Zahlen stehen: Karte „Chat-Assistent: Kosten und Nutzung“ in `verwaltung.html`
+(Funktion `chat_auswerten`). Gegenprobe im SQL Editor: `supabase/test_chat_kosten.sql` (liest nur).
+Verbindlich ist die Abrechnung in der Claude Console.
+
+### Prüfung vom 10.12.2026
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechenbeispiel (neueste Antwort) | 5.821 × 0,10 $ + 193 × 0,50 $ je Mio. = 0,000679 $, gespeichert 0,000679 $: ok |
+| Alle Zeilen nachgerechnet | 59 Zeilen mit Tokens, 0 Abweichungen: ok |
+| Summe | 0,0331 $ aus 59 Zeilen (55 Chat, 4 Vorschläge); passt zur Verwaltung (Chat 0,0303 $ + Vorschläge) |
+| Tokens gesamt | 292.390 ein, 7.662 aus |
+| Größte Eingabe | 7.897 Tokens, weit unter der Preisstufe von 100.000: ok |
+| Maskierung | 0 E-Mail-Adressen im Klartext, 2 Fragen mit Platzhalter [E-Mail] (auch Testfrage 9 vom 09.12.): ok |
+| Antwortvorschläge ohne Texte | 0 mit Text: ok |
+| Anfragen < 5 Minuten nach der vorherigen | 47 von 58 (81 %), fast nur Testläufe |
+
+Einordnung: Zwei Tage mit über 50 Testfragen kosteten zusammen rund 3,3 Cent. Hochrechnung
+für Dezember laut Verwaltung: unter 0,10 $ bei einem Budget von 5 $.
+
+### Entscheidung Prompt Caching (10.12.2026): vorerst nicht
+
+Jede Frage schickt rund 7.900 Tokens mit, die bei allen Fragen gleich sind (Anweisung,
+PRODUKTDATEN, HÄUFIGE FRAGEN). Claude Haiku 5.5 könnte sie zwischenspeichern (ab 512 Tokens
+möglich): Speichern kostet 1,25-mal so viel, jedes Lesen innerhalb von 5 Minuten nur 0,1-mal.
+
+- **Gegen jetzt:** Die 81 % kurz hintereinander stammen aus unseren Testläufen. Echte Besucher
+  eines kleinen Shops fragen seltener; liegen mehr als 5 Minuten dazwischen, kostet Caching
+  25 % **mehr**. Jede Änderung an Anweisung, Produkten oder FAQ macht den Speicher ungültig.
+  Selbst im besten Fall hätte es in zwei Tagen rund 1,5 Cent gespart.
+- **Aufwand:** im Code klein, aber für richtige Kosten bräuchte `chat_protokoll` zwei neue
+  Spalten (gespeicherte und gelesene Tokens), also eine Änderung am Datenmodell.
+- **Neu entscheiden,** wenn die Verwaltung im echten Betrieb mehr als 100 Antworten am Tag zeigt
+  oder die Hochrechnung über 1 $ im Monat steigt.

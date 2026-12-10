@@ -41,6 +41,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 20 | [Sicherheitsregeln für Claude Code](20_sicherheitsregeln_claude_code.md) | `.claude/settings.json`, deny / ask / allow, Gegenprobe |
 | 21 | [Anrede: von „Sie“ zu „du“](21_anrede_du.md) | Recherche bei ähnlichen Marken, Regeln für „du“, Umstellung in neun Schritten, Banner Version 3, Meldungen der Datenbank |
 | 22 | [Der Chat-Assistent mit KI (Tag 53)](22_chatbot.md) | Schlüssel nur in Supabase, Funktion `chat`, Systemanweisung, Kostenbremse, Protokoll mit Maskierung, Einrichten in vier Schritten, Tests, „Anweisung ist keine Garantie“ |
+| 23 | [Den Chatbot schärfen (Tag 54)](23_chatbot_schaerfen.md) | Wissen aus der Datenbank, Tabelle `faq`, Kontaktformular im Chat (feste Antwortform), Kosten und Anfragen in der Verwaltung, Konzept weiterer Funktionen, Antwortvorschlag, Kosten-Monitoring |
 
 ## Ablauf auf einen Blick
 
@@ -86,6 +87,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 09.12.2026 | Anrede auf „du“ umgestellt: ganzer Shop, Einwilligungsbanner (Version 3), Meldungen der Datenbank |
 | 09.12.2026 | Chat-Assistent mit KI: Funktion `chat`, Chat-Protokoll, Chatfenster, Anweisung Version 3, Tests |
 | 09.12.2026 | Chatfenster größer; Chat-Assistent veröffentlicht und im Live-Shop getestet |
+| 10.12.2026 | Chatbot geschärft: Wissen aus der Datenbank (Anweisung Version 7), Kontaktformular im Chat, Kosten und Anfragen in der Verwaltung, Antwortvorschlag, Kosten-Monitoring |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

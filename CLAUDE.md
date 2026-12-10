@@ -91,7 +91,9 @@
     (Teil 9c), Neuladen des Schema-Caches (Teil 9d); seed.sql = Produktdaten aus js/produkte.js;
     beide dürfen mehrfach laufen, bei Änderungen an datenmodell.md nachziehen;
     test_bestellung.sql, test_ereignisse.sql, test_statistik.sql, test_ab_test.sql = Tests im
-    SQL Editor, nehmen am Ende alles zurück; chat_protokoll.sql = Tabelle chat_protokoll mit
+    SQL Editor, nehmen am Ende alles zurück;
+    test_chat_kosten.sql = Kosten des Chat-Assistenten nachrechnen und Maskierung prüfen
+    (liest nur; Ergebnis in chatbot-regeln.md Abschnitt 6); chat_protokoll.sql = Tabelle chat_protokoll mit
     RLS ohne Rechte für Besucher und Lösch-Job, darf mehrfach laufen;
     faq.sql = Tabelle faq (häufige Fragen als Wissen für den Chat, Besucher lesen nur aktive
     Zeilen, Pflege nur im Dashboard), darf mehrfach laufen;

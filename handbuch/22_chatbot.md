@@ -1,6 +1,6 @@
 # 22. Der Chat-Assistent mit KI (Tag 53)
 
-[← Anrede „du“](21_anrede_du.md) · [Übersicht](README.md)
+[← Anrede „du“](21_anrede_du.md) · [Übersicht](README.md) · [Den Chatbot schärfen →](23_chatbot_schaerfen.md)
 
 ## Die Idee
 
@@ -212,4 +212,4 @@ anderen Port, lehnt die Funktion ab, und das Chatfenster meldet „nicht erreich
 6. Wozu speichert das Protokoll die Version der Anweisung?
 7. Warum kam „nicht gefunden“, obwohl die Funktion in Supabase angelegt war?
 
-[← Anrede „du“](21_anrede_du.md) · [Übersicht](README.md)
+[← Anrede „du“](21_anrede_du.md) · [Übersicht](README.md) · [Den Chatbot schärfen →](23_chatbot_schaerfen.md)
