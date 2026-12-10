@@ -19,6 +19,7 @@ Stand: 09.12.2026 (neu: Tabelle `chat_protokoll` für den Chat-Assistenten, abge
 | `ereignisse` | **neu (04.12.2026):** Statistik-Ereignisse, pseudonym (ohne Namen, Konto oder Bestellnummer), nur nach Einwilligung, 30 Tage aufbewahrt | `id` (automatisch fortlaufend) |
 | `chat_protokoll` | **neu (09.12.2026), abgestimmt:** eine Zeile je Antwort des Chat-Assistenten: Tokens, Kosten, Status, Antwortzeit; Texte maskiert und nach 30 Tagen geleert | `id` (automatisch fortlaufend) |
 | `faq` | **neu (10.12.2026), abgestimmt:** häufige Fragen und Antworten (Versand, Rückgabe, Konto …) als Wissen für den Chat-Assistenten | `id` (automatisch fortlaufend) |
+| `kontaktanfragen` | **neu (10.12.2026), abgestimmt:** Anfragen aus dem Kontaktformular im Chatfenster (E-Mail, Anliegen, Status), nur für den Admin lesbar, nach 90 Tagen gelöscht | `id` (automatisch fortlaufend) |
 
 **Namensregel:** Tabellen und Spalten klein, ohne Umlaute und Leerzeichen, Wörter mit Unterstrich.
 
@@ -339,6 +340,46 @@ eine Änderung hier; die Anweisung bleibt gleich.
   offene Frage 15). Ändert sich eine Antwort, beide Stellen anpassen; das kommt als Regel in
   CLAUDE.md.
 
+### kontaktanfragen (neu 10.12.2026, abgestimmt)
+
+Anfragen aus dem **Kontaktformular im Chatfenster** (Tag 54, Teil B). Der Chat-Assistent bietet
+das Formular an, wenn jemand einen Menschen sprechen möchte, sich beschwert, eine Frage zu einer
+Bestellung hat oder der Bot nicht weiterweiß. Die Seite `kontakt.html` bleibt Demo und speichert
+weiter nichts.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**; automatisch fortlaufend | 1 |
+| `erstellt_am` | timestamptz | Pflichtfeld; Standard: jetzt; setzt nur die Datenbank | 10.12.2026, 16:05 Uhr |
+| `gespraech_id` | text | Pflichtfeld; Gesprächsnummer des Chatfensters, gleiches Format wie in `chat_protokoll` (36 Zeichen); **kein** Fremdschlüssel (dort ist sie nicht eindeutig) | 6f1c2b3a-…-e2a9 |
+| `name` | text | **freiwillig**; höchstens 100 Zeichen | Erika Muster |
+| `email` | text | Pflichtfeld; höchstens 254 Zeichen; einfache Formprüfung (etwas@etwas.etwas) | erika@example.com |
+| `anliegen` | text | Pflichtfeld; 1 bis 1000 Zeichen; **nicht maskiert** (ein Mensch soll antworten können) | Meine Creme kam beschädigt an. |
+| `status` | text | Pflichtfeld; nur `neu` oder `erledigt`; Standard `neu` | neu |
+| `antwort_text` | text | darf leer sein; höchstens 3000 Zeichen; die verschickte Antwort (erst Bonus 3, E-Mail) | Danke für deine Nachricht … |
+| `beantwortet_am` | timestamptz | darf leer sein; wann die Antwort verschickt wurde (Bonus 3); nur zusammen mit `antwort_text` | 11.12.2026, 09:30 Uhr |
+
+- **Eintragen nur über die Funktion `chat`** (neue Art von Anfrage `art: "anfrage"`), mit dem
+  Server-Schlüssel. Besucher und Kunden haben auf die Tabelle **keinerlei** Rechte, auch nicht
+  eintragen. Claude wird beim Absenden nicht gefragt (kostet nichts).
+- **Die Funktion prüft:** Herkunft (CORS wie beim Chat), Pflichtfelder, Längen, E-Mail-Form.
+  **Grenzen gegen Missbrauch:** höchstens **3 Anfragen je Gespräch** und **50 Anfragen pro Tag**
+  (UTC) insgesamt; darüber Antwort 429 „Bitte versuche es später noch einmal“.
+- **Bewusst nicht gespeichert:** IP-Adresse, Konto-ID, Gesprächsverlauf. Wer angemeldet ist,
+  wird nicht mit dem Konto verknüpft (Datenminimierung). Der Admin sieht nur, was im Formular
+  steht.
+- **Zu Claude geht das Anliegen nie**, außer beim Antwortvorschlag (Bonus 2); dann vorher
+  maskiert wie im Chat (E-Mail, Telefon, IBAN durch Platzhalter).
+- **Lesen und Status ändern:** nur der Admin über `verwaltung.html` (Karte „Kontaktanfragen“),
+  Prüfung über `ist_admin()`. Ändern **spaltengenau** nur `status`. `antwort_text` und
+  `beantwortet_am` schreibt später nur die Funktion (Bonus 3). Löschen über die Website: niemand.
+- **Löschfrist:** Datenbank-Job mit `pg_cron`, stündlich: Zeilen älter als **90 Tage** werden
+  gelöscht (Demo-Shop; in einem echten Shop mit der Datenschutzerklärung abstimmen).
+- **Hinweis im Formular** (kein Häkchen nötig, weil die Daten nur zur Beantwortung der Anfrage
+  dienen): Zweck, 90 Tage, Link zu `datenschutz.html`, „Demo-Shop: bitte nur erfundene Daten“.
+  Kurzer Absatz in `datenschutz.html`.
+- Neue Datei `supabase/kontaktanfragen.sql` (darf mehrfach laufen, mit Prüfabfrage).
+
 ## Bewusste Ausnahmen (Denormalisierung)
 
 Was sich ändern darf, steht einmal. Was **zum Zeitpunkt des Kaufs** galt, wird in der Bestellung festgehalten, wie auf einem Beleg:
@@ -493,6 +534,7 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | Funktion `statistik_auswerten` (neu) | – | – (wird abgelehnt) | aufrufen |
 | `chat_protokoll` (neu) | – | – | – (nur im Supabase-Dashboard lesbar; schreiben nur die Funktion `chat`) |
 | `faq` (neu) | aktive lesen | aktive lesen | aktive lesen (pflegen nur im Supabase-Dashboard) |
+| `kontaktanfragen` (neu) | – (eintragen nur über die Funktion `chat`) | – (ebenso) | alle lesen, nur `status` ändern (nicht löschen) |
 
 - **RLS** (Row Level Security, Zeilen-Schutz) ist auf allen Tabellen eingeschaltet: Ohne passende Regel sieht niemand eine Zeile.
 - Die Rechte werden **ausdrücklich** mit `grant` vergeben, vorher nimmt `revoke` alle Standardrechte weg. Das Ändern im Profil ist **spaltengenau** erlaubt (nur `vorname`, `nachname`, `strasse`, `hausnummer`, `plz`, `ort`).
@@ -625,6 +667,9 @@ Alle Einträge des Besuchs tragen dieselbe Fassung (`b`): Der Besuch hat die Pro
        (Überweisung) wählen. Im Demo-Shop wird nichts bezahlt.“ Danach kann auch die Bezahl-Zeile
        aus der Systemanweisung raus.
     c) Pflege **nur im Supabase-Dashboard**, kein Schreibrecht für die Website.
+16. ~~**Kontaktanfragen:** Neue Tabelle `kontaktanfragen`?~~ **Erledigt 10.12.2026:**
+    Tabelle freigegeben. Löschfrist **90 Tage**, Name **freiwillig**, Grenzen **3 je
+    Gespräch** und **50 pro Tag**.
 
 ### Erledigt (03.12.2026)
 

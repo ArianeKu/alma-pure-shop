@@ -97,8 +97,17 @@
         <p><strong>Wohin gehen deine Fragen?</strong> Deine Frage und die letzten Nachrichten des Gesprächs gehen über eine Funktion bei unserem Datenbank-Anbieter Supabase (Irland, EU) an die Schnittstelle von Anthropic (USA), die daraus die Antwort berechnet. E-Mail-Adressen, Telefonnummern und IBANs ersetzen wir vorher durch Platzhalter. Anthropic verwendet diese Daten nach eigenen Angaben nicht zum Training und löscht sie in der Regel nach 30 Tagen.</p>
         <p><strong>Was speichern wir?</strong> Je Antwort: eine Zufallsnummer für das Gespräch, die Nummer der Frage, die Seite, ob du am Handy oder Computer chattest, Zeitpunkt, Antwortzeit, Anzahl der verarbeiteten Textbausteine (Tokens), Kosten und ob ein Fehler auftrat. Dazu deine Frage und die Antwort, beide mit Platzhaltern statt E-Mail, Telefon und IBAN. <strong>Nicht gespeichert</strong> werden deine IP-Adresse und dein Kundenkonto. Einsehen kann das Protokoll nur der Betreiber.</p>
         <p><strong>Wie lange?</strong> Fragen und Antworten löschen wir nach 30 Tagen automatisch. Die Zahlen ohne Text (z.&nbsp;B. Kosten und Antwortzeit) bleiben 12 Monate, danach wird auch der Rest gelöscht. In deinem Browser speichert der Chat nichts: Nach dem Neuladen der Seite beginnt ein neues Gespräch.</p>
-        <p><strong>Bitte gib keine persönlichen Daten ein</strong>, also keinen Namen, keine Adresse und keine Bestellnummer. Für Fragen zu einer Bestellung nutze bitte das <a href="kontakt.html">Kontaktformular</a>.</p>
+        <p><strong>Bitte gib keine persönlichen Daten ein</strong>, also keinen Namen, keine Adresse und keine Bestellnummer. Für Fragen zu einer Bestellung bietet dir der Chat ein eigenes Formular an (siehe unten).</p>
         <p>[In einem echten Shop zu ergänzen: Rechtsgrundlage, Übermittlung in die USA und Vertrag mit Anthropic. Wird fachkundig geprüft.]</p>
+
+        <!-- KONTAKTANFRAGEN: muss zu js/chat.js, supabase/functions/chat/index.ts und
+             supabase/kontaktanfragen.sql passen. Ausführlicher Abschnitt folgt (Tag 55). -->
+        <h2 id="kontaktanfragen-titel">Kontaktanfragen im Chat</h2>
+        <p><strong>Was ist das?</strong> Möchtest du mit einem Menschen sprechen, hast du eine Reklamation oder eine Frage zu einer Bestellung, zeigt der Chat ein kurzes Formular. Das Formular sendest nur du selbst ab.</p>
+        <p><strong>Was speichern wir?</strong> Deinen Namen (freiwillig), deine E-Mail-Adresse, dein Anliegen, den Zeitpunkt und die Zufallsnummer des Gesprächs. Wir brauchen diese Angaben nur, um dir zu antworten. <strong>Nicht gespeichert</strong> werden deine IP-Adresse, dein Kundenkonto und der Gesprächsverlauf. Dein Anliegen geht nicht an die KI. Lesen kann die Anfragen nur der Betreiber.</p>
+        <p><strong>Wie lange?</strong> Wir löschen jede Anfrage nach 90 Tagen automatisch.</p>
+        <p><strong>Demo-Shop:</strong> Bitte gib nur erfundene Daten ein.</p>
+        <p>[In einem echten Shop zu ergänzen: Rechtsgrundlage und Ansprechpartner. Wird fachkundig geprüft.]</p>
 
         <h2 id="speicher-titel">Was dein Browser speichert</h2>
         <p>Dieser Shop setzt <strong>keine Cookies</strong>. Er nutzt nur den Speicher deines Browsers:</p>

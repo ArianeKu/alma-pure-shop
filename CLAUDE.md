@@ -56,7 +56,9 @@
   - Chat-Assistent: js/chat.js (Knopf "Fragen? KI-Chat" unten rechts und Chatfenster; auf allen
     Shop-Seiten außer verwaltung.html und 404.html; schickt Fragen an die Supabase-Funktion
     "chat", Adresse aus SUPABASE_URL; Verlauf nur im Arbeitsspeicher, nichts im Browser-Speicher;
-    ausgeblendet, solange der Einwilligungsbanner offen ist; CSS in Abschnitt 27 von style.css)
+    ausgeblendet, solange der Einwilligungsbanner offen ist; CSS in Abschnitt 27 von style.css;
+    zeigt bei aktion "kontaktformular" ein Formular im Chat, das als art "anfrage" an dieselbe
+    Funktion geht und in der Tabelle kontaktanfragen landet)
   - Skript-Reihenfolge auf jeder Seite: supabase-js und js/supabase-config.js laden auf allen
     Seiten; danach js/einwilligung.js, js/konto.js, js/tracking.js direkt hintereinander,
     dann das Seitenskript (z. B. js/warenkorbseite.js), dann js/chat.js, js/app.js immer zuletzt.
@@ -88,6 +90,9 @@
     RLS ohne Rechte für Besucher und Lösch-Job, darf mehrfach laufen;
     faq.sql = Tabelle faq (häufige Fragen als Wissen für den Chat, Besucher lesen nur aktive
     Zeilen, Pflege nur im Dashboard), darf mehrfach laufen;
+    kontaktanfragen.sql = Tabelle kontaktanfragen (Formular im Chat: Name freiwillig, E-Mail,
+    Anliegen, Status; Besucher dürfen nichts, eintragen nur die Funktion chat, Admin liest und
+    ändert nur status; Lösch-Job nach 90 Tagen), darf mehrfach laufen;
     functions/chat/index.ts = Edge Function "chat" für den Chat-Assistenten, wird im
     Supabase-Dashboard eingefügt und deployt),
     chatbot-regeln.md (Original der Systemanweisung mit Versionsnummer, Kundenfragen,
@@ -145,7 +150,10 @@
     produkt_inhaltsstoffe und faq (nur aktive Zeilen) und hängt sie an die Anweisung an.
     Preise, Versand, Rückgabe und Bezahlung stehen NICHT mehr in der Anweisung. Ohne diese
     Daten wird Claude nicht gefragt. Der Server-Schlüssel dient nur dem Protokoll.
-  - Weiterleitung (Bestellungen, Reklamationen, Mensch gewünscht) ans Kontaktformular.
+  - Weiterleitung (Bestellungen, Reklamationen, Mensch gewünscht): Formular im Chat (seit
+    Version 7). Claude antwortet als JSON {antwort, aktion} (Structured Outputs); zusätzlich
+    zeigt der Code das Formular bei Wörtern wie "Mensch" oder "Reklamation" (WUNSCH_NACH_MENSCH).
+    Anfragen: höchstens 3 je Gespräch und 50 pro Tag, Claude wird dabei nicht gefragt.
   - Kostenbremse: höchstens 500 Zeichen je Frage (Fenster und Funktion), die letzten
     10 Nachrichten, 400 Tokens je Antwort, höchstens 1000 Antworten pro Tag.
   - Erlaubte Herkunft (CORS): https://arianeku.github.io (nur bis .io), http://localhost:8010,

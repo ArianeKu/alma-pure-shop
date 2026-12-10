@@ -12,6 +12,10 @@
 //   - Antworten werden nur mit textContent angezeigt, nie als HTML.
 //   - Der Verlauf liegt nur im Arbeitsspeicher: Nach dem Neuladen oder auf
 //     einer anderen Seite beginnt ein neues Gespräch. Nichts im Browser-Speicher.
+//   - Kontaktformular im Chat (Tag 54, Teil B): Antwortet die Funktion mit
+//     aktion "kontaktformular", erscheint unter der Antwort ein kleines Formular
+//     (Name freiwillig, E-Mail, Anliegen). Es geht als { art: "anfrage" } an
+//     dieselbe Funktion, die es in der Tabelle kontaktanfragen speichert.
 //
 // Regeln des Chatbots: chatbot-regeln.md. Funktion: supabase/functions/chat/index.ts
 
@@ -22,6 +26,9 @@
   const CHAT_ADRESSE = SUPABASE_URL + "/functions/v1/chat";
   const MAX_ZEICHEN = 500;       // gleiche Grenze wie in der Funktion
   const MAX_NACHRICHTEN = 10;    // nur die letzten 10 Nachrichten gehen mit
+  const MAX_ZEICHEN_ANLIEGEN = 1000;   // gleiche Grenzen wie Funktion und Tabelle
+  const MAX_ZEICHEN_NAME = 100;
+  const EMAIL_MUSTER = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const BEGRUESSUNG = "Schön, dass du da bist. Ich bin der KI-Assistent von Alma Pure " +
     "und helfe dir gern bei Fragen zu unserer Pflege, zum Versand, zur Rückgabe und zur Bezahlung.";
@@ -204,6 +211,7 @@
 
     let antwortText = "";
     let istFehler = false;
+    let formularZeigen = false;
     try {
       const antwort = await fetch(CHAT_ADRESSE, {
         method: "POST",
@@ -222,6 +230,7 @@
         // Nur erfolgreiche Fragen und Antworten kommen in den Verlauf
         verlauf.push({ rolle: "user", text: text });
         verlauf.push({ rolle: "assistant", text: antwortText });
+        formularZeigen = daten.aktion === "kontaktformular";
       } else {
         istFehler = true;
         antwortText = typeof daten.fehler === "string" ? daten.fehler
@@ -237,6 +246,147 @@
     nachrichtZeigen("assistant", antwortText, istFehler ? "chat-fehler" : "");
     wartet = false;
     sendenKnopf.disabled = false;
-    eingabe.focus();
+    if (formularZeigen) {
+      anfrageFormularZeigen(text);
+    } else {
+      eingabe.focus();
+    }
+  }
+
+  // ---------- Kontaktformular im Chat (Teil B) ----------
+  // Wird nur mit createElement und textContent gebaut, nie mit HTML-Text.
+  let offenesAnfrageFormular = null;   // höchstens ein Formular gleichzeitig
+  let anfrageZaehler = 0;              // für eindeutige ids der Felder
+
+  // Ein Feld mit sichtbarer Beschriftung bauen
+  function anfrageFeld(art, beschriftung, id) {
+    const feld = element("div", "chat-anfrage-feld");
+    const lbl = element("label", "chat-anfrage-label", beschriftung);
+    lbl.htmlFor = id;
+    const eingabeFeld = document.createElement(art === "textarea" ? "textarea" : "input");
+    eingabeFeld.id = id;
+    eingabeFeld.className = "chat-anfrage-eingabe";
+    if (art !== "textarea") eingabeFeld.type = art;
+    feld.appendChild(lbl);
+    feld.appendChild(eingabeFeld);
+    return { feld: feld, eingabe: eingabeFeld };
+  }
+
+  function anfrageFormularZeigen(letzteFrage) {
+    // Ist schon eines offen, nicht ein zweites dazu
+    if (offenesAnfrageFormular) {
+      offenesAnfrageFormular.querySelector("input").focus();
+      return;
+    }
+    anfrageZaehler += 1;
+    const nr = anfrageZaehler;
+
+    const form = element("form", "chat-anfrage");
+    form.noValidate = true;
+    form.setAttribute("aria-labelledby", "chat-anfrage-titel-" + nr);
+    const ueberschrift = element("p", "chat-anfrage-titel", "Nachricht an das Alma-Pure-Team");
+    ueberschrift.id = "chat-anfrage-titel-" + nr;
+
+    // Hinweis: Zweck, Speicherdauer, Demo, Link zum Datenschutz
+    const info = element("p", "chat-anfrage-hinweis");
+    info.appendChild(document.createTextNode(
+      "Wir speichern Name (freiwillig), E-Mail und Anliegen nur, um dir zu antworten, " +
+      "und löschen sie nach 90 Tagen. Demo-Shop: Bitte gib nur erfundene Daten ein. "));
+    const infoLink = element("a", null, "Mehr im Datenschutz");
+    infoLink.href = "datenschutz.html#kontaktanfragen-titel";
+    info.appendChild(infoLink);
+    info.appendChild(document.createTextNode("."));
+
+    const name = anfrageFeld("text", "Name (freiwillig)", "chat-anfrage-name-" + nr);
+    name.eingabe.maxLength = MAX_ZEICHEN_NAME;
+    name.eingabe.autocomplete = "name";
+    const email = anfrageFeld("email", "E-Mail", "chat-anfrage-email-" + nr);
+    email.eingabe.maxLength = 254;
+    email.eingabe.autocomplete = "email";
+    email.eingabe.required = true;
+    const anliegen = anfrageFeld("textarea", "Dein Anliegen", "chat-anfrage-anliegen-" + nr);
+    anliegen.eingabe.maxLength = MAX_ZEICHEN_ANLIEGEN;
+    anliegen.eingabe.rows = 3;
+    anliegen.eingabe.required = true;
+    anliegen.eingabe.value = letzteFrage.slice(0, MAX_ZEICHEN_ANLIEGEN);   // zum Anpassen vorausgefüllt
+
+    const status = element("p", "chat-anfrage-status");
+    status.setAttribute("role", "status");
+
+    const knoepfe = element("div", "chat-anfrage-knoepfe");
+    const abbrechen = element("button", "chat-anfrage-abbrechen", "Abbrechen");
+    abbrechen.type = "button";
+    const absenden = element("button", "chat-senden", "Anfrage senden");
+    absenden.type = "submit";
+    knoepfe.appendChild(abbrechen);
+    knoepfe.appendChild(absenden);
+
+    form.appendChild(ueberschrift);
+    form.appendChild(info);
+    form.appendChild(name.feld);
+    form.appendChild(email.feld);
+    form.appendChild(anliegen.feld);
+    form.appendChild(status);
+    form.appendChild(knoepfe);
+    verlaufBereich.appendChild(form);
+    verlaufBereich.scrollTop = verlaufBereich.scrollHeight;
+    offenesAnfrageFormular = form;
+    name.eingabe.focus();
+
+    function formularSchliessen() {
+      form.remove();
+      offenesAnfrageFormular = null;
+      eingabe.focus();
+    }
+    abbrechen.addEventListener("click", formularSchliessen);
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const nameWert = name.eingabe.value.trim();
+      const emailWert = email.eingabe.value.trim();
+      const anliegenWert = anliegen.eingabe.value.trim();
+
+      // Vorab prüfen (die Funktion prüft noch einmal)
+      if (!EMAIL_MUSTER.test(emailWert)) {
+        status.textContent = "Bitte gib eine gültige E-Mail-Adresse an, z. B. name@example.com.";
+        email.eingabe.focus();
+        return;
+      }
+      if (anliegenWert === "") {
+        status.textContent = "Bitte beschreibe dein Anliegen.";
+        anliegen.eingabe.focus();
+        return;
+      }
+
+      absenden.disabled = true;
+      status.textContent = "Wird gesendet …";
+      try {
+        const antwort = await fetch(CHAT_ADRESSE, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            art: "anfrage",
+            gespraech_id: gespraechId,
+            name: nameWert,
+            email: emailWert,
+            anliegen: anliegenWert
+          })
+        });
+        const daten = await antwort.json().catch(function () { return {}; });
+        if (antwort.ok && daten.ok === true) {
+          form.remove();
+          offenesAnfrageFormular = null;
+          nachrichtZeigen("assistant", typeof daten.meldung === "string" ? daten.meldung
+            : "Danke, deine Anfrage ist angekommen.");
+          eingabe.focus();
+          return;
+        }
+        status.textContent = typeof daten.fehler === "string" ? daten.fehler
+          : "Die Anfrage konnte gerade nicht gesendet werden. Bitte versuche es später noch einmal.";
+      } catch (fehler) {
+        status.textContent = "Die Anfrage konnte nicht gesendet werden. Bitte prüfe deine Internetverbindung.";
+      }
+      absenden.disabled = false;
+    });
   }
 })();

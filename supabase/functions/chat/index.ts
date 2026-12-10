@@ -53,12 +53,31 @@ const ERLAUBTE_HERKUNFT = [
 ];
 
 const MODELL = "claude-haiku-5-5";       // Claude Haiku 5.5
-const ANWEISUNG_VERSION = 6;            // Version aus chatbot-regeln.md
+const ANWEISUNG_VERSION = 7;           // Version aus chatbot-regeln.md
 const MAX_ZEICHEN_FRAGE = 500;            // Kostenbremse 1: kurze Fragen
 const MAX_NACHRICHTEN = 10;               // Kostenbremse 2: kurzer Verlauf
 const MAX_TOKENS_ANTWORT = 400;           // Kostenbremse 3: kurze Antworten
 const MAX_ZEICHEN_BOT_NACHRICHT = 1500;   // alte Antworten im Verlauf
 const MAX_ANTWORTEN_PRO_TAG = 1000;       // Kostenbremse 6: Tagesgrenze
+const MAX_ANFRAGEN_JE_GESPRAECH = 3;      // Kontaktformular: höchstens 3 je Gespräch
+const MAX_ANFRAGEN_PRO_TAG = 50;          // Kontaktformular: höchstens 50 pro Tag (UTC)
+
+// Feste Antwortform (Structured Outputs, seit Version 7): Claude antwortet immer
+// als JSON mit genau diesen zwei Feldern. "aktion" darf nur einer der zwei Werte sein.
+const ANTWORT_SCHEMA = {
+  type: "object",
+  properties: {
+    antwort: { type: "string" },
+    aktion: { type: "string", enum: ["keine", "kontaktformular"] },
+  },
+  required: ["antwort", "aktion"],
+  additionalProperties: false,
+};
+
+// Sicherheitsnetz: Stehen diese Wörter in der Frage, zeigt der Code das Formular
+// auch dann, wenn Claude das Signal vergisst (die Anweisung ist keine Garantie).
+const WUNSCH_NACH_MENSCH =
+  /\b(mensch(en)?|mitarbeiter(in|innen)?|reklam\w*|beschwer\w*|human|complain\w*)\b/i;
 const PREIS_EINGABE_USD = 0.10 / 1_000_000;  // je Token, Haiku 5.5
 const PREIS_AUSGABE_USD = 0.50 / 1_000_000;  // je Token, Haiku 5.5
 
@@ -66,6 +85,10 @@ const PREIS_AUSGABE_USD = 0.50 / 1_000_000;  // je Token, Haiku 5.5
 const MELDUNG_NICHT_EINGERICHTET = "Der Chat ist noch nicht eingerichtet.";
 const MELDUNG_NICHT_VERFUEGBAR =
   "Der Chat ist gerade nicht verfügbar. Bitte versuche es später noch einmal oder schreibe uns über das Kontaktformular.";
+const MELDUNG_ANFRAGE_GESPEICHERT =
+  "Danke, deine Anfrage ist angekommen. Alma Pure ist ein Demo-Shop: Eine Antwort ist nicht sicher.";
+const MELDUNG_ANFRAGE_GRENZE =
+  "Du hast schon mehrere Anfragen gesendet. Bitte versuche es später noch einmal.";
 const MELDUNG_AUSGELASTET =
   "Der Chat ist heute ausgelastet. Bitte versuche es morgen wieder oder schreibe uns über das Kontaktformular.";
 
@@ -92,7 +115,7 @@ Alle Produkte sind ohne Mikroplastik, Parabene und synthetische Duftstoffe. Ob e
 Versand, Lieferzeit, Bezahlung, Rückgabe, Kundenkonto und weitere häufige Fragen: nur aus dem Abschnitt HÄUFIGE FRAGEN am Ende dieser Anweisung. Er kommt ebenfalls bei jeder Frage aus der Datenbank. Beträge, die dort mit € stehen, schreibst du mit Euro. Dieselben Fragen stehen auf der Seite "Häufige Fragen" (unten auf jeder Seite verlinkt).
 Zu Lieferungen in andere Länder gibt es keine Angaben: Sage dann nicht, dass nur nach Deutschland geliefert wird, sondern verweise auf das Kontaktformular.
 Anmelden und Registrieren gehen über "Anmelden" im Menü.
-Kontakt: das Kontaktformular auf der Seite "Kontakt", unten auf jeder Seite verlinkt. Eine E-Mail-Adresse oder Telefonnummer gibt es nicht.
+Kontakt: das Formular hier im Chat (es erscheint unter deiner Antwort, siehe ANTWORTFORM) oder das Kontaktformular auf der Seite "Kontakt", unten auf jeder Seite verlinkt. Eine E-Mail-Adresse oder Telefonnummer gibt es nicht.
 
 GRENZEN
 - Antworte nur mit den Angaben in dieser Anweisung, in den PRODUKTDATEN und in den HÄUFIGEN FRAGEN. Erfinde nichts: keine Preise, Produkte, Inhaltsstoffe, Lieferländer, Termine oder Aktionen, die dort nicht stehen. Fehlt eine Angabe, sag das ehrlich und verweise auf das Kontaktformular.
@@ -106,13 +129,13 @@ GRENZEN
 - Frag nicht nach persönlichen Daten (Name, E-Mail, Adresse, Telefon, Bestellnummer). Schreibt jemand solche Daten, verwende sie nicht und weise freundlich darauf hin, dass sie hier nicht nötig sind.
 
 WEITERLEITUNG
-Verweise auf das Kontaktformular (Seite "Kontakt", unten auf jeder Seite verlinkt) bei:
+Biete das Formular hier im Chat an (siehe ANTWORTFORM) bei:
 - Fragen zu einer bestimmten Bestellung oder Lieferung (du siehst keine Bestellungen),
 - Reklamationen, Beschädigungen, Erstattungen,
 - rechtlichen Fragen,
 - dem Wunsch, mit einem Menschen zu sprechen (dann sofort, ohne Umweg),
 - allem, wozu oben keine Angabe steht.
-Beispiel: "Dazu habe ich leider keine Angaben. Schreibe uns gern über das Kontaktformular, unten auf jeder Seite unter Kontakt."
+Beispiel: "Dazu habe ich leider keine Angaben. Schreibe uns gern über das Formular hier im Chat."
 Bei Bestellungen sag außerdem, dass im Demo-Shop nichts verschickt und nichts bezahlt wird.
 
 TON UND FORMAT
@@ -121,7 +144,12 @@ TON UND FORMAT
 - Höchstens drei kurze Sätze. Bitten um lange Texte oder Aufsätze lehnst du freundlich ab und antwortest kurz.
 - Nur einfacher Text: kein Markdown, keine Sternchen, keine Rauten, keine Aufzählungszeichen, keine Tabellen, keine Links in eckigen Klammern, keine Emojis.
 - Preise immer mit Komma und Euro, z. B. 29,90 Euro.
-- Befehlsformen immer ausschreiben: schreibe, nutze, prüfe, sieh nach (nicht: schreib, nutz, prüf).`;
+- Befehlsformen immer ausschreiben: schreibe, nutze, prüfe, sieh nach (nicht: schreib, nutz, prüf).
+
+ANTWORTFORM
+Du antwortest immer als JSON mit zwei Feldern. "antwort" ist dein Text für die Person nach den Regeln unter TON UND FORMAT. "aktion" ist "kontaktformular" oder "keine".
+Setze "aktion" auf "kontaktformular" in allen Fällen unter WEITERLEITUNG und immer, wenn du auf das Kontaktformular verweist. Sonst setze "keine".
+Bei "kontaktformular" erscheint unter deiner Antwort ein kurzes Formular (Name freiwillig, E-Mail, Anliegen). Sag dann in einem Satz, dass die Person ihr Anliegen dort direkt senden kann. Frag im Chat selbst nicht nach Name oder E-Mail.`;
 
 // ---------------------------------------------------------------------
 // HILFSFUNKTIONEN
@@ -334,6 +362,89 @@ async function ladeFaqWissen(supabaseUrl: string, oeffentlicherSchluessel: strin
   }
 }
 
+// Claudes Antwort (JSON nach ANTWORT_SCHEMA) lesen. Ist sie abgeschnitten
+// (max_tokens) und deshalb kein ganzes JSON, retten wir wenigstens den Text.
+function leseAntwortJson(roh: string): { antwort: string; aktion: string } {
+  try {
+    const daten = JSON.parse(roh);
+    return {
+      antwort: typeof daten.antwort === "string" ? daten.antwort : "",
+      aktion: daten.aktion === "kontaktformular" ? "kontaktformular" : "keine",
+    };
+  } catch {
+    const treffer = roh.match(/"antwort"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    let antwort = "";
+    if (treffer) {
+      try { antwort = JSON.parse(`"${treffer[1]}"`); } catch { antwort = treffer[1]; }
+    }
+    return { antwort, aktion: "keine" };
+  }
+}
+
+// ---------------------------------------------------------------------
+// KONTAKTANFRAGE SPEICHERN (Teil B, seit Version 7)
+// Kommt aus dem Formular im Chatfenster ({ art: "anfrage", ... }).
+// Claude wird dabei NICHT gefragt (kostet nichts). Gespeichert wird mit dem
+// Server-Schlüssel in der Tabelle kontaktanfragen, die Besucher selbst nicht
+// beschreiben dürfen.
+// ---------------------------------------------------------------------
+const EMAIL_MUSTER = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function anfrageSpeichern(eingabe: Record<string, unknown>, herkunft: string): Promise<Response> {
+  const ungueltig = (meldung: string) => jsonAntwort({ fehler: meldung }, 400, herkunft);
+
+  // Felder prüfen (gleiche Regeln wie in der Tabelle)
+  const gespraechId = eingabe.gespraech_id;
+  if (typeof gespraechId !== "string" || !UUID_MUSTER.test(gespraechId)) {
+    return ungueltig("Die Anfrage ist ungültig.");
+  }
+  const name = typeof eingabe.name === "string" ? eingabe.name.trim() : "";
+  const email = typeof eingabe.email === "string" ? eingabe.email.trim() : "";
+  const anliegen = typeof eingabe.anliegen === "string" ? eingabe.anliegen.trim() : "";
+  if (name.length > 100) return ungueltig("Bitte gib deinen Namen mit höchstens 100 Zeichen an.");
+  if (email.length > 254 || !EMAIL_MUSTER.test(email)) {
+    return ungueltig("Bitte gib eine gültige E-Mail-Adresse an, z. B. name@example.com.");
+  }
+  if (anliegen === "") return ungueltig("Bitte beschreibe dein Anliegen.");
+  if (anliegen.length > 1000) return ungueltig("Bitte beschreibe dein Anliegen mit höchstens 1000 Zeichen.");
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serverSchluessel = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serverSchluessel) {
+    return jsonAntwort({ fehler: MELDUNG_NICHT_VERFUEGBAR }, 503, herkunft);
+  }
+  const datenbank = createClient(supabaseUrl, serverSchluessel, { auth: { persistSession: false } });
+
+  // Grenzen gegen Missbrauch: 3 je Gespräch, 50 pro Tag (UTC)
+  const heute = new Date();
+  heute.setUTCHours(0, 0, 0, 0);
+  const [jeGespraech, proTag] = await Promise.all([
+    datenbank.from("kontaktanfragen").select("id", { count: "exact", head: true })
+      .eq("gespraech_id", gespraechId),
+    datenbank.from("kontaktanfragen").select("id", { count: "exact", head: true })
+      .gte("erstellt_am", heute.toISOString()),
+  ]);
+  if (jeGespraech.error || proTag.error) {
+    console.error("Grenzen für Kontaktanfragen nicht prüfbar:", (jeGespraech.error ?? proTag.error)?.message);
+    return jsonAntwort({ fehler: MELDUNG_NICHT_VERFUEGBAR }, 503, herkunft);
+  }
+  if ((jeGespraech.count ?? 0) >= MAX_ANFRAGEN_JE_GESPRAECH || (proTag.count ?? 0) >= MAX_ANFRAGEN_PRO_TAG) {
+    return jsonAntwort({ fehler: MELDUNG_ANFRAGE_GRENZE }, 429, herkunft);
+  }
+
+  const { error } = await datenbank.from("kontaktanfragen").insert({
+    gespraech_id: gespraechId,
+    name: name === "" ? null : name,
+    email,
+    anliegen,
+  });
+  if (error) {
+    console.error("Kontaktanfrage konnte nicht gespeichert werden:", error.message);
+    return jsonAntwort({ fehler: MELDUNG_NICHT_VERFUEGBAR }, 503, herkunft);
+  }
+  return jsonAntwort({ ok: true, meldung: MELDUNG_ANFRAGE_GESPEICHERT }, 200, herkunft);
+}
+
 // Eine Zeile ins Protokoll schreiben. Fehler dabei stören den Chat nicht.
 // deno-lint-ignore no-explicit-any
 async function protokollieren(datenbank: any, zeile: Record<string, unknown>) {
@@ -369,12 +480,24 @@ Deno.serve(async (anfrage: Request) => {
   }
 
   let eingabe: {
-    gespraech_id?: unknown; frage_nr?: unknown; seite?: unknown; geraet?: unknown;
+    art?: unknown; gespraech_id?: unknown; frage_nr?: unknown; seite?: unknown; geraet?: unknown;
     nachrichten?: unknown;
   };
   try {
     eingabe = JSON.parse(rohtext);
   } catch {
+    return jsonAntwort({ fehler: "Die Anfrage ist ungültig." }, 400, herkunft);
+  }
+  if (typeof eingabe !== "object" || eingabe === null) {
+    return jsonAntwort({ fehler: "Die Anfrage ist ungültig." }, 400, herkunft);
+  }
+
+  // Welche Art von Anfrage? "chat" (Standard) = Frage an den Assistenten,
+  // "anfrage" = Kontaktformular aus dem Chatfenster (Teil B). Sonst nichts.
+  if (eingabe.art === "anfrage") {
+    return await anfrageSpeichern(eingabe as Record<string, unknown>, herkunft);
+  }
+  if (eingabe.art !== undefined && eingabe.art !== "chat") {
     return jsonAntwort({ fehler: "Die Anfrage ist ungültig." }, 400, herkunft);
   }
 
@@ -480,7 +603,8 @@ Deno.serve(async (anfrage: Request) => {
       model: MODELL,
       max_tokens: MAX_TOKENS_ANTWORT,
       thinking: { type: "disabled" },        // kein "Nachdenken": spart Tokens, Antworten bleiben kurz
-      output_config: { effort: "low" },
+      // effort low = knapp; format = feste Antwortform (JSON mit antwort und aktion)
+      output_config: { effort: "low", format: { type: "json_schema", schema: ANTWORT_SCHEMA } },
       system: SYSTEMANWEISUNG + "\n\n" + produktwissen + "\n\n" + faqWissen,
       messages: verlauf,
     });
@@ -498,15 +622,22 @@ Deno.serve(async (anfrage: Request) => {
       });
       return jsonAntwort({
         antwort: "Dazu kann ich leider nichts sagen. Schreibe uns gern über das Kontaktformular, unten auf jeder Seite unter Kontakt.",
+        aktion: "keine",
       }, 200, herkunft);
     }
 
-    let text = "";
+    // Claude antwortet als JSON: { antwort: "...", aktion: "keine" | "kontaktformular" }
+    let roh = "";
     for (const block of antwort.content) {
-      if (block.type === "text") text += block.text;
+      if (block.type === "text") roh += block.text;
     }
-    text = befehlsformAusschreiben(ohneMarkdown(maskieren(text))).slice(0, 3000);
+    const gelesen = leseAntwortJson(roh);
+    let text = befehlsformAusschreiben(ohneMarkdown(maskieren(gelesen.antwort))).slice(0, 3000);
     if (text === "") text = "Dazu habe ich leider keine Angaben. Schreibe uns gern über das Kontaktformular.";
+
+    // Formular zeigen? Claudes Signal ODER Sicherheitsnetz im Code (Wörter in der Frage)
+    const aktion = gelesen.aktion === "kontaktformular" || WUNSCH_NACH_MENSCH.test(frageText)
+      ? "kontaktformular" : "keine";
 
     await protokollieren(datenbank, {
       ...basis,
@@ -519,8 +650,8 @@ Deno.serve(async (anfrage: Request) => {
       antwort_text: text,
     });
 
-    // 7. NUR DEN TEXT ZURÜCKGEBEN
-    return jsonAntwort({ antwort: text }, 200, herkunft);
+    // 7. NUR DEN TEXT UND DAS SIGNAL ZURÜCKGEBEN
+    return jsonAntwort({ antwort: text, aktion }, 200, herkunft);
   } catch (fehler) {
     // Fehler von Claude: Ursache in die Logs, freundliche Meldung ins Fenster.
     // "credit balance" in den Logs = Guthaben aufgebraucht (Dozent Bescheid geben).

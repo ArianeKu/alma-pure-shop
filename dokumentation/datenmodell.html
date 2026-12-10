@@ -596,6 +596,30 @@
         </details>
       </article>
 
+      <article class="karte">
+        <h3><code>kontaktanfragen</code></h3>
+        <p class="zweck">Neu 10.12.2026: Anfragen aus dem Kontaktformular im Chatfenster. Enthält Personendaten
+          (E-Mail, freiwillig Name). Eintragen nur über die Funktion <code>chat</code>, lesen und Status ändern nur
+          der Admin. Kein Verweis auf Konto oder Chat-Protokoll. Löschen nach 90 Tagen (pg_cron).</p>
+        <details>
+          <summary>Alle Spalten anzeigen</summary>
+          <div class="tabelle-wrap"><table>
+            <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>bigint</td><td>Primärschlüssel; automatisch fortlaufend</td><td>1</td></tr>
+              <tr><td>erstellt_am</td><td>timestamptz</td><td>Pflicht; Standard jetzt</td><td>10.12.2026, 16:05</td></tr>
+              <tr><td>gespraech_id</td><td>text</td><td>Pflicht; Gesprächsnummer (36 Zeichen); kein Fremdschlüssel</td><td>6f1c2b3a-…</td></tr>
+              <tr><td>name</td><td>text</td><td>freiwillig; höchstens 100 Zeichen</td><td>Erika Muster</td></tr>
+              <tr><td>email</td><td>text</td><td>Pflicht; höchstens 254 Zeichen; Formprüfung</td><td>erika@example.com</td></tr>
+              <tr><td>anliegen</td><td>text</td><td>Pflicht; 1 bis 1000 Zeichen</td><td>Meine Creme kam beschädigt an.</td></tr>
+              <tr><td>status</td><td>text</td><td>Pflicht; neu oder erledigt; Standard neu</td><td>neu</td></tr>
+              <tr><td>antwort_text</td><td>text</td><td>darf leer sein; höchstens 3000 Zeichen (Bonus 3)</td><td>–</td></tr>
+              <tr><td>beantwortet_am</td><td>timestamptz</td><td>darf leer sein; nur mit antwort_text (Bonus 3)</td><td>–</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </article>
+
     </div>
   </section>
 
@@ -639,6 +663,7 @@
           <tr><td>Funktion statistik_auswerten</td><td>–</td><td>– (wird abgelehnt)</td><td>aufrufen</td></tr>
           <tr><td>chat_protokoll</td><td>–</td><td>–</td><td>– (nur im Supabase-Dashboard lesbar; schreiben nur die Funktion chat)</td></tr>
           <tr><td>faq</td><td>aktive lesen</td><td>aktive lesen</td><td>aktive lesen (pflegen nur im Supabase-Dashboard)</td></tr>
+          <tr><td>kontaktanfragen</td><td>– (eintragen nur über die Funktion chat)</td><td>– (ebenso)</td><td>alle lesen, nur status ändern</td></tr>
         </tbody>
       </table>
     </div>

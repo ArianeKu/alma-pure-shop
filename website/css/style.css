@@ -815,6 +815,31 @@ body:has(section.einwilligung:not([hidden])) .chat-fenster { display: none; }
 }
 .chat-senden:disabled { opacity: .6; cursor: wait; }
 
+/* Kontaktformular im Chat (Tag 54, Teil B): erscheint im Verlauf unter der Antwort */
+.chat-anfrage {
+  align-self: stretch; display: flex; flex-direction: column; gap: .5rem;
+  padding: .75rem .8rem; background: var(--weiss);
+  border: 1px solid var(--salbei); border-radius: 12px;
+}
+.chat-anfrage-titel { margin: 0; font-weight: bold; font-size: 1rem; }
+.chat-anfrage-hinweis { margin: 0; font-size: 1rem; line-height: 1.45; }
+.chat-anfrage-feld { display: flex; flex-direction: column; gap: .2rem; }
+.chat-anfrage-label { font-size: 1rem; }
+.chat-anfrage-eingabe {
+  width: 100%; font-family: inherit; font-size: 1rem; line-height: 1.4;
+  padding: .45rem .6rem; border: 1px solid #8a8a8a; border-radius: 8px; color: var(--text);
+}
+textarea.chat-anfrage-eingabe { resize: vertical; }
+.chat-anfrage-eingabe:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 1px; }
+.chat-anfrage-status { margin: 0; font-size: 1rem; }
+.chat-anfrage-status:empty { display: none; }
+.chat-anfrage-knoepfe { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+.chat-anfrage-abbrechen {
+  font-family: inherit; font-size: 1rem; cursor: pointer; border-radius: 999px;
+  padding: .45rem 1.1rem; background: var(--weiss); color: var(--salbei-dunkel); border: 1px solid var(--salbei);
+}
+.chat-anfrage-abbrechen:hover { background: var(--salbei-hell); }
+
 /* Kleine Bildschirme: Knopf etwas kleiner, Fenster nutzt fast die ganze Breite */
 @media (max-width: 480px) {
   .chat-knopf { right: .75rem; bottom: .75rem; min-width: 4.25rem; min-height: 4.25rem; }
