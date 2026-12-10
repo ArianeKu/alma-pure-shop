@@ -15,7 +15,9 @@
     kasse.html (Kundenangaben und Demo-Bestellung), kontakt.html (Kontaktformular, im Fuß verlinkt),
     fragen.html (Häufige Fragen, im Fuß jeder Seite und auf kontakt.html verlinkt; Fragen klappen mit
     <details> ohne eigenes Skript auf; Versandkosten, Versandgrenze, Lieferzeit und Rückgabe stehen
-    dort als fester Text: bei Änderungen in js/warenkorb.js oder js/produktseite.js mit anpassen),
+    dort als fester Text: bei Änderungen in js/warenkorb.js oder js/produktseite.js mit anpassen;
+    dieselben 11 Fragen stehen in der Tabelle faq für den Chat-Assistenten: Ändert sich eine
+    Antwort, BEIDE Stellen anpassen, faq im Supabase-Dashboard),
     philosophie.html, 404.html (Fehlerseite "Seite nicht gefunden"; GitHub Pages zeigt sie
     automatisch; lädt bewusst KEIN tracking.js, weil der vertippte Pfad nicht gezählt werden darf)
   - Kundenkonto (Supabase Auth): registrieren.html, anmelden.html, konto.html ("Mein Konto":
@@ -84,6 +86,8 @@
     test_bestellung.sql, test_ereignisse.sql, test_statistik.sql, test_ab_test.sql = Tests im
     SQL Editor, nehmen am Ende alles zurück; chat_protokoll.sql = Tabelle chat_protokoll mit
     RLS ohne Rechte für Besucher und Lösch-Job, darf mehrfach laufen;
+    faq.sql = Tabelle faq (häufige Fragen als Wissen für den Chat, Besucher lesen nur aktive
+    Zeilen, Pflege nur im Dashboard), darf mehrfach laufen;
     functions/chat/index.ts = Edge Function "chat" für den Chat-Assistenten, wird im
     Supabase-Dashboard eingefügt und deployt),
     chatbot-regeln.md (Original der Systemanweisung mit Versionsnummer, Kundenfragen,
@@ -136,8 +140,11 @@
     supabase/functions/chat/index.ts. Bei jeder Änderung beide gleich halten,
     ANWEISUNG_VERSION in beiden erhöhen, im Dashboard "Deploy updates", danach die
     betroffenen Testfragen erneut stellen und das Ergebnis eintragen.
-  - Wissen nur aus dem Shop. Ändern sich Preise, Versand, Rückgabe oder Bezahlung
-    (js/produkte.js, fragen.html, kasse.html), die Anweisung mit anpassen.
+  - Wissen nur aus dem Shop, und zwar aus der Datenbank (seit 10.12.2026): Die Funktion liest
+    bei jeder Frage mit dem öffentlichen Schlüssel produkte, set_inhalte,
+    produkt_inhaltsstoffe und faq (nur aktive Zeilen) und hängt sie an die Anweisung an.
+    Preise, Versand, Rückgabe und Bezahlung stehen NICHT mehr in der Anweisung. Ohne diese
+    Daten wird Claude nicht gefragt. Der Server-Schlüssel dient nur dem Protokoll.
   - Weiterleitung (Bestellungen, Reklamationen, Mensch gewünscht) ans Kontaktformular.
   - Kostenbremse: höchstens 500 Zeichen je Frage (Fenster und Funktion), die letzten
     10 Nachrichten, 400 Tokens je Antwort, höchstens 1000 Antworten pro Tag.

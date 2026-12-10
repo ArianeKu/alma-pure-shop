@@ -545,6 +545,57 @@
         </details>
       </article>
 
+      <article class="karte">
+        <h3><code>chat_protokoll</code></h3>
+        <p class="zweck">Neu 09.12.2026: eine Zeile pro Antwort des Chat-Assistenten mit Tokens, Kosten, Status und Antwortzeit.
+          Schreibt nur die Funktion <code>chat</code> bei Supabase. Fragen und Antworten werden vorher <strong>maskiert</strong>
+          (E-Mail, Telefon, IBAN durch Platzhalter ersetzt), nach 30 Tagen geleert, die Zeile nach 12 Monaten gelöscht.
+          Kein Verweis auf andere Tabellen, keine IP-Adresse.</p>
+        <details>
+          <summary>Alle Spalten anzeigen</summary>
+          <div class="tabelle-wrap"><table>
+            <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>bigint</td><td>Primärschlüssel; automatisch fortlaufend</td><td>1</td></tr>
+              <tr><td>erstellt_am</td><td>timestamptz</td><td>Pflicht; setzt nur die Datenbank</td><td>09.12.2026, 14:32</td></tr>
+              <tr><td>gespraech_id</td><td>text</td><td>Pflicht; Zufallsnummer des Chatfensters (Format crypto.randomUUID())</td><td>6f1c2b3a-…</td></tr>
+              <tr><td>frage_nr</td><td>integer</td><td>Pflicht; 1 bis 50</td><td>2</td></tr>
+              <tr><td>modell</td><td>text</td><td>Pflicht; höchstens 50 Zeichen</td><td>claude-haiku-5-5</td></tr>
+              <tr><td>anweisung_version</td><td>integer</td><td>Pflicht; Version aus chatbot-regeln.md</td><td>6</td></tr>
+              <tr><td>tokens_ein, tokens_aus</td><td>integer</td><td>dürfen leer sein; mindestens 0</td><td>2850, 62</td></tr>
+              <tr><td>kosten_usd</td><td>numeric(10,6)</td><td>darf leer sein; Tokens × Preis</td><td>0.000316</td></tr>
+              <tr><td>status</td><td>text</td><td>Pflicht; nur ok, abgeschnitten, fehler</td><td>ok</td></tr>
+              <tr><td>fehlercode</td><td>text</td><td>nur bei fehler, z. B. kein_schluessel, claude_401, abgelehnt, keine_produktdaten, keine_faq</td><td>–</td></tr>
+              <tr><td>antwortzeit_ms</td><td>integer</td><td>Pflicht; 0 bis 150 000</td><td>1240</td></tr>
+              <tr><td>seite, geraet</td><td>text</td><td>dürfen leer sein; nur Pfad bzw. handy oder desktop</td><td>/produkt.html, handy</td></tr>
+              <tr><td>frage_text, antwort_text</td><td>text</td><td>dürfen leer sein; höchstens 500 bzw. 3000 Zeichen; maskiert; nach 30 Tagen geleert</td><td>Was kostet der Versand?</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </article>
+
+      <article class="karte">
+        <h3><code>faq</code></h3>
+        <p class="zweck">Neu 10.12.2026: die häufigen Fragen und Antworten (Versand, Lieferzeit, Bezahlung, Rückgabe, Konto …)
+          als Wissen für den Chat-Assistenten. Dieselben 11 Fragen stehen als fester Text auf <code>fragen.html</code>:
+          Ändert sich eine Antwort, beide Stellen anpassen. Keine Personendaten, keine Verweise auf andere Tabellen.</p>
+        <details>
+          <summary>Alle Spalten anzeigen</summary>
+          <div class="tabelle-wrap"><table>
+            <thead><tr><th scope="col">Spalte</th><th scope="col">Typ</th><th scope="col">Regel</th><th scope="col">Beispiel</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>integer</td><td>Primärschlüssel; automatisch fortlaufend</td><td>5</td></tr>
+              <tr><td>bereich</td><td>text</td><td>Pflicht; nur produkte, bestellung, demo_shop</td><td>bestellung</td></tr>
+              <tr><td>position</td><td>integer</td><td>Pflicht; ab 1; zusammen mit bereich eindeutig</td><td>1</td></tr>
+              <tr><td>frage</td><td>text</td><td>Pflicht; 1 bis 200 Zeichen</td><td>Was kostet der Versand?</td></tr>
+              <tr><td>antwort</td><td>text</td><td>Pflicht; 1 bis 1000 Zeichen; einfacher Text ohne Links</td><td>Der Versand kostet 4,90 € …</td></tr>
+              <tr><td>aktiv</td><td>boolean</td><td>Pflicht; Standard true; „löschen“ = false</td><td>true</td></tr>
+              <tr><td>erstellt_am</td><td>timestamptz</td><td>Pflicht; Standard jetzt</td><td>10.12.2026, 15:00</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </article>
+
     </div>
   </section>
 
@@ -586,6 +637,8 @@
           <tr><td>Funktion bestellung_anlegen</td><td>aufrufen (Gastbestellung)</td><td>aufrufen</td><td>aufrufen</td></tr>
           <tr><td>ereignisse (Statistik)</td><td>nur eintragen (nach Einwilligung)</td><td>nur eintragen (nach Einwilligung)</td><td>alle lesen, löschen (nicht ändern); Admin-Besuche werden nicht gezählt</td></tr>
           <tr><td>Funktion statistik_auswerten</td><td>–</td><td>– (wird abgelehnt)</td><td>aufrufen</td></tr>
+          <tr><td>chat_protokoll</td><td>–</td><td>–</td><td>– (nur im Supabase-Dashboard lesbar; schreiben nur die Funktion chat)</td></tr>
+          <tr><td>faq</td><td>aktive lesen</td><td>aktive lesen</td><td>aktive lesen (pflegen nur im Supabase-Dashboard)</td></tr>
         </tbody>
       </table>
     </div>
