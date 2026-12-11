@@ -282,11 +282,13 @@
           </div>
 
           <!-- KONTAKTANFRAGEN (Tag 54, Teil B/C): aus dem Formular im Chat (Tabelle kontaktanfragen).
-               Der Admin darf nur den Status ändern (RLS und Spaltenrecht, supabase/kontaktanfragen.sql). -->
+               Der Admin darf nur den Status ändern (RLS und Spaltenrecht, supabase/kontaktanfragen.sql).
+               Bonus 3: "Antwort senden" geht über die Funktion chat, die auch die Antwort einträgt. -->
           <div class="konto-karte">
             <h2 id="anfragen-titel">Kontaktanfragen</h2>
             <p class="wk-hinweis" id="anfragen-anzahl">Anfragen werden geladen …</p>
             <p class="fehler-text" id="anfragen-fehler" role="alert"></p>
+            <p class="erfolg-text" id="anfragen-erfolg" role="status"></p>
             <div class="tabelle-wrap" role="region" aria-labelledby="anfragen-titel" tabindex="0">
               <table class="verwaltung-tabelle">
                 <thead>
@@ -302,7 +304,7 @@
                 <tbody id="anfragen-liste"></tbody>
               </table>
             </div>
-            <p class="wk-hinweis">Anfragen werden nach 90 Tagen automatisch gelöscht. Demo-Shop: Alle Angaben sind Testdaten. „Antwort vorschlagen“ schickt nur das Anliegen (ohne Name und E-Mail) an die KI; der Entwurf wird weder gesendet noch gespeichert.</p>
+            <p class="wk-hinweis">Anfragen werden nach 90 Tagen automatisch gelöscht. Demo-Shop: Alle Angaben sind Testdaten. „Antwort vorschlagen“ schickt nur das Anliegen (ohne Name und E-Mail) an die KI; der Entwurf wird noch nicht gesendet. „Antwort senden“ ist vorbereitet, aber im Demo-Shop nicht eingerichtet: Es ist kein E-Mail-Dienst verbunden, darum wird nichts verschickt.</p>
           </div>
 
           <!-- KUNDENKONTEN -->

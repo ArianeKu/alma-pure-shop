@@ -26,8 +26,9 @@
     Trichter und Zahlen je Produkt; Karte "A/B-Test" mit Zuteilung, Kennzahlen je Fassung und
     Ergebnis; Karte "Chat-Assistent: Kosten und Nutzung" (Funktion chat_auswerten, Budget 5 $
     im Monat, nur Summen, keine Texte, Antwortvorschläge getrennt); Karte "Kontaktanfragen"
-    (Status neu/erledigt umschalten; Knopf "Antwort vorschlagen": KI-Entwurf im Textfeld,
-    nichts wird gesendet oder gespeichert);
+    (Status neu/erledigt umschalten; Knopf "Antwort vorschlagen": KI-Entwurf im Textfeld;
+    Knopf "Antwort senden" über die Funktion chat, vorbereitet, aber nicht eingerichtet, siehe
+    Chat-Assistent, Bonus 3);
     Übersicht Kundenkonten, Produkte, Bestellungen; die Seite liest nur, einzige Ausnahme:
     der Status einer Kontaktanfrage).
     Link nur auf "Mein Konto" für Admins. Schutz über RLS. Laut RLS darf der Admin Ereignisse
@@ -99,7 +100,8 @@
     Zeilen, Pflege nur im Dashboard), darf mehrfach laufen;
     kontaktanfragen.sql = Tabelle kontaktanfragen (Formular im Chat: Name freiwillig, E-Mail,
     Anliegen, Status; Besucher dürfen nichts, eintragen nur die Funktion chat, Admin liest und
-    ändert nur status; Lösch-Job nach 90 Tagen), darf mehrfach laufen;
+    ändert nur status; Lösch-Job nach 90 Tagen; seit 11.12.2026 Teil 2b: die Funktion chat
+    darf nur antwort_text, beantwortet_am und status ändern), darf mehrfach laufen;
     chat_protokoll.sql enthält seit 10.12.2026 auch die Spalte art (chat/vorschlag, Teil 1b);
     chat_auswertung.sql = Funktion chat_auswerten() für die Verwaltung (Kosten, Tokens, Fehler,
     Versionen aus chat_protokoll; security definer mit ist_admin()-Prüfung in der ersten Zeile;
@@ -158,6 +160,13 @@
     oder E-Mail); eigene Anweisung ANWEISUNG_VORSCHLAG (Original: chatbot-regeln.md Abschnitt 5,
     VORSCHLAG_VERSION in beiden erhöhen); Protokoll mit art = 'vorschlag' ohne Texte.
     CORS erlaubt dafür zusätzlich den Header authorization.
+  - Antwort per E-Mail (Bonus 3, 11.12.2026): VORBEREITET, NICHT LIVE GETESTET. Art "senden" in
+    derselben Funktion, nur Admin-Token, Empfänger nur aus der Datenbank, Demo-Sperre (nur
+    Adressen aus Secret TEST_EMPFAENGER), höchstens 20 pro Tag, nur einmal je Anfrage
+    (Rechte: kontaktanfragen.sql Teil 2b). Abgebrochen, weil Brevo eine private
+    Telefonnummer verlangte; die gebe ich nicht an. Darum sind BREVO_API_KEY, BREVO_ABSENDER
+    und TEST_EMPFAENGER NICHT eingetragen, und es wird nichts verschickt. Nicht neu
+    vorschlagen. Würde es doch aktiviert: Absatz zu Brevo in datenschutz.html ergänzen.
   - Systemanweisung: Original in chatbot-regeln.md, Kopie als SYSTEMANWEISUNG in
     supabase/functions/chat/index.ts. Bei jeder Änderung beide gleich halten,
     ANWEISUNG_VERSION in beiden erhöhen, im Dashboard "Deploy updates", danach die

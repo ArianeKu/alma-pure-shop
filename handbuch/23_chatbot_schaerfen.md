@@ -213,22 +213,52 @@ weitere Fragen innerhalb von 5 Minuten werden günstiger. Echte Besucher eines k
 fragen selten so dicht hintereinander, und selbst im besten Fall hätte es nur rund 1,5 Cent
 gespart. Neu entscheiden bei mehr als 100 Antworten am Tag.
 
+## Bonus 3: Antwort per E-Mail (vorbereitet, nicht live getestet)
+
+**Ziel:** Die bearbeitete Antwort aus der Verwaltung per E-Mail verschicken, über den
+E-Mail-Dienst Brevo.
+
+**So ist es gebaut (11.12.2026):**
+- Knopf **„Antwort senden“** unter dem Entwurf, mit Rückfrage, die die Empfänger-Adresse zeigt.
+  Stehen noch Lücken in eckigen Klammern im Text, wird nicht gesendet.
+- Die Funktion `chat` hat dafür die Art `"senden"`. Sie prüft der Reihe nach: Admin (mit dem
+  Login), Anfrage aus der Datenbank laden (**die Empfänger-Adresse kommt nie aus dem
+  Browser**), **Demo-Sperre** (nur Adressen aus dem Secret `TEST_EMPFAENGER`), höchstens
+  **20 Mails pro Tag**, **nur einmal je Anfrage** (erst eintragen, dann senden; klappt das
+  Senden nicht, wird der Eintrag zurückgenommen).
+- Neues Recht in der Datenbank: Nur die Funktion darf `antwort_text`, `beantwortet_am` und
+  `status` ändern. Der Admin im Browser bekommt kein neues Recht.
+- Geheimnisse nur in Supabase: `BREVO_API_KEY`, `BREVO_ABSENDER`, `TEST_EMPFAENGER`.
+  Fehlen sie, meldet die Verwaltung „Das Senden ist noch nicht eingerichtet“, und nichts
+  wird verschickt.
+
+**Bei Brevo vorbereitet:** Absender unter „Senders“; „Sicherheit“ → „Zugelassene IPs“: Das
+Blockieren für API-Schlüssel war schon deaktiviert (nötig, weil Supabase von wechselnden
+Adressen sendet). Für den Schlüssel: Zugang „eingeschränkt“, nur „Transaktions-E-Mails“
+auf „Alle“, alles andere „Keine“.
+
+**Warum nicht live getestet:** Brevo verlangte vor dem Senden die Bestätigung einer privaten
+Telefonnummer. Die habe ich bewusst nicht angegeben (Datenminimierung). Darum ist kein
+Schlüssel eingetragen, und der Shop verschickt keine E-Mails. Der Code bleibt vorbereitet.
+Mit einem geprüften Konto müssten nur die drei Secrets eingetragen und ein Absatz zu Brevo
+in `datenschutz.html` ergänzt werden.
+
 ## Die Dateien
 
 | Datei | Was neu ist |
 |---|---|
-| `supabase/functions/chat/index.ts` | Wissen aus der Datenbank, feste Antwortform, Sicherheitsnetz, Arten `anfrage` und `vorschlag`, Anweisung Version 7, Entwurfs-Anweisung Version 2 |
+| `supabase/functions/chat/index.ts` | Wissen aus der Datenbank, feste Antwortform, Sicherheitsnetz, Arten `anfrage`, `vorschlag` und `senden` (Bonus 3), Anweisung Version 7, Entwurfs-Anweisung Version 2 |
 | `supabase/faq.sql` | Tabelle `faq` mit 11 Fragen |
-| `supabase/kontaktanfragen.sql` | Tabelle `kontaktanfragen`, Rechte, Löschen nach 90 Tagen |
+| `supabase/kontaktanfragen.sql` | Tabelle `kontaktanfragen`, Rechte, Löschen nach 90 Tagen; Teil 2b: Rechte für das Senden (Bonus 3) |
 | `supabase/chat_protokoll.sql` | neue Spalte `art` |
 | `supabase/chat_auswertung.sql` | Funktion `chat_auswerten` für die Verwaltung |
 | `supabase/test_chat_kosten.sql` | Kosten nachrechnen, Maskierung prüfen |
 | `website/js/chat.js`, `css/style.css` | Formular im Chatfenster |
-| `website/verwaltung.html`, `js/verwaltung.js` | Karten „Chat-Assistent“ und „Kontaktanfragen“, Antwortvorschlag |
+| `website/verwaltung.html`, `js/verwaltung.js` | Karten „Chat-Assistent“ und „Kontaktanfragen“, Antwortvorschlag, Knopf „Antwort senden“ (Bonus 3) |
 | `website/datenschutz.html` | Abschnitt „Kontaktanfragen im Chat“ |
 | `website/fragen.html` | 11. Frage „Wie kann ich bezahlen?“ |
 | `chatbot-regeln.md` | Anweisungen, Testfragen, Ergebnisse, Konzept, Kosten |
-| `datenmodell.md`, `dokumentation/datenmodell.html` | `faq`, `kontaktanfragen`, Spalte `art` |
+| `datenmodell.md`, `dokumentation/datenmodell.html` | `faq`, `kontaktanfragen`, Spalte `art`, Rechte für das Senden |
 
 ## Was die Tests gelehrt haben
 
@@ -244,7 +274,8 @@ gespart. Neu entscheiden bei mehr als 100 Antworten am Tag.
 
 ## Was noch offen ist
 
-- **Bonus 3** (freiwillig): die Antwort nach Freigabe per E-Mail über Brevo verschicken.
+- **Bonus 3** (freiwillig): vorbereitet, aber nicht live getestet (siehe oben). Zum Aktivieren
+  bräuchte es ein bei Brevo geprüftes Konto, die drei Secrets und einen Absatz in `datenschutz.html`.
 - **Testdaten aufräumen:** 6 Testanfragen in `kontaktanfragen` (alle mit test@example.com) im
   Table Editor löschen, sobald sie nicht mehr gebraucht werden.
 - **Veröffentlichen:** Alles liegt auf `develop`. Die Übernahme nach `main` (live) erfolgt erst nach Freigabe.
@@ -258,5 +289,7 @@ gespart. Neu entscheiden bei mehr als 100 Antworten am Tag.
 5. Die Funktion `chat_auswerten` darf das Protokoll lesen, der Admin nicht. Warum ist das trotzdem sicher?
 6. Warum schickt die Verwaltung beim Antwortvorschlag nur die Nummer der Anfrage und nicht den Text?
 7. Warum lohnt sich Prompt Caching für diesen Shop gerade nicht?
+8. Warum holt die Funktion beim Senden die Empfänger-Adresse aus der Datenbank und nicht aus dem Browser?
+9. Was verhindert, dass ein Doppelklick auf „Antwort senden“ zwei E-Mails verschickt?
 
 [← Chat-Assistent mit KI](22_chatbot.md) · [Übersicht](README.md)

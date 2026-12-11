@@ -503,12 +503,71 @@ async function ladeChatAuswertung(verbindung) {
 // Ändern darf der Admin nur den Status (Spaltenrecht in supabase/kontaktanfragen.sql).
 // Bonus 2: Knopf "Antwort vorschlagen". Die Funktion chat bekommt nur die Nummer
 // der Anfrage und das Login, lädt das Anliegen selbst und fragt Claude.
-// Der Entwurf erscheint in einem Textfeld. Gesendet und gespeichert wird nichts.
+// Der Entwurf erscheint in einem Textfeld.
+// Bonus 3 (seit 11.12.2026): Knopf "Antwort senden" mit Rückfrage. Die Funktion chat
+// bekommt nur die Nummer, den Text und das Login. Die Empfänger-Adresse holt sie selbst
+// aus der Datenbank, sendet über Brevo (nur an Test-Adressen) und trägt die Antwort ein.
 
 const entwuerfe = new Map();   // Anfrage-Nummer -> Entwurf (nur im Arbeitsspeicher)
 
+// Login-Token für die Funktion chat (nur Admins kommen damit durch)
+async function holeToken(verbindung) {
+  const sitzung = await verbindung.auth.getSession();
+  const token = sitzung.data.session && sitzung.data.session.access_token;
+  if (!token) throw new Error("Nicht angemeldet");
+  return token;
+}
+
+// Bonus 3: Antwort per E-Mail senden (nach Rückfrage)
+async function sendeAntwort(verbindung, anfrage, feld, knopf) {
+  const text = feld.value.trim();
+  const fehlerText = document.getElementById("anfragen-fehler");
+  const erfolgText = document.getElementById("anfragen-erfolg");
+  fehlerText.textContent = "";
+  erfolgText.textContent = "";
+  if (text === "") {
+    fehlerText.textContent = "Bitte schreibe zuerst eine Antwort.";
+    feld.focus();
+    return;
+  }
+  if (/\[[^\]]*\]/.test(text)) {
+    fehlerText.textContent =
+      "Im Text stehen noch Lücken in eckigen Klammern. Bitte fülle sie aus oder lösche sie.";
+    feld.focus();
+    return;
+  }
+  const ok = window.confirm(
+    "Antwort jetzt per E-Mail an " + anfrage.email + " senden?\n\nDas lässt sich nicht rückgängig machen.");
+  if (!ok) return;
+
+  knopf.disabled = true;
+  const alterText = knopf.textContent;
+  knopf.textContent = "Wird gesendet …";
+  try {
+    const token = await holeToken(verbindung);
+    const antwort = await fetch(SUPABASE_URL + "/functions/v1/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ art: "senden", anfrage_id: anfrage.id, antwort_text: text })
+    });
+    const daten = await antwort.json().catch(function () { return {}; });
+    if (!antwort.ok || daten.ok !== true) {
+      throw new Error(typeof daten.fehler === "string" ? daten.fehler : "Fehler " + antwort.status);
+    }
+    entwuerfe.delete(anfrage.id);
+    erfolgText.textContent = "Die Antwort an " + anfrage.email + " wurde gesendet.";
+    ladeAnfragen(verbindung);
+  } catch (fehler) {
+    console.warn("Antwort nicht gesendet:", fehler);
+    fehlerText.textContent = "Die Antwort wurde nicht gesendet (" + fehler.message + ").";
+    knopf.textContent = alterText;
+    knopf.disabled = false;
+  }
+}
+
 // Zeile unter der Anfrage mit Textfeld für den Entwurf
-function zeigeEntwurfZeile(zeile, id, text) {
+function zeigeEntwurfZeile(verbindung, zeile, anfrage, text) {
+  const id = anfrage.id;
   let entwurfZeile = zeile.nextElementSibling;
   if (!entwurfZeile || !entwurfZeile.classList.contains("entwurf-zeile")) {
     entwurfZeile = document.createElement("tr");
@@ -526,12 +585,23 @@ function zeigeEntwurfZeile(zeile, id, text) {
   feld.id = "entwurf-" + id;
   feld.className = "entwurf-feld";
   feld.rows = 9;
+  feld.maxLength = 3000;
   feld.value = text;
   feld.addEventListener("input", function () { entwuerfe.set(id, feld.value); });
 
   const hinweis = document.createElement("p");
   hinweis.className = "wk-hinweis";
-  hinweis.textContent = "Nichts wird gesendet oder gespeichert. Lücken in eckigen Klammern füllst du selbst aus.";
+  hinweis.textContent = "Gesendet wird erst mit „Antwort senden“ (vorbereitet; im Demo-Shop ist kein " +
+    "E-Mail-Dienst verbunden). Lücken in eckigen Klammern füllst du vorher selbst aus.";
+
+  // Bonus 3: Antwort senden
+  const senden = document.createElement("button");
+  senden.type = "button";
+  senden.className = "button anfrage-knopf";
+  senden.textContent = "Antwort senden";
+  senden.addEventListener("click", function () {
+    sendeAntwort(verbindung, anfrage, feld, senden);
+  });
 
   const schliessen = document.createElement("button");
   schliessen.type = "button";
@@ -545,20 +615,21 @@ function zeigeEntwurfZeile(zeile, id, text) {
   zelle.appendChild(label);
   zelle.appendChild(feld);
   zelle.appendChild(hinweis);
+  zelle.appendChild(senden);
   zelle.appendChild(schliessen);
   entwurfZeile.appendChild(zelle);
   return feld;
 }
 
-async function holeVorschlag(verbindung, id, knopf, zeile) {
+async function holeVorschlag(verbindung, anfrage, knopf, zeile) {
+  const id = anfrage.id;
   knopf.disabled = true;
   const alterText = knopf.textContent;
   knopf.textContent = "Wird erstellt …";
   document.getElementById("anfragen-fehler").textContent = "";
+  document.getElementById("anfragen-erfolg").textContent = "";
   try {
-    const sitzung = await verbindung.auth.getSession();
-    const token = sitzung.data.session && sitzung.data.session.access_token;
-    if (!token) throw new Error("Nicht angemeldet");
+    const token = await holeToken(verbindung);
     const antwort = await fetch(SUPABASE_URL + "/functions/v1/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
@@ -573,7 +644,7 @@ async function holeVorschlag(verbindung, id, knopf, zeile) {
       throw new Error(typeof daten.fehler === "string" ? daten.fehler : "Fehler " + antwort.status);
     }
     entwuerfe.set(id, daten.entwurf);
-    zeigeEntwurfZeile(zeile, id, daten.entwurf).focus();
+    zeigeEntwurfZeile(verbindung, zeile, anfrage, daten.entwurf).focus();
   } catch (fehler) {
     console.warn("Antwortvorschlag nicht möglich:", fehler);
     document.getElementById("anfragen-fehler").textContent =
@@ -601,7 +672,10 @@ function zeigeAnfragen(verbindung, anfragen) {
       a.name || "–",
       a.email,
       a.anliegen,
-      a.status === "neu" ? "offen" : "erledigt"
+      (a.status === "neu" ? "offen" : "erledigt") +
+        (a.beantwortet_am
+          ? ", beantwortet am " + new Date(a.beantwortet_am).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })
+          : "")
     ]);
     if (a.status === "erledigt") zeile.className = "inaktiv";
 
@@ -628,26 +702,41 @@ function zeigeAnfragen(verbindung, anfragen) {
     });
     zelle.appendChild(knopf);
 
-    // Bonus 2: Antwortvorschlag von Claude
-    const vorschlagKnopf = document.createElement("button");
-    vorschlagKnopf.type = "button";
-    vorschlagKnopf.className = "button hell anfrage-knopf";
-    vorschlagKnopf.textContent = "Antwort vorschlagen";
-    vorschlagKnopf.addEventListener("click", function () {
-      holeVorschlag(verbindung, a.id, vorschlagKnopf, zeile);
-    });
-    zelle.appendChild(vorschlagKnopf);
+    if (a.beantwortet_am) {
+      // Bonus 3: schon beantwortet -> gesendete Antwort zum Aufklappen, kein zweites Senden
+      const gesendet = document.createElement("details");
+      gesendet.className = "gesendet";
+      const titel = document.createElement("summary");
+      titel.textContent = "Gesendete Antwort";
+      const text = document.createElement("p");
+      text.textContent = a.antwort_text || "";
+      gesendet.appendChild(titel);
+      gesendet.appendChild(text);
+      zelle.appendChild(gesendet);
+    } else {
+      // Bonus 2: Antwortvorschlag von Claude
+      const vorschlagKnopf = document.createElement("button");
+      vorschlagKnopf.type = "button";
+      vorschlagKnopf.className = "button hell anfrage-knopf";
+      vorschlagKnopf.textContent = "Antwort vorschlagen";
+      vorschlagKnopf.addEventListener("click", function () {
+        holeVorschlag(verbindung, a, vorschlagKnopf, zeile);
+      });
+      zelle.appendChild(vorschlagKnopf);
+    }
     zeile.appendChild(zelle);
 
     // Ein schon erstellter Entwurf bleibt sichtbar, auch nach "Als erledigt markieren"
-    if (entwuerfe.has(a.id)) zeigeEntwurfZeile(zeile, a.id, entwuerfe.get(a.id));
+    if (entwuerfe.has(a.id) && !a.beantwortet_am) {
+      zeigeEntwurfZeile(verbindung, zeile, a, entwuerfe.get(a.id));
+    }
   });
 }
 
 async function ladeAnfragen(verbindung) {
   try {
     const antwort = await verbindung.from("kontaktanfragen")
-      .select("id, erstellt_am, name, email, anliegen, status")
+      .select("id, erstellt_am, name, email, anliegen, status, antwort_text, beantwortet_am")
       .order("status", { ascending: false })            // "neu" vor "erledigt"
       .order("erstellt_am", { ascending: false });
     if (antwort.error) throw antwort.error;

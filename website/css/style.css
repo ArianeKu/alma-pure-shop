@@ -718,6 +718,9 @@ main[tabindex="-1"]:focus { outline: none; }
   padding: .6rem .7rem; border: 1px solid #8a8a8a; border-radius: 8px; color: var(--text); resize: vertical;
 }
 .entwurf-feld:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 1px; }
+/* Bonus 3: gesendete Antwort zum Aufklappen */
+.gesendet summary { cursor: pointer; font-weight: bold; }
+.gesendet p { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 14rem; max-width: 28rem; margin: .3rem 0 0; }
 
 /* ===== 26. NEU: Häufige Fragen (fragen.html) =====
    Jede Frage ist ein <details>-Kasten: Der Browser klappt ihn ohne JavaScript auf und zu.

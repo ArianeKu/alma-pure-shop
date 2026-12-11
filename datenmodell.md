@@ -1,6 +1,6 @@
 # Datenmodell Alma Pure (Demo-Shop)
 
-Stand: 10.12.2026 (neu: Tabellen `faq` und `kontaktanfragen`, Funktion `chat_auswerten()`; 09.12.2026: Tabelle `chat_protokoll` für den Chat-Assistenten, abgestimmt; 07.12.2026: Spalte `variante` für den A/B-Test) · Tag 49 · Bauplan für die Datenbank in Supabase
+Stand: 11.12.2026 (abgestimmt: Antwort per E-Mail, neue Rechte in `kontaktanfragen`; 10.12.2026: Tabellen `faq` und `kontaktanfragen`, Funktion `chat_auswerten()`; 09.12.2026: Tabelle `chat_protokoll` für den Chat-Assistenten, abgestimmt; 07.12.2026: Spalte `variante` für den A/B-Test) · Tag 49 · Bauplan für die Datenbank in Supabase
 (umgesetzt in `supabase/schema.sql`, Produktdaten in `supabase/seed.sql`)
 
 > Alle Personen, Adressen und Bestellungen in diesem Dokument sind **erfunden** (Testdaten).
@@ -385,8 +385,8 @@ weiter nichts.
 | `email` | text | Pflichtfeld; höchstens 254 Zeichen; einfache Formprüfung (etwas@etwas.etwas) | erika@example.com |
 | `anliegen` | text | Pflichtfeld; 1 bis 1000 Zeichen; **nicht maskiert** (ein Mensch soll antworten können) | Meine Creme kam beschädigt an. |
 | `status` | text | Pflichtfeld; nur `neu` oder `erledigt`; Standard `neu` | neu |
-| `antwort_text` | text | darf leer sein; höchstens 3000 Zeichen; die verschickte Antwort (erst Bonus 3, E-Mail) | Danke für deine Nachricht … |
-| `beantwortet_am` | timestamptz | darf leer sein; wann die Antwort verschickt wurde (Bonus 3); nur zusammen mit `antwort_text` | 11.12.2026, 09:30 Uhr |
+| `antwort_text` | text | darf leer sein; **1 bis 3000 Zeichen** (mindestens 1 seit 11.12.2026, Bonus 3); die verschickte Antwort; schreibt nur die Funktion `chat` | Danke für deine Nachricht … |
+| `beantwortet_am` | timestamptz | darf leer sein; wann die Antwort verschickt wurde (Bonus 3); nur zusammen mit `antwort_text`; schreibt nur die Funktion `chat` | 11.12.2026, 09:30 Uhr |
 
 - **Eintragen nur über die Funktion `chat`** (neue Art von Anfrage `art: "anfrage"`), mit dem
   Server-Schlüssel. Besucher und Kunden haben auf die Tabelle **keinerlei** Rechte, auch nicht
@@ -401,13 +401,54 @@ weiter nichts.
   maskiert wie im Chat (E-Mail, Telefon, IBAN durch Platzhalter).
 - **Lesen und Status ändern:** nur der Admin über `verwaltung.html` (Karte „Kontaktanfragen“),
   Prüfung über `ist_admin()`. Ändern **spaltengenau** nur `status`. `antwort_text` und
-  `beantwortet_am` schreibt später nur die Funktion (Bonus 3). Löschen über die Website: niemand.
+  `beantwortet_am` schreibt nur die Funktion (Bonus 3, siehe unten). Löschen über die Website: niemand.
 - **Löschfrist:** Datenbank-Job mit `pg_cron`, stündlich: Zeilen älter als **90 Tage** werden
   gelöscht (Demo-Shop; in einem echten Shop mit der Datenschutzerklärung abstimmen).
 - **Hinweis im Formular** (kein Häkchen nötig, weil die Daten nur zur Beantwortung der Anfrage
   dienen): Zweck, 90 Tage, Link zu `datenschutz.html`, „Demo-Shop: bitte nur erfundene Daten“.
   Kurzer Absatz in `datenschutz.html`.
 - Neue Datei `supabase/kontaktanfragen.sql` (darf mehrfach laufen, mit Prüfabfrage).
+
+**Neu 11.12.2026 (Bonus 3, abgestimmt): Antwort per E-Mail senden (Brevo)**
+
+Keine neue Spalte. Die beiden Spalten `antwort_text` und `beantwortet_am` gibt es schon, sie
+werden jetzt zum ersten Mal beschrieben. Neu sind **Rechte** und **Regeln**:
+
+- **Ablauf:** In der Verwaltung bearbeitet der Admin den Entwurf und klickt „Antwort senden“
+  (mit Rückfrage, die die Empfänger-Adresse zeigt). Der Browser schickt an die Funktion `chat`
+  nur `{ art: "senden", anfrage_id, antwort_text }` und das Login-Token.
+- **Wer darf senden?** Nur ein angemeldeter Admin. Die Funktion prüft mit dem Login-Token
+  `ist_admin()` (wie beim Antwortvorschlag). Kein Admin: Abbruch, nichts wird gesendet.
+- **Empfänger nur aus der Datenbank:** Die Funktion lädt `email` selbst aus `kontaktanfragen`.
+  Eine Adresse aus dem Browser wird nie angenommen.
+- **Neues Recht (spaltengenau):** Die Funktion `chat` (Server-Schlüssel, Rolle `service_role`)
+  darf **nur** `antwort_text`, `beantwortet_am` und `status` ändern. Der Admin bekommt im
+  Browser **kein** zusätzliches Recht (weiter nur `status`). So kann niemand einen Text als
+  „verschickt“ speichern, der nicht wirklich verschickt wurde.
+- **Nur einmal senden:** Die Funktion trägt `antwort_text` und `beantwortet_am` nur ein, wenn
+  `beantwortet_am` noch leer ist (sonst Abbruch „Diese Anfrage wurde schon beantwortet“). Erst
+  danach geht die Mail an Brevo. Klappt das Senden nicht, setzt die Funktion beide Spalten
+  wieder auf leer. Ein Doppelklick verschickt also keine zweite Mail.
+- **Nach dem Senden:** `status` = `erledigt`. „Wieder öffnen“ bleibt möglich, `beantwortet_am`
+  bleibt aber stehen; ein zweites Senden gibt es nicht.
+- **Grenze:** höchstens **20 Mails pro Tag** (UTC), gezählt über `beantwortet_am`
+  (Brevo kostenlos: 300 pro Tag).
+- **Demo-Sperre (im Code, nicht in der Datenbank):** Die Funktion sendet nur an Adressen, die im
+  Secret `TEST_EMPFAENGER` stehen. Grund: Im Formular kann jemand eine fremde Adresse eintippen.
+  Im Demo-Shop geht so nie eine Mail an Fremde. Andere Adresse: Abbruch mit Hinweis.
+- **Die Mail:** nur Text (kein HTML), fester Betreff „Deine Anfrage bei Alma Pure (Demo-Shop)“,
+  am Ende ein fester Satz, dass es ein Demo-Shop ohne echte Bestellungen ist. Der Name aus dem
+  Formular wird **nicht** automatisch eingesetzt; die Anrede steht im Text des Admins.
+- **Geheimnisse nur in Supabase** (Edge Functions → Secrets), nie in einer Datei:
+  `BREVO_API_KEY` (Schlüssel), `BREVO_ABSENDER` (Absender-Adresse, ist eine echte Angabe),
+  `TEST_EMPFAENGER` (erlaubte Test-Adressen). Trägt die Nutzerin selbst ein.
+- **Kein Eintrag in `chat_protokoll`:** Beim Senden wird Claude nicht gefragt, es entstehen
+  keine Token-Kosten. Was gesendet wurde, steht in `kontaktanfragen` (und wird mit der Zeile
+  nach 90 Tagen gelöscht).
+- **An Claude geht nichts**, auch nicht der Antworttext.
+- **Datenschutz:** kurzer Absatz in `datenschutz.html`: Antworten verschickt der Dienst Brevo
+  (Firma in Frankreich, EU).
+- Umsetzung in `supabase/kontaktanfragen.sql` (neue Rechte, Prüfregel, Prüfabfrage erweitert).
 
 ## Bewusste Ausnahmen (Denormalisierung)
 
@@ -563,7 +604,7 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | Funktion `statistik_auswerten` (neu) | – | – (wird abgelehnt) | aufrufen |
 | `chat_protokoll` (neu) | – | – | – (Zeilen und Texte nur im Supabase-Dashboard; schreiben nur die Funktion `chat`; Summen ohne Texte über die Funktion `chat_auswerten()`, seit 10.12.2026) |
 | `faq` (neu) | aktive lesen | aktive lesen | aktive lesen (pflegen nur im Supabase-Dashboard) |
-| `kontaktanfragen` (neu) | – (eintragen nur über die Funktion `chat`) | – (ebenso) | alle lesen, nur `status` ändern (nicht löschen) |
+| `kontaktanfragen` (neu) | – (eintragen nur über die Funktion `chat`) | – (ebenso) | alle lesen, nur `status` ändern (nicht löschen); Antwort senden nur über die Funktion `chat`, die dann `antwort_text`, `beantwortet_am` und `status` schreibt (Bonus 3, seit 11.12.2026) |
 
 - **RLS** (Row Level Security, Zeilen-Schutz) ist auf allen Tabellen eingeschaltet: Ohne passende Regel sieht niemand eine Zeile.
 - Die Rechte werden **ausdrücklich** mit `grant` vergeben, vorher nimmt `revoke` alle Standardrechte weg. Das Ändern im Profil ist **spaltengenau** erlaubt (nur `vorname`, `nachname`, `strasse`, `hausnummer`, `plz`, `ort`).
@@ -702,6 +743,10 @@ Alle Einträge des Besuchs tragen dieselbe Fassung (`b`): Der Besuch hat die Pro
 17. ~~**Antwortvorschlag:** Neue Spalte `chat_protokoll.art`?~~ **Erledigt 10.12.2026:**
     freigegeben (`chat` / `vorschlag`), Texte bei Vorschlägen leer, Anliegen maskiert und
     ohne Name und E-Mail an Claude, umgesetzt in `supabase/chat_protokoll.sql` (Teil 1b).
+18. ~~**Antwort per E-Mail (Bonus 3):** Darf die Funktion `chat` `antwort_text`,
+    `beantwortet_am` und `status` schreiben?~~ **Freigegeben 11.12.2026:** ja, nur einmal je
+    Anfrage, höchstens 20 Mails pro Tag, nur an Adressen aus `TEST_EMPFAENGER`;
+    `antwort_text` 1 bis 3000 Zeichen. Umsetzung in `supabase/kontaktanfragen.sql` (Teil 2b).
 
 ### Erledigt (03.12.2026)
 

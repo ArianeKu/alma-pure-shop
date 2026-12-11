@@ -19,6 +19,10 @@
 // GEHEIMNISSE: Hier steht kein Schlüssel. Die Funktion liest
 //   - ANTHROPIC_API_KEY: trägst du selbst in Supabase unter
 //     Edge Functions > Secrets ein (nie in eine Datei!)
+//   - Seit 11.12.2026 (Bonus 3, Antwort per E-Mail), ebenfalls nur als Secret:
+//     BREVO_API_KEY (Schlüssel von Brevo), BREVO_ABSENDER (bestätigte
+//     Absender-Adresse bei Brevo), TEST_EMPFAENGER (Adressen, an die im
+//     Demo-Shop gesendet werden darf, mit Komma getrennt)
 //   - SUPABASE_URL, SUPABASE_ANON_KEY und SUPABASE_SERVICE_ROLE_KEY: stellt
 //     Supabase jeder Funktion automatisch bereit; die Werte stehen nirgends im Code.
 //
@@ -26,8 +30,9 @@
 //   - öffentlicher Schlüssel (anon): Produkte und häufige Fragen LESEN. Es gelten dieselben
 //     Regeln (RLS) wie auf der Website, also nur aktive Produkte. Kundendaten,
 //     Bestellungen, Statistik und Protokoll gibt dieser Schlüssel nicht her.
-//   - Server-Schlüssel (service_role): NUR das Chat-Protokoll schreiben und
-//     die Tagesgrenze zählen. Er wird nie für Produktdaten benutzt.
+//   - Server-Schlüssel (service_role): NUR das Chat-Protokoll schreiben,
+//     Kontaktanfragen eintragen, die Tagesgrenzen zählen und (seit Bonus 3)
+//     eine gesendete Antwort eintragen. Er wird nie für Produktdaten benutzt.
 //   Claude selbst hat keinen Zugang zur Datenbank. Es sieht nur den Text,
 //   den diese Funktion mitschickt.
 //
@@ -161,7 +166,8 @@ function corsKoepfe(herkunft: string): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": herkunft,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    // authorization: nur für Antwortvorschläge (Bonus 2), dort schickt die Verwaltung das Login mit
+    // authorization: nur für Antwortvorschläge (Bonus 2) und das Senden einer Antwort
+    // (Bonus 3), dort schickt die Verwaltung das Login mit
     "Access-Control-Allow-Headers": "content-type, authorization",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
@@ -635,6 +641,186 @@ async function vorschlagErstellen(
   }
 }
 
+// ---------------------------------------------------------------------
+// ANTWORT PER E-MAIL SENDEN (Bonus 3, seit 11.12.2026)
+// Kommt aus der Verwaltung ({ art: "senden", anfrage_id: 5, antwort_text: "…" })
+// mit dem Login-Token des Admins. Ablauf:
+//   1. Mit DIESEM Token die Datenbank fragen: ist_admin()? Sonst Abbruch.
+//   2. Die Anfrage selbst laden. Die Empfänger-Adresse kommt NUR aus der
+//      Datenbank, nie aus dem Browser.
+//   3. Demo-Sperre: nur an Adressen aus dem Secret TEST_EMPFAENGER.
+//   4. Tagesgrenze: höchstens 20 Mails pro Tag (UTC).
+//   5. Erst die Antwort eintragen, und zwar nur, wenn die Anfrage noch nicht
+//      beantwortet ist ("reservieren"). So verschickt ein Doppelklick keine
+//      zweite Mail.
+//   6. Mail über Brevo senden (nur Text, kein HTML). Klappt das nicht: Eintrag
+//      wieder zurücknehmen. (Seltener Fall: Brevo hat gesendet, die Bestätigung
+//      kommt aber nicht an. Dann ist ein zweites Senden möglich.)
+//   7. Status auf "erledigt".
+//   Claude wird NICHT gefragt, darum auch keine Zeile im Chat-Protokoll.
+// ---------------------------------------------------------------------
+const MAX_MAILS_PRO_TAG = 20;
+const MAX_ZEICHEN_ANTWORT = 3000;            // wie die Prüfregel in kontaktanfragen
+const BREVO_ADRESSE = "https://api.brevo.com/v3/smtp/email";
+const MAIL_ABSENDER_NAME = "Alma Pure (Demo-Shop)";
+const MAIL_BETREFF = "Deine Anfrage bei Alma Pure (Demo-Shop)";
+const MAIL_FUSS =
+  "\n\n--\nAlma Pure ist ein Demo-Shop zu Lernzwecken. Es werden keine Waren verschickt und keine Zahlungen verarbeitet.";
+const MELDUNG_SENDEN_NICHT_EINGERICHTET =
+  "Das Senden ist noch nicht eingerichtet (Secrets BREVO_API_KEY, BREVO_ABSENDER und TEST_EMPFAENGER in Supabase prüfen).";
+
+async function antwortSenden(
+  anfrage: Request, eingabe: Record<string, unknown>, herkunft: string,
+): Promise<Response> {
+  // Eingaben prüfen: Nummer der Anfrage und Antworttext (1 bis 3000 Zeichen)
+  const anfrageId = eingabe.anfrage_id;
+  if (typeof anfrageId !== "number" || !Number.isInteger(anfrageId) || anfrageId < 1) {
+    return jsonAntwort({ fehler: "Die Anfrage ist ungültig." }, 400, herkunft);
+  }
+  const antwortText = (typeof eingabe.antwort_text === "string" ? eingabe.antwort_text : "")
+    .replace(/\r\n?/g, "\n")                                     // einheitliche Zeilenumbrüche
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "")          // unsichtbare Steuerzeichen weg
+    .trim();
+  if (antwortText === "") {
+    return jsonAntwort({ fehler: "Bitte schreibe zuerst eine Antwort." }, 400, herkunft);
+  }
+  if (antwortText.length > MAX_ZEICHEN_ANTWORT) {
+    return jsonAntwort({ fehler: `Die Antwort darf höchstens ${MAX_ZEICHEN_ANTWORT} Zeichen haben.` }, 400, herkunft);
+  }
+
+  // Login-Token aus der Verwaltung (ohne Token: nichts wird gesendet)
+  const token = anfrage.headers.get("authorization") ?? "";
+  if (!TOKEN_MUSTER.test(token)) {
+    return jsonAntwort({ fehler: "Bitte melde dich als Admin an." }, 401, herkunft);
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const oeffentlicherSchluessel = Deno.env.get("SUPABASE_ANON_KEY");
+  const serverSchluessel = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !oeffentlicherSchluessel || !serverSchluessel) {
+    return jsonAntwort({ fehler: MELDUNG_NICHT_VERFUEGBAR }, 503, herkunft);
+  }
+
+  // 1. Verbindung MIT DEM LOGIN DES ADMINS: Ist das ein Admin?
+  const alsAngemeldet = createClient(supabaseUrl, oeffentlicherSchluessel, {
+    auth: { persistSession: false },
+    global: { headers: { Authorization: token } },
+  });
+  const admin = await alsAngemeldet.rpc("ist_admin");
+  if (admin.error || admin.data !== true) {
+    return jsonAntwort({ fehler: "Nur für Admins." }, 403, herkunft);
+  }
+
+  // Erst jetzt die Brevo-Secrets lesen (ohne sie: nichts senden)
+  const brevoSchluessel = Deno.env.get("BREVO_API_KEY");
+  const absender = (Deno.env.get("BREVO_ABSENDER") ?? "").trim();
+  const testEmpfaenger = (Deno.env.get("TEST_EMPFAENGER") ?? "")
+    .split(",").map((adresse) => adresse.trim().toLowerCase()).filter((adresse) => adresse !== "");
+  if (!brevoSchluessel || !EMAIL_MUSTER.test(absender) || testEmpfaenger.length === 0) {
+    return jsonAntwort({ fehler: MELDUNG_SENDEN_NICHT_EINGERICHTET }, 503, herkunft);
+  }
+
+  // 2. Die Anfrage selbst laden (Empfänger nur aus der Datenbank)
+  const gefunden = await alsAngemeldet.from("kontaktanfragen")
+    .select("email, beantwortet_am").eq("id", anfrageId).maybeSingle();
+  if (gefunden.error) {
+    console.error("Kontaktanfrage nicht lesbar:", gefunden.error.message);
+    return jsonAntwort({ fehler: MELDUNG_NICHT_VERFUEGBAR }, 503, herkunft);
+  }
+  if (!gefunden.data) {
+    return jsonAntwort({ fehler: "Diese Anfrage gibt es nicht mehr." }, 404, herkunft);
+  }
+  if (gefunden.data.beantwortet_am) {
+    return jsonAntwort({ fehler: "Diese Anfrage wurde schon beantwortet." }, 409, herkunft);
+  }
+  const empfaenger = String(gefunden.data.email).trim();
+
+  // 3. Demo-Sperre: nur an Test-Adressen (im Code abgesichert, nicht nur in der Anleitung)
+  if (!testEmpfaenger.includes(empfaenger.toLowerCase())) {
+    return jsonAntwort({
+      fehler: "Demo-Sperre: Gesendet wird nur an deine Test-Adressen (Secret TEST_EMPFAENGER). Diese Anfrage hat eine andere Adresse.",
+    }, 403, herkunft);
+  }
+
+  // Ab hier mit dem Server-Schlüssel (darf nur antwort_text, beantwortet_am, status ändern)
+  const datenbank = createClient(supabaseUrl, serverSchluessel, { auth: { persistSession: false } });
+
+  // 4. Tagesgrenze
+  const heute = new Date();
+  heute.setUTCHours(0, 0, 0, 0);
+  const proTag = await datenbank.from("kontaktanfragen")
+    .select("id", { count: "exact", head: true }).gte("beantwortet_am", heute.toISOString());
+  if (proTag.error) {
+    console.error("Tagesgrenze für Mails nicht prüfbar:", proTag.error.message);
+    return jsonAntwort({ fehler: MELDUNG_NICHT_VERFUEGBAR }, 503, herkunft);
+  }
+  if ((proTag.count ?? 0) >= MAX_MAILS_PRO_TAG) {
+    return jsonAntwort({ fehler: `Heute wurden schon ${MAX_MAILS_PRO_TAG} Antworten gesendet. Bitte versuche es morgen wieder.` }, 429, herkunft);
+  }
+
+  // 5. Reservieren: nur eintragen, wenn beantwortet_am noch leer ist
+  const zeitpunkt = new Date().toISOString();
+  const reserviert = await datenbank.from("kontaktanfragen")
+    .update({ antwort_text: antwortText, beantwortet_am: zeitpunkt })
+    .eq("id", anfrageId).is("beantwortet_am", null)
+    .select("id");
+  if (reserviert.error) {
+    console.error("Antwort konnte nicht eingetragen werden:", reserviert.error.message);
+    return jsonAntwort({ fehler: MELDUNG_NICHT_VERFUEGBAR }, 503, herkunft);
+  }
+  if (!reserviert.data || reserviert.data.length !== 1) {
+    return jsonAntwort({ fehler: "Diese Anfrage wurde schon beantwortet." }, 409, herkunft);
+  }
+
+  // Bei einem Fehler beim Senden: Eintrag zurücknehmen, damit neu gesendet werden kann
+  const zuruecknehmen = async () => {
+    const { error } = await datenbank.from("kontaktanfragen")
+      .update({ antwort_text: null, beantwortet_am: null }).eq("id", anfrageId);
+    if (error) console.error("Eintrag konnte nicht zurückgenommen werden:", error.message);
+  };
+
+  // 6. Mail über Brevo senden (nur Text)
+  let brevo: Response;
+  try {
+    brevo = await fetch(BREVO_ADRESSE, {
+      method: "POST",
+      headers: {
+        "api-key": brevoSchluessel,
+        "content-type": "application/json",
+        "accept": "application/json",
+      },
+      body: JSON.stringify({
+        sender: { name: MAIL_ABSENDER_NAME, email: absender },
+        to: [{ email: empfaenger }],
+        subject: MAIL_BETREFF,
+        textContent: antwortText + MAIL_FUSS,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch (fehler) {
+    console.error("Brevo nicht erreichbar:", fehler instanceof Error ? fehler.message : fehler);
+    await zuruecknehmen();
+    return jsonAntwort({ fehler: "Der E-Mail-Dienst ist gerade nicht erreichbar. Bitte versuche es später noch einmal." }, 502, herkunft);
+  }
+  if (!brevo.ok) {
+    // Brevo nennt den Grund in "message" (nie den Schlüssel). Nur ins Log, nicht an den Browser.
+    const grund = await brevo.json().catch(() => ({}));
+    console.error(`Brevo hat abgelehnt (${brevo.status}):`, (grund as { message?: unknown }).message ?? "ohne Grund");
+    await zuruecknehmen();
+    const hinweis = brevo.status === 401 || brevo.status === 403
+      ? "Brevo lehnt den Zugang ab. Prüfe den Schlüssel und die IP-Sperre bei Brevo."
+      : "Brevo hat die E-Mail abgelehnt. Prüfe, ob die Absender-Adresse bei Brevo bestätigt ist.";
+    return jsonAntwort({ fehler: hinweis }, 502, herkunft);
+  }
+
+  // 7. Status auf "erledigt" (klappt das nicht, ist die Mail trotzdem verschickt)
+  const erledigt = await datenbank.from("kontaktanfragen")
+    .update({ status: "erledigt" }).eq("id", anfrageId);
+  if (erledigt.error) console.error("Status konnte nicht gesetzt werden:", erledigt.error.message);
+
+  return jsonAntwort({ ok: true, beantwortet_am: zeitpunkt }, 200, herkunft);
+}
+
 // Eine Zeile ins Protokoll schreiben. Fehler dabei stören den Chat nicht.
 // deno-lint-ignore no-explicit-any
 async function protokollieren(datenbank: any, zeile: Record<string, unknown>) {
@@ -690,6 +876,10 @@ Deno.serve(async (anfrage: Request) => {
   // "vorschlag" = Antwortentwurf für eine Kontaktanfrage (Bonus 2, nur Admin)
   if (eingabe.art === "vorschlag") {
     return await vorschlagErstellen(anfrage, eingabe as Record<string, unknown>, herkunft);
+  }
+  // "senden" = freigegebene Antwort per E-Mail verschicken (Bonus 3, nur Admin)
+  if (eingabe.art === "senden") {
+    return await antwortSenden(anfrage, eingabe as Record<string, unknown>, herkunft);
   }
   if (eingabe.art !== undefined && eingabe.art !== "chat") {
     return jsonAntwort({ fehler: "Die Anfrage ist ungültig." }, 400, herkunft);
