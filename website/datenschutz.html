@@ -7,7 +7,7 @@
        und verbindet sich nur mit unserer Supabase-Datenbank. Skripte nur aus eigenen Dateien. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://yxcaqhcbugavmklsafku.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Datenschutz – Alma Pure (Demo-Shop)</title>
-  <meta name="description" content="Datenschutzhinweise von Alma Pure, einem fiktiven Demo-Shop. Platzhalterseite für ein Übungsprojekt.">
+  <meta name="description" content="Datenschutzerklärung von Alma Pure, einem fiktiven Demo-Shop: was mit deinen Daten passiert, wozu, auf welcher Grundlage und wie lange.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" type="image/svg+xml" href="bilder/alma-pure-symbol.svg">
 </head>
@@ -49,69 +49,118 @@
     <section class="seiten-kopf" aria-labelledby="seitentitel">
       <div class="container">
         <span class="ueberzeile">Rechtliches</span>
-        <h1 id="seitentitel">Datenschutz</h1>
-        <p class="einleitung">Dies ist eine Platzhalterseite. Alma Pure ist ein erfundener Demo-Shop zu Lernzwecken und kein echtes Unternehmen.</p>
-        <p>Stand: 4. Dezember 2026</p>
+        <h1 id="seitentitel">Datenschutzerklärung</h1>
+        <p class="einleitung">Alma Pure ist ein erfundener Demo-Shop zu Lernzwecken und kein echtes Unternehmen. Diese Erklärung beschreibt ehrlich, was der Shop technisch mit deinen Daten macht. Angaben zum Betreiber stehen als Platzhalter in eckigen Klammern.</p>
+        <p>Stand: 11. Dezember 2026</p>
       </div>
     </section>
 
-    <!-- WAS DIESE DEMO TUT -->
-    <section aria-labelledby="demo-titel">
+    <!-- PFLEGEHINWEIS: Diese Seite muss zum Code passen (Regel in CLAUDE.md).
+         Neuer Dienst, neue Tabelle mit Personendaten, neuer Eintrag im Browser-Speicher
+         oder neue Frist: hier anpassen und das Stand-Datum oben setzen.
+         Die Anker #chat-titel und #kontaktanfragen-titel verlinkt js/chat.js. -->
+    <section aria-labelledby="verantwortlich-titel">
       <div class="container textspalte">
-        <h2 id="demo-titel">Was in diesem Demo-Shop passiert</h2>
-        <p><strong>Bestellungen werden gespeichert.</strong> Wenn du an der Kasse eine Demo-Bestellung abschickst, speichern wir deinen Namen, deine E-Mail-Adresse, die Rechnungs- und gegebenenfalls die Lieferadresse, die Zahlungsart und die bestellten Produkte als Testbestellung in unserer Datenbank (Anbieter Supabase, Rechenzentrum in Irland). Einsehen kann sie nur der Betreiber. Es wird nichts verschickt und nichts bezahlt, und du erhältst keine E-Mail. Bitte gib nur erfundene Angaben ein. [Speicherdauer: in einem echten Shop festzulegen, z.&nbsp;B. nach den gesetzlichen Aufbewahrungsfristen]</p>
-        <p><strong>Kontaktformular ohne Versand.</strong> Für das Kontaktformular gilt dasselbe: Name, E-Mail-Adresse, Thema, eine freiwillige Bestellnummer und deine Nachricht werden nur in deinem Browser geprüft und angezeigt, aber weder verschickt noch gespeichert.</p>
-        <p><strong>Kundenkonto (freiwillig).</strong> Du kannst ein Kundenkonto anlegen. Dafür speichert unser Datenbank-Anbieter deine E-Mail-Adresse und dein Passwort. Das Passwort wird nur verschlüsselt als sogenannter Hashwert gespeichert. Dazu kommen dein Vor- und Nachname und, wenn du möchtest, deine Adresse. Bestellst du angemeldet, wird deine Rechnungsadresse im Konto gespeichert, damit sie beim nächsten Mal schon ausgefüllt ist. Name und Adresse kannst du unter „Mein Konto“ ändern. Möchtest du dein Konto löschen lassen, genügt eine Nachricht an die verantwortliche Stelle (siehe unten). Einen Newsletter gibt es nicht.</p>
-        <p><strong>Warenkorb nur in deinem Browser.</strong> Was du in den Warenkorb legst, speichert dein eigener Browser im sogenannten „lokalen Speicher“. Diese Angaben werden nicht an uns übertragen. Du kannst sie jederzeit löschen, indem du den Warenkorb leerst oder die Websitedaten in deinem Browser entfernst.</p>
-        <p><strong>Keine Werbung, keine fremden Analyse-Werkzeuge.</strong> Schriften und Bilder liegen direkt auf dieser Website. Es gibt keine Werbung, keine Werbe-Cookies und keine Analyse-Werkzeuge fremder Anbieter wie Google Analytics. Für Kundenkonto, Bestellungen und, nur mit deiner Einwilligung, für eine eigene einfache Statistik nutzen wir den Datenbank-Anbieter Supabase (Rechenzentrum in Irland, EU). Er arbeitet in unserem Auftrag. Die Statistik ist im nächsten Abschnitt beschrieben.</p>
-        <p><strong>Hosting.</strong> Die Website wird über GitHub Pages bereitgestellt. Beim Aufruf einer Website werden technisch bedingt Verbindungsdaten wie die IP-Adresse an den Anbieter des Hostings übertragen.</p>
 
-        <!-- STATISTIK: muss zum Banner (js/einwilligung.js), zu js/tracking.js und zu
-             supabase/schema.sql passen. Ändert sich dort etwas, hier nachziehen. -->
-        <h2 id="statistik-titel">Statistik (nur mit deiner Einwilligung)</h2>
-        <p><strong>Wozu?</strong> Wir möchten verstehen, wie unser Demo-Shop genutzt wird, um ihn zu verbessern. Dafür zählen wir, welche Seiten und Produkte angesehen, in den Warenkorb gelegt, wieder herausgenommen und bestellt werden und ob die Kasse geöffnet wird.</p>
-        <p><strong>Vergleich zweier Fassungen (A/B-Test):</strong> Zeitweise zeigen wir zwei Fassungen einer Seite und vergleichen, welche verständlicher ist. Jeder Besuch bekommt zufällig eine der beiden Fassungen und behält sie bis zum Ende des Besuchs. Ohne Einwilligung siehst du immer Fassung A. <strong>Zurzeit läuft kein Vergleich</strong>, alle Besucher sehen dieselbe Seite. Der letzte Vergleich betraf die Produktseite (Fassung B mit dem Hinweis auf die versandkostenfreie Lieferung direkt unter dem Button „In den Warenkorb“) und endete am 08.12.2026. Die dabei gezählten Einträge werden wie alle anderen nach 30 Tagen gelöscht.</p>
-        <p><strong>Rechtsgrundlage:</strong> Deine Einwilligung über den Hinweis „Deine Zustimmung zur Statistik“ (§&nbsp;25 Abs.&nbsp;1 TDDDG für das Speichern in deinem Browser, Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;a DSGVO für die Verarbeitung). Ohne Einwilligung wird nichts gespeichert und nichts gesendet.</p>
-        <p><strong>Was wird gezählt?</strong> Je Handlung ein Eintrag mit:</p>
-        <ul>
-          <li>der Art der Handlung, z.&nbsp;B. „Seite angesehen“ oder „in den Warenkorb gelegt“</li>
-          <li>der Seite, ohne Zusätze in der Adresse</li>
-          <li>bei Produkten: Produktnummer, Menge und Preis</li>
-          <li>beim Warenkorb, beim Öffnen der Kasse und bei der Bestellung: Anzahl der Artikel und Warenwert ohne Versand</li>
-          <li>einer Zufallsnummer für deinen Besuch</li>
-          <li>während eines Vergleichs: der Fassung, die du siehst (A oder B)</li>
-          <li>dem Zeitpunkt, nur auf die volle Stunde genau</li>
-        </ul>
-        <p><strong>Was wird nicht gezählt?</strong> Dein Name, deine E-Mail-Adresse, deine Adresse, dein Kundenkonto, die Bestellnummer, Eingaben in Formulare und deine IP-Adresse. Bei einem späteren Besuch erkennen wir dich nicht wieder. Die Angaben sind <strong>pseudonym</strong>: Sie enthalten keinen Namen, gehören aber über die Zufallsnummer zu einem Besuch.</p>
-        <p><strong>Die Zufallsnummer</strong> legt dein Browser erst nach „Alle akzeptieren“ an, im Sitzungsspeicher, zusammen mit der Fassung für einen laufenden Vergleich. Nach 30 Minuten ohne Aktivität gibt es eine neue (und die Fassung wird neu ausgelost). Wenn du den Tab schließt, wird sie gelöscht.</p>
-        <p><strong>Wo und wer?</strong> Die Einträge liegen bei unserem Datenbank-Anbieter Supabase in Irland (EU), der in unserem Auftrag arbeitet. Einsehen kann sie nur der Betreiber, dessen eigene Besuche nicht mitgezählt werden. Der Datenbank-Anbieter verarbeitet IP-Adressen technisch für die Sicherheit, etwa zum Schutz vor Missbrauch. In der Statistik stehen sie nicht.</p>
-        <p><strong>Wie lange?</strong> Jeder Eintrag wird nach 30 Tagen automatisch gelöscht. Zum Schutz vor Missbrauch nimmt die Datenbank höchstens 10&nbsp;000 Einträge pro Tag an. Darüber hinaus wird an diesem Tag nicht mehr gezählt.</p>
-        <p><strong>Widerruf:</strong> Du kannst deine Einwilligung jederzeit ändern. Ab dann wird nichts mehr gezählt, und die Zufallsnummer wird gelöscht. Schon gezählte Einträge werden spätestens nach 30 Tagen gelöscht.</p>
-        <!-- Öffnet den Hinweis (js/einwilligung.js); ohne JavaScript bleibt man einfach auf dieser Seite -->
-        <p><a href="datenschutz.html" class="button einwilligung-oeffnen">Datenschutz-Einstellungen öffnen</a></p>
+        <!-- 1. VERANTWORTLICHER -->
+        <h2 id="verantwortlich-titel">1. Wer ist verantwortlich?</h2>
+        <p>[Name des Unternehmens und Rechtsform]<br>
+          [Straße und Hausnummer]<br>
+          [Postleitzahl und Ort]<br>
+          E-Mail: [E-Mail-Adresse für Datenschutzanfragen]</p>
+        <p><strong>Datenschutzbeauftragte Person:</strong> [Name und Kontakt, falls benannt]. Weil der Shop einen KI-Chat nutzt, müsste ein echter Shop prüfen, ob eine Datenschutz-Folgenabschätzung und damit eine datenschutzbeauftragte Person nötig ist (Art.&nbsp;35 DSGVO, §&nbsp;38 BDSG).</p>
 
-        <!-- CHAT-ASSISTENT: muss zu js/chat.js, supabase/functions/chat/index.ts und
-             supabase/chat_protokoll.sql passen. Ausführlicher Abschnitt folgt im Kurs am Freitag. -->
-        <h2 id="chat-titel">Chat-Assistent (KI)</h2>
-        <p><strong>Was ist das?</strong> Unten rechts auf jeder Shop-Seite kannst du einem Chat-Assistenten Fragen zu unseren Produkten, zum Versand, zur Rückgabe und zur Bezahlung stellen. Die Antworten schreibt eine KI (das Sprachmodell Claude von Anthropic), kein Mensch. Sie können Fehler enthalten. Verbindlich sind die Angaben auf den Seiten des Shops.</p>
-        <p><strong>Wohin gehen deine Fragen?</strong> Deine Frage und die letzten Nachrichten des Gesprächs gehen über eine Funktion bei unserem Datenbank-Anbieter Supabase (Irland, EU) an die Schnittstelle von Anthropic (USA), die daraus die Antwort berechnet. E-Mail-Adressen, Telefonnummern und IBANs ersetzen wir vorher durch Platzhalter. Anthropic verwendet diese Daten nach eigenen Angaben nicht zum Training und löscht sie in der Regel nach 30 Tagen.</p>
-        <p><strong>Was speichern wir?</strong> Je Antwort: eine Zufallsnummer für das Gespräch, die Nummer der Frage, die Seite, ob du am Handy oder Computer chattest, Zeitpunkt, Antwortzeit, Anzahl der verarbeiteten Textbausteine (Tokens), Kosten und ob ein Fehler auftrat. Dazu deine Frage und die Antwort, beide mit Platzhaltern statt E-Mail, Telefon und IBAN. <strong>Nicht gespeichert</strong> werden deine IP-Adresse und dein Kundenkonto. Einsehen kann das Protokoll nur der Betreiber.</p>
-        <p><strong>Wie lange?</strong> Fragen und Antworten löschen wir nach 30 Tagen automatisch. Die Zahlen ohne Text (z.&nbsp;B. Kosten und Antwortzeit) bleiben 12 Monate, danach wird auch der Rest gelöscht. In deinem Browser speichert der Chat nichts: Nach dem Neuladen der Seite beginnt ein neues Gespräch.</p>
-        <p><strong>Bitte gib keine persönlichen Daten ein</strong>, also keinen Namen, keine Adresse und keine Bestellnummer. Für Fragen zu einer Bestellung bietet dir der Chat ein eigenes Formular an (siehe unten).</p>
-        <p>[In einem echten Shop zu ergänzen: Rechtsgrundlage, Übermittlung in die USA und Vertrag mit Anthropic. Wird fachkundig geprüft.]</p>
-
-        <!-- KONTAKTANFRAGEN: muss zu js/chat.js, supabase/functions/chat/index.ts und
-             supabase/kontaktanfragen.sql passen. Ausführlicher Abschnitt folgt (Tag 55). -->
-        <h2 id="kontaktanfragen-titel">Kontaktanfragen im Chat</h2>
-        <p><strong>Was ist das?</strong> Möchtest du mit einem Menschen sprechen, hast du eine Reklamation oder eine Frage zu einer Bestellung, zeigt der Chat ein kurzes Formular. Das Formular sendest nur du selbst ab.</p>
-        <p><strong>Was speichern wir?</strong> Deinen Namen (freiwillig), deine E-Mail-Adresse, dein Anliegen, den Zeitpunkt und die Zufallsnummer des Gesprächs. Wir brauchen diese Angaben nur, um dir zu antworten. <strong>Nicht gespeichert</strong> werden deine IP-Adresse, dein Kundenkonto und der Gesprächsverlauf. Lesen kann die Anfragen nur der Betreiber. Lässt er sich für die Antwort einen Entwurf von der KI vorschlagen, geht nur dein Anliegen an die KI (über die oben beschriebene Schnittstelle), ohne Name und E-Mail-Adresse und mit Platzhaltern statt E-Mail, Telefon und IBAN. Ein Mensch prüft jeden Entwurf, bevor er dir antwortet.</p>
-        <p><strong>Wie lange?</strong> Wir löschen jede Anfrage nach 90 Tagen automatisch.</p>
-        <p><strong>Demo-Shop:</strong> Bitte gib nur erfundene Daten ein.</p>
-        <p>[In einem echten Shop zu ergänzen: Rechtsgrundlage und Ansprechpartner. Wird fachkundig geprüft.]</p>
-
-        <h2 id="speicher-titel">Was dein Browser speichert</h2>
-        <p>Dieser Shop setzt <strong>keine Cookies</strong>. Er nutzt nur den Speicher deines Browsers:</p>
+        <!-- 2. ÜBERBLICK -->
+        <h2 id="ueberblick-titel">2. Überblick: Was passiert mit deinen Daten?</h2>
+        <p>Die Tabelle zeigt alle Verarbeitungen auf einen Blick. Ausführlich stehen sie in den Abschnitten darunter.</p>
         <!-- tabindex="0": Auf dem Handy lässt sich die Tabelle auch mit der Tastatur seitlich verschieben -->
+        <div class="tabelle-wrap" role="region" aria-labelledby="ueberblick-titel" tabindex="0">
+          <table class="verwaltung-tabelle">
+            <thead>
+              <tr>
+                <th scope="col">Was</th>
+                <th scope="col">Rechtsgrundlage</th>
+                <th scope="col">Wer bekommt die Daten (Ort)</th>
+                <th scope="col">Wie lange</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Aufruf der Website (Hosting)</th>
+                <td>berechtigtes Interesse, Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f</td>
+                <td>GitHub (USA)</td>
+                <td>legt GitHub fest</td>
+              </tr>
+              <tr>
+                <th scope="row">Datenbank, Anmeldung, Funktionen</th>
+                <td>je nach Zweck, siehe unten; technische Logs lit.&nbsp;f</td>
+                <td>Supabase (Irland, EU)</td>
+                <td>Logs höchstens 24 Stunden</td>
+              </tr>
+              <tr>
+                <th scope="row">Warenkorb und Anmeldung im Browser</th>
+                <td>unbedingt erforderlich, §&nbsp;25 Abs.&nbsp;2 Nr.&nbsp;2 TDDDG</td>
+                <td>niemand, nur dein Browser</td>
+                <td>bis du sie löschst oder dich abmeldest</td>
+              </tr>
+              <tr>
+                <th scope="row">Kundenkonto</th>
+                <td>Vertrag, lit.&nbsp;b</td>
+                <td>Supabase (Irland, EU)</td>
+                <td>bis du die Löschung verlangst</td>
+              </tr>
+              <tr>
+                <th scope="row">Demo-Bestellung</th>
+                <td>Vertrag, lit.&nbsp;b</td>
+                <td>Supabase (Irland, EU)</td>
+                <td>bis zur Löschung der Testdaten</td>
+              </tr>
+              <tr>
+                <th scope="row">Statistik und A/B-Test</th>
+                <td>Einwilligung, lit.&nbsp;a und §&nbsp;25 Abs.&nbsp;1 TDDDG</td>
+                <td>Supabase (Irland, EU)</td>
+                <td>30 Tage</td>
+              </tr>
+              <tr>
+                <th scope="row">Chat-Assistent (KI)</th>
+                <td>berechtigtes Interesse, lit.&nbsp;f</td>
+                <td>Supabase (Irland, EU), Anthropic (USA)</td>
+                <td>Texte 30 Tage, Zahlen 12 Monate</td>
+              </tr>
+              <tr>
+                <th scope="row">Kontaktanfrage im Chat</th>
+                <td>lit.&nbsp;b bei Bestellungen, sonst lit.&nbsp;f</td>
+                <td>Supabase (Irland, EU); nur das Anliegen an Anthropic (USA)</td>
+                <td>90 Tage</td>
+              </tr>
+              <tr>
+                <th scope="row">Kontaktseite</th>
+                <td>keine Verarbeitung</td>
+                <td>niemand, nichts wird gesendet</td>
+                <td>nichts gespeichert</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Es gibt <strong>keine Cookies, keine Werbung, keinen Newsletter und keine Analyse-Werkzeuge fremder Anbieter</strong> wie Google Analytics. Schriften und Bilder liegen direkt auf dieser Website.</p>
+
+        <!-- 3. HOSTING -->
+        <h2 id="hosting-titel">3. Aufruf der Website (Hosting bei GitHub Pages)</h2>
+        <p><strong>Was?</strong> Die Website wird über GitHub Pages ausgeliefert. Bei jedem Aufruf überträgt dein Browser technisch bedingt deine IP-Adresse und Angaben wie Uhrzeit und aufgerufene Seite. GitHub speichert die IP-Adresse laut eigener Dokumentation zu Sicherheitszwecken, auch wenn du kein GitHub-Konto hast. Wir selbst sehen diese Daten nicht.</p>
+        <p><strong>Wozu und Rechtsgrundlage?</strong> Damit die Seite sicher und zuverlässig bei dir ankommt und Angriffe abgewehrt werden können. Das ist unser berechtigtes Interesse (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO).</p>
+        <p><strong>Empfänger und Drittland:</strong> GitHub, Inc., USA. Die Übermittlung ist laut GitHub über das EU-US Data Privacy Framework und Standardvertragsklauseln abgesichert (Art.&nbsp;45 und 46 DSGVO).</p>
+        <p><strong>Wie lange?</strong> Eine feste Frist nennt GitHub nicht. Es gilt die Datenschutzerklärung von GitHub (GitHub General Privacy Statement).</p>
+
+        <!-- 4. SUPABASE -->
+        <h2 id="supabase-titel">4. Unser Datenbank-Anbieter Supabase</h2>
+        <p><strong>Was?</strong> Produkte, Kundenkonten, Bestellungen, die Statistik, das Chat-Protokoll und Kontaktanfragen liegen bei Supabase. Dort laufen auch die Anmeldung und die Funktion für den Chat. Schon beim Laden der Produkte verbindet sich dein Browser mit Supabase. Dabei fällt deine IP-Adresse an.</p>
+        <p><strong>Empfänger und Ort:</strong> Supabase, Inc. arbeitet in unserem Auftrag auf Grundlage eines Vertrags zur Auftragsverarbeitung (Art.&nbsp;28 DSGVO). Die Datenbank steht in Irland (EU). Für Support kann Supabase auch von außerhalb der EU zugreifen. Dafür gelten Standardvertragsklauseln (Art.&nbsp;46 DSGVO).</p>
+        <p><strong>Technische Logs:</strong> Supabase protokolliert Anfragen an die Datenbank und Anmeldungen mit technischen Angaben wie der IP-Adresse, zur Sicherheit und Fehlersuche. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO). Im kostenlosen Tarif hält Supabase diese Logs höchstens 24 Stunden vor.</p>
+        <p><strong>Wer sieht die Daten?</strong> Nur der Betreiber über ein geschütztes Admin-Konto. Regeln in der Datenbank (Row Level Security) sorgen dafür, dass Besucherinnen und Besucher nur Produkte und ihre eigenen Kontodaten sehen.</p>
+
+        <!-- 5. BROWSER-SPEICHER -->
+        <h2 id="speicher-titel">5. Was dein Browser speichert</h2>
+        <p>Dieser Shop setzt <strong>keine Cookies</strong>. Er nutzt nur den Speicher deines Browsers. Diese Einträge werden nicht an uns übertragen, außer der Anmeldung, die dein Browser bei Anfragen an Supabase mitschickt. Für Warenkorb, Anmeldung und das Merken deiner Entscheidung ist keine Einwilligung nötig, weil sie unbedingt erforderlich sind (§&nbsp;25 Abs.&nbsp;2 Nr.&nbsp;2 TDDDG). Die Zufallsnummer der Statistik legt dein Browser nur mit deiner Einwilligung an.</p>
         <div class="tabelle-wrap" role="region" aria-labelledby="speicher-titel" tabindex="0">
           <table class="verwaltung-tabelle">
             <thead>
@@ -151,12 +200,113 @@
           </table>
         </div>
 
-        <h2 id="rechte-titel">Deine Rechte</h2>
-        <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Eine Einwilligung kannst du jederzeit widerrufen. Was bis dahin verarbeitet wurde, bleibt rechtmäßig. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Die Einträge der Statistik enthalten keinen Namen. Wir können sie dir deshalb in der Regel nicht zuordnen.</p>
+        <!-- 6. KUNDENKONTO -->
+        <h2 id="konto-titel">6. Kundenkonto (freiwillig)</h2>
+        <p><strong>Was?</strong> Deine E-Mail-Adresse und dein Passwort, das nur verschlüsselt als sogenannter Hashwert gespeichert wird. Dazu dein Vor- und Nachname und, wenn du möchtest, deine Adresse, außerdem Zeitpunkt der Registrierung und der letzten Anmeldung. Bestellst du angemeldet, wird deine Rechnungsadresse im Konto gespeichert, damit sie beim nächsten Mal schon ausgefüllt ist.</p>
+        <p><strong>Wozu und Rechtsgrundlage?</strong> Damit du dich anmelden, deine Angaben verwalten und schneller bestellen kannst. Grundlage ist der Vertrag über dein Kundenkonto (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;b DSGVO).</p>
+        <p><strong>Pflicht?</strong> Das Konto ist freiwillig. Du kannst auch als Gast bestellen. Ohne E-Mail-Adresse und Passwort lässt sich kein Konto anlegen.</p>
+        <p><strong>Empfänger:</strong> Supabase (siehe Abschnitt&nbsp;4).</p>
+        <p><strong>Wie lange?</strong> Bis du die Löschung verlangst. Dafür genügt eine Nachricht an die verantwortliche Stelle (Abschnitt&nbsp;1). Name und Adresse kannst du jederzeit unter „Mein Konto“ ändern. Gibt es zu deinem Konto Bestellungen, bleiben diese so lange erhalten, wie es gesetzlich vorgeschrieben ist (Abschnitt&nbsp;7).</p>
 
-        <h2>Verantwortliche Stelle</h2>
-        <p>[Name und Anschrift der verantwortlichen Stelle]<br>
-          [E-Mail-Adresse für Datenschutzanfragen]</p>
+        <!-- 7. BESTELLUNG -->
+        <h2 id="bestellung-titel">7. Demo-Bestellung an der Kasse</h2>
+        <p><strong>Was?</strong> Wenn du an der Kasse eine Demo-Bestellung abschickst, speichern wir deinen Namen, deine E-Mail-Adresse, die Rechnungs- und gegebenenfalls die Lieferadresse, die Zahlungsart, die bestellten Produkte mit Preis und den Zeitpunkt.</p>
+        <p><strong>Wozu und Rechtsgrundlage?</strong> In einem echten Shop, um den Kaufvertrag zu erfüllen (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;b DSGVO). Im Demo-Shop wird nichts verschickt und nichts bezahlt, und du erhältst keine E-Mail. <strong>Bitte gib nur erfundene Angaben ein.</strong></p>
+        <p><strong>Pflicht?</strong> Name, E-Mail-Adresse und Adresse sind nötig, sonst kann keine Bestellung angelegt werden.</p>
+        <p><strong>Empfänger:</strong> Supabase (siehe Abschnitt&nbsp;4). Einsehen kann die Bestellungen nur der Betreiber.</p>
+        <p><strong>Wie lange?</strong> Im Demo-Shop, bis der Betreiber die Testdaten löscht. In einem echten Shop würden Bestellungen nach den gesetzlichen Aufbewahrungsfristen des Handels- und Steuerrechts gespeichert (für Rechnungen derzeit 8 Jahre, Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;c DSGVO).</p>
+
+        <!-- 8. STATISTIK: muss zum Banner (js/einwilligung.js), zu js/tracking.js und zu
+             supabase/schema.sql passen. Ändert sich dort etwas, hier nachziehen. -->
+        <h2 id="statistik-titel">8. Statistik (nur mit deiner Einwilligung)</h2>
+        <p><strong>Wozu?</strong> Wir möchten verstehen, wie unser Demo-Shop genutzt wird, um ihn zu verbessern. Dafür zählen wir, welche Seiten und Produkte angesehen, in den Warenkorb gelegt, wieder herausgenommen und bestellt werden und ob die Kasse geöffnet wird.</p>
+        <p><strong>Vergleich zweier Fassungen (A/B-Test):</strong> Zeitweise zeigen wir zwei Fassungen einer Seite und vergleichen, welche verständlicher ist. Jeder Besuch bekommt zufällig eine der beiden Fassungen und behält sie bis zum Ende des Besuchs. Ohne Einwilligung siehst du immer Fassung A. <strong>Zurzeit läuft kein Vergleich</strong>, alle Besucher sehen dieselbe Seite. Der letzte Vergleich betraf die Produktseite (Fassung B mit dem Hinweis auf die versandkostenfreie Lieferung direkt unter dem Button „In den Warenkorb“) und endete am 08.12.2026. Die dabei gezählten Einträge werden wie alle anderen nach 30 Tagen gelöscht.</p>
+        <p><strong>Rechtsgrundlage:</strong> Deine Einwilligung über den Hinweis „Deine Zustimmung zur Statistik“ (§&nbsp;25 Abs.&nbsp;1 TDDDG für das Speichern in deinem Browser, Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;a DSGVO für die Verarbeitung). Ohne Einwilligung wird nichts gespeichert und nichts gesendet.</p>
+        <p><strong>Was wird gezählt?</strong> Je Handlung ein Eintrag mit:</p>
+        <ul>
+          <li>der Art der Handlung, z.&nbsp;B. „Seite angesehen“ oder „in den Warenkorb gelegt“</li>
+          <li>der Seite, ohne Zusätze in der Adresse</li>
+          <li>bei Produkten: Produktnummer, Menge und Preis</li>
+          <li>beim Warenkorb, beim Öffnen der Kasse und bei der Bestellung: Anzahl der Artikel und Warenwert ohne Versand</li>
+          <li>einer Zufallsnummer für deinen Besuch</li>
+          <li>während eines Vergleichs: der Fassung, die du siehst (A oder B)</li>
+          <li>dem Zeitpunkt, nur auf die volle Stunde genau</li>
+        </ul>
+        <p><strong>Was wird nicht gezählt?</strong> Dein Name, deine E-Mail-Adresse, deine Adresse, dein Kundenkonto, die Bestellnummer, Eingaben in Formulare und deine IP-Adresse. Bei einem späteren Besuch erkennen wir dich nicht wieder. Die Angaben sind <strong>pseudonym</strong>: Sie enthalten keinen Namen, gehören aber über die Zufallsnummer zu einem Besuch.</p>
+        <p><strong>Die Zufallsnummer</strong> legt dein Browser erst nach „Alle akzeptieren“ an, im Sitzungsspeicher, zusammen mit der Fassung für einen laufenden Vergleich. Nach 30 Minuten ohne Aktivität gibt es eine neue (und die Fassung wird neu ausgelost). Wenn du den Tab schließt, wird sie gelöscht.</p>
+        <p><strong>Wo und wer?</strong> Die Einträge liegen bei Supabase in Irland (EU), siehe Abschnitt&nbsp;4. Einsehen kann sie nur der Betreiber, dessen eigene Besuche nicht mitgezählt werden.</p>
+        <p><strong>Wie lange?</strong> Jeder Eintrag wird nach 30 Tagen automatisch gelöscht. Zum Schutz vor Missbrauch nimmt die Datenbank höchstens 10&nbsp;000 Einträge pro Tag an. Darüber hinaus wird an diesem Tag nicht mehr gezählt.</p>
+        <p><strong>Widerruf:</strong> Du kannst deine Einwilligung jederzeit ändern, über den Link „Datenschutz-Einstellungen“ im Fuß jeder Seite oder den Button hier. Ab dann wird nichts mehr gezählt, und die Zufallsnummer wird gelöscht. Schon gezählte Einträge werden spätestens nach 30 Tagen gelöscht. Was bis zum Widerruf gezählt wurde, bleibt rechtmäßig.</p>
+        <!-- Öffnet den Hinweis (js/einwilligung.js); ohne JavaScript bleibt man einfach auf dieser Seite -->
+        <p><a href="datenschutz.html" class="button einwilligung-oeffnen">Datenschutz-Einstellungen öffnen</a></p>
+
+        <!-- 9. CHAT-ASSISTENT: muss zu js/chat.js, supabase/functions/chat/index.ts und
+             supabase/chat_protokoll.sql passen. -->
+        <h2 id="chat-titel">9. Chat-Assistent (KI)</h2>
+        <p><strong>Was ist das?</strong> Unten rechts auf jeder Shop-Seite kannst du einem Chat-Assistenten Fragen zu unseren Produkten, zum Versand, zur Rückgabe und zur Bezahlung stellen. <strong>Du chattest mit einer KI</strong> (dem Sprachmodell Claude von Anthropic), nicht mit einem Menschen. Darauf weist das Chatfenster vor der ersten Frage hin (Art.&nbsp;50 KI-Verordnung). Die Antworten können Fehler enthalten. Verbindlich sind die Angaben auf den Seiten des Shops.</p>
+        <p><strong>Was geht an die KI?</strong> Deine Frage und die letzten Nachrichten des Gesprächs, dazu das Wissen des Shops (Produkte und häufige Fragen). Nicht dabei sind dein Name, dein Kundenkonto und deine Bestellungen: Der Assistent sieht keine Kundendaten. E-Mail-Adressen, Telefonnummern und IBANs ersetzen wir vorher durch Platzhalter.</p>
+        <p><strong>Wozu und Rechtsgrundlage?</strong> Damit du schnell Antworten auf deine Fragen bekommst und wir Qualität und Kosten des Assistenten prüfen und Missbrauch verhindern können. Das ist unser berechtigtes Interesse (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO). Der Chat ist freiwillig. Er entscheidet nichts über dich, er antwortet nur.</p>
+        <p><strong>Empfänger und Drittland:</strong> Deine Frage geht über eine Funktion bei Supabase (Irland, EU) an die Schnittstelle von Anthropic. Anthropic verarbeitet die Daten in unserem Auftrag (Art.&nbsp;28 DSGVO), auch in den USA. Die Übermittlung ist über Standardvertragsklauseln abgesichert (Art.&nbsp;46 DSGVO). Nach eigenen Angaben verwendet Anthropic diese Daten nicht zum Training und löscht sie in der Regel nach 30 Tagen, länger nur bei Verdacht auf einen Verstoß gegen die Nutzungsregeln oder wenn ein Gesetz es verlangt.</p>
+        <p><strong>Was speichern wir?</strong> Je Antwort ein Protokolleintrag: eine Zufallsnummer für das Gespräch, die Nummer der Frage, die Seite, ob du am Handy oder Computer chattest, Zeitpunkt, Antwortzeit, Anzahl der verarbeiteten Textbausteine (Tokens), Kosten und ob ein Fehler auftrat. Dazu deine Frage und die Antwort, beide mit Platzhaltern statt E-Mail, Telefon und IBAN. <strong>Nicht gespeichert</strong> werden im Protokoll deine IP-Adresse und dein Kundenkonto. Einsehen kann das Protokoll nur der Betreiber.</p>
+        <p><strong>Wie lange?</strong> Fragen und Antworten löschen wir nach 30 Tagen automatisch. Die Zahlen ohne Text (z.&nbsp;B. Kosten und Antwortzeit) bleiben 12 Monate, danach wird auch der Rest gelöscht. In deinem Browser speichert der Chat nichts: Nach dem Neuladen der Seite beginnt ein neues Gespräch.</p>
+        <p><strong>Bitte gib keine persönlichen Daten ein</strong>, also keinen Namen, keine Adresse und keine Bestellnummer. Für Fragen zu einer Bestellung bietet dir der Chat ein eigenes Formular an (Abschnitt&nbsp;10).</p>
+
+        <!-- 10. KONTAKTANFRAGEN: muss zu js/chat.js, supabase/functions/chat/index.ts und
+             supabase/kontaktanfragen.sql passen. Antwort per E-Mail (Brevo) ist NICHT
+             eingerichtet; wird sie aktiviert, hier einen Absatz zu Brevo ergänzen. -->
+        <h2 id="kontaktanfragen-titel">10. Kontaktanfragen im Chat</h2>
+        <p><strong>Was ist das?</strong> Möchtest du mit einem Menschen sprechen, hast du eine Reklamation oder eine Frage zu einer Bestellung, zeigt der Chat ein kurzes Formular. Das Formular sendest nur du selbst ab.</p>
+        <p><strong>Was speichern wir?</strong> Deinen Namen (freiwillig), deine E-Mail-Adresse, dein Anliegen, den Zeitpunkt, den Bearbeitungsstand und die Zufallsnummer des Gesprächs. <strong>Nicht gespeichert</strong> werden deine IP-Adresse, dein Kundenkonto und der Gesprächsverlauf.</p>
+        <p><strong>Wozu und Rechtsgrundlage?</strong> Nur, um dir zu antworten. Geht es um eine Bestellung oder einen Kauf, ist die Grundlage der Vertrag oder seine Anbahnung (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;b DSGVO), sonst unser berechtigtes Interesse, Anfragen zu beantworten (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO). Ohne E-Mail-Adresse können wir dir nicht antworten.</p>
+        <p><strong>Antwortvorschlag mit KI:</strong> Der Betreiber kann sich für die Antwort einen Entwurf von der KI vorschlagen lassen. Dann geht nur dein Anliegen an Anthropic (wie in Abschnitt&nbsp;9 beschrieben), ohne Name und E-Mail-Adresse und mit Platzhaltern statt E-Mail, Telefon und IBAN. Ein Mensch prüft jeden Entwurf, bevor er dir antwortet. Grundlage ist unser berechtigtes Interesse, Anfragen schneller zu beantworten (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO). Im Protokoll steht dazu nur ein Eintrag mit Kosten und Zeitpunkt, ohne Texte.</p>
+        <p><strong>Empfänger:</strong> Supabase (Abschnitt&nbsp;4), beim Antwortvorschlag zusätzlich Anthropic (Abschnitt&nbsp;9). Lesen kann die Anfragen nur der Betreiber.</p>
+        <p><strong>Wie lange?</strong> Wir löschen jede Anfrage nach 90 Tagen automatisch.</p>
+        <p><strong>Demo-Shop:</strong> Bitte gib nur erfundene Daten ein.</p>
+
+        <!-- 11. KONTAKTSEITE: js/kontakt.js prüft nur, sendet nichts. -->
+        <h2 id="kontaktseite-titel">11. Kontaktformular auf der Seite „Kontakt“</h2>
+        <p>Das Formular auf der Seite „Kontakt“ ist eine Übung: Name, E-Mail-Adresse, Thema, eine freiwillige Bestellnummer und deine Nachricht werden nur in deinem Browser geprüft und angezeigt, aber <strong>weder verschickt noch gespeichert</strong>.</p>
+
+        <!-- 12. RECHTE -->
+        <h2 id="rechte-titel">12. Deine Rechte</h2>
+        <p>Du hast gegenüber der verantwortlichen Stelle (Abschnitt&nbsp;1) das Recht auf</p>
+        <ul>
+          <li>Auskunft über deine gespeicherten Daten (Art.&nbsp;15 DSGVO)</li>
+          <li>Berichtigung falscher Daten (Art.&nbsp;16 DSGVO)</li>
+          <li>Löschung (Art.&nbsp;17 DSGVO)</li>
+          <li>Einschränkung der Verarbeitung (Art.&nbsp;18 DSGVO)</li>
+          <li>Datenübertragbarkeit (Art.&nbsp;20 DSGVO)</li>
+          <li>Widerspruch (Art.&nbsp;21 DSGVO, siehe Kasten unten)</li>
+          <li>Widerruf einer Einwilligung, jederzeit und mit Wirkung für die Zukunft (Art.&nbsp;7 Abs.&nbsp;3 DSGVO)</li>
+        </ul>
+        <p>Die Einträge der Statistik und das Chat-Protokoll enthalten keinen Namen. Wir können sie dir deshalb in der Regel nicht zuordnen.</p>
+      </div>
+    </section>
+
+    <!-- WIDERSPRUCHSRECHT: eigener Kasten, damit der Hinweis nicht im Fließtext untergeht
+         (Art. 21 Abs. 4 DSGVO: ausdrücklich und von anderen Informationen getrennt) -->
+    <section aria-labelledby="widerspruch-titel">
+      <div class="container">
+        <div class="einordnung">
+          <h2 id="widerspruch-titel">Dein Widerspruchsrecht</h2>
+          <p>Verarbeiten wir deine Daten auf Grundlage unseres berechtigten Interesses (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO), kannst du dem <strong>jederzeit widersprechen</strong>, wenn sich das aus deiner besonderen Situation ergibt (Art.&nbsp;21 DSGVO). Das betrifft hier: die technischen Logs beim Hosting und bei Supabase, den Chat-Assistenten mit seinem Protokoll, Kontaktanfragen ohne Bezug zu einer Bestellung und den KI-Antwortvorschlag.</p>
+          <p>Schreibe dazu formlos an die verantwortliche Stelle (Abschnitt&nbsp;1). Wir verarbeiten deine Daten dann nicht mehr, außer wir können zwingende schutzwürdige Gründe nachweisen. Den Chat musst du außerdem gar nicht nutzen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="beschwerde-titel">
+      <div class="container textspalte">
+        <!-- 13. BESCHWERDE -->
+        <h2 id="beschwerde-titel">13. Beschwerde bei einer Aufsichtsbehörde</h2>
+        <p>Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, wenn du meinst, dass wir deine Daten nicht richtig verarbeiten (Art.&nbsp;77 DSGVO). Das geht zum Beispiel in dem Bundesland, in dem du wohnst, oder bei der Behörde, die für uns zuständig ist: [Name und Anschrift der zuständigen Aufsichtsbehörde].</p>
+
+        <!-- 14. PFLICHT UND AUTOMATIK -->
+        <h2 id="pflicht-titel">14. Musst du Daten angeben? Entscheidet ein Computer?</h2>
+        <p>Du kannst dir den Shop ansehen und den Warenkorb nutzen, ohne Angaben zu machen. Nur für ein Kundenkonto, eine Bestellung oder eine Kontaktanfrage brauchen wir die dort genannten Pflichtangaben. Ohne sie geht es nicht. Es gibt <strong>keine automatisierte Entscheidung</strong> über dich und kein Profiling im Sinne von Art.&nbsp;22 DSGVO. Auch der Chat-Assistent entscheidet nichts, er antwortet nur.</p>
+
+        <h2 id="aenderung-titel">15. Stand und Änderungen</h2>
+        <p>Stand dieser Erklärung: 11. Dezember 2026. Ändert sich der Shop, passen wir diese Erklärung an.</p>
       </div>
     </section>
 
@@ -165,7 +315,7 @@
       <div class="container">
         <div class="einordnung" style="background: var(--weiss);">
           <h2 id="hinweis-titel">Wichtiger Hinweis</h2>
-          <p>In einem echten Online-Shop müsste die Datenschutzerklärung vollständig sein: mit allen Verarbeitungen, Rechtsgrundlagen, Speicherfristen, eingesetzten Dienstleistern und den Rechten der betroffenen Personen. Sie sollte fachkundig erstellt oder geprüft werden. Außerdem müssten der Vertrag zur Auftragsverarbeitung mit dem Datenbank-Anbieter und mögliche Übermittlungen in Länder außerhalb der EU geprüft werden.</p>
+          <p>Diese Datenschutzerklärung gehört zu einem Übungsprojekt und ist keine Rechtsberatung. In einem echten Online-Shop müssten die Angaben zum Betreiber vollständig sein, die Verträge zur Auftragsverarbeitung mit Supabase und Anthropic abgeschlossen und die Übermittlungen in die USA geprüft werden. Die Erklärung sollte fachkundig geprüft oder mit einem Generator von Fachanwälten erstellt werden.</p>
         </div>
       </div>
     </section>

@@ -20,8 +20,8 @@ Auch die Kundenstimmen sind als „erfundene Testdaten“ gekennzeichnet
 
 | Seite | Inhalt |
 |---|---|
-| `impressum.html` | Platzhalter in eckigen Klammern, z. B. „[Name des Unternehmens und Rechtsform]“, plus Hinweis: In einem echten Shop müsste das Impressum vollständig sein. |
-| `datenschutz.html` | beschreibt ehrlich, was der Demo-Shop tut: keine Formulare, Warenkorb nur im Browser, keine fremden Dienste, Hosting über GitHub Pages. Dazu Platzhalter für die verantwortliche Stelle und der Hinweis auf eine vollständige Erklärung im echten Shop. |
+| `impressum.html` | Seit 11.12.2026 alle Angaben nach § 5 DDG als Platzhalter in eckigen Klammern, Kontaktformular als zweiter Kontaktweg, Verbraucherschlichtung, kein OS-Link, plus Hinweis: In einem echten Shop müsste das Impressum vollständig sein. |
+| `datenschutz.html` | Seit 11.12.2026 eine Datenschutzerklärung nach Art. 13 DSGVO: je Verarbeitung Zweck, Rechtsgrundlage, Empfänger, Drittland und Speicherdauer, dazu Widerspruchsrecht, Beschwerderecht und Stand-Datum. Wie sie entstanden ist: [Kapitel 24](24_rechtstexte.md). |
 | `bildnachweis.html` | Herkunft, Urheber und Lizenz aller Bilder (siehe [Kapitel 8](08_bilder.md)) |
 
 Alle drei sind im Bereich „Rechtliches“ in der Fußzeile **jeder** Seite verlinkt.

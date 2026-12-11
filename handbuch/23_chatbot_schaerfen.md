@@ -1,6 +1,6 @@
 # 23. Den Chatbot schärfen (Tag 54)
 
-[← Chat-Assistent mit KI](22_chatbot.md) · [Übersicht](README.md)
+[← Chat-Assistent mit KI](22_chatbot.md) · [Übersicht](README.md) · [Weiter: Rechtstexte →](24_rechtstexte.md)
 
 ## Worum es ging
 
@@ -292,4 +292,4 @@ in `datenschutz.html` ergänzt werden.
 8. Warum holt die Funktion beim Senden die Empfänger-Adresse aus der Datenbank und nicht aus dem Browser?
 9. Was verhindert, dass ein Doppelklick auf „Antwort senden“ zwei E-Mails verschickt?
 
-[← Chat-Assistent mit KI](22_chatbot.md) · [Übersicht](README.md)
+[← Chat-Assistent mit KI](22_chatbot.md) · [Übersicht](README.md) · [Weiter: Rechtstexte →](24_rechtstexte.md)

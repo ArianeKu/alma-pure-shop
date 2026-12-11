@@ -42,6 +42,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 21 | [Anrede: von „Sie“ zu „du“](21_anrede_du.md) | Recherche bei ähnlichen Marken, Regeln für „du“, Umstellung in neun Schritten, Banner Version 3, Meldungen der Datenbank |
 | 22 | [Der Chat-Assistent mit KI (Tag 53)](22_chatbot.md) | Schlüssel nur in Supabase, Funktion `chat`, Systemanweisung, Kostenbremse, Protokoll mit Maskierung, Einrichten in vier Schritten, Tests, „Anweisung ist keine Garantie“ |
 | 23 | [Den Chatbot schärfen (Tag 54)](23_chatbot_schaerfen.md) | Wissen aus der Datenbank, Tabelle `faq`, Kontaktformular im Chat (feste Antwortform), Kosten und Anfragen in der Verwaltung, Konzept weiterer Funktionen, Antwortvorschlag, Kosten-Monitoring |
+| 24 | [Rechtstexte: Datenschutzerklärung und Impressum (Tag 55)](24_rechtstexte.md) | Datenfluss-Inventur, Art. 13 DSGVO je Verarbeitung, Widerspruchsrecht, Impressum nach § 5 DDG ohne OS-Link, Regel zum Aktuellhalten |
 
 ## Ablauf auf einen Blick
 
@@ -59,6 +60,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → Arbeiten auf develop, Freigabe nach main → Fehlerseite 404 → Häufige Fragen
    → Anrede „du“ statt „Sie“ (erst Recherche, dann Shop, Banner und Datenbank umgestellt)
    → Chat-Assistent mit KI (Funktion bei Supabase, Schlüssel nur dort, Tests, Anweisung Version 3)
+   → Rechtstexte (Inventur der Datenflüsse, Datenschutzerklärung nach Art. 13 DSGVO, Impressum nach § 5 DDG)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)

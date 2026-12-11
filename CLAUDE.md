@@ -33,8 +33,10 @@
     der Status einer Kontaktanfrage).
     Link nur auf "Mein Konto" für Admins. Schutz über RLS. Laut RLS darf der Admin Ereignisse
     löschen (Testdaten); das geschieht im Supabase-Dashboard, nicht auf der Seite.
-  - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html, datenschutz.html (Platzhalter,
-    mit Abschnitt Statistik und Tabelle "Was dein Browser speichert"),
+  - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html (nach § 5 DDG, Platzhalter in
+    eckigen Klammern, kein OS-Link), datenschutz.html (Datenschutzerklärung nach Art. 13 DSGVO
+    seit 11.12.2026: Überblick-Tabelle, je Verarbeitung ein Abschnitt, Tabelle "Was dein Browser
+    speichert", Kasten Widerspruchsrecht; Anker #chat-titel und #kontaktanfragen-titel nutzt js/chat.js),
     bildnachweis.html (Herkunft und Lizenz aller Bilder). Im Fuß jeder Seite außerdem der Link
     "Datenschutz-Einstellungen" (öffnet den Einwilligungsbanner wieder).
   - css/style.css (das gesamte CSS für alle Seiten)
@@ -239,9 +241,22 @@
   - KI-Bilder, die wie echte Fotos wirken, sichtbar direkt am Bild kennzeichnen
     (Etikett „KI-generiert“, CSS-Klasse ki-etikett).
   - Bilder immer aus dem eigenen Projekt laden, nie von fremden Servern einbinden.
-- Pflichtseiten: Impressum und Datenschutz sind Platzhalterseiten mit dem Hinweis,
-  dass sie in einem echten Shop vollständig sein müssten. Neue Seiten bekommen dieselbe
-  Fußzeile mit Impressum, Datenschutz und Bildnachweis.
+- Pflichtseiten: Impressum und Datenschutz enthalten nur Platzhalter in eckigen Klammern
+  (keine echte Adresse) und den Hinweis, dass ein echter Shop sie vollständig und
+  fachkundig geprüft bräuchte. Neue Seiten bekommen dieselbe Fußzeile mit Impressum,
+  Datenschutz und Bildnachweis.
+- Datenschutzerklärung aktuell halten (seit 11.12.2026, Details in handbuch/24_rechtstexte.md):
+  - Bei jedem neuen Dienst (neue Adresse in connect-src, neue Edge Function, neuer Anbieter),
+    jeder neuen Tabelle oder Spalte mit Personendaten, jedem neuen Eintrag im Browser-Speicher
+    und jeder geänderten Löschfrist: datenschutz.html im selben Arbeitsschritt anpassen
+    (Überblick-Tabelle UND Abschnitt) und das Stand-Datum oben und in Abschnitt 15 setzen.
+  - Je Verarbeitung immer dieselben Angaben: was, wozu, Rechtsgrundlage, Empfänger,
+    Drittland mit Absicherung, Speicherdauer. Bei berechtigtem Interesse (lit. f) die
+    Verarbeitung auch im Kasten "Dein Widerspruchsrecht" nennen.
+  - Nur beschreiben, was der Shop wirklich tut: nichts Kopiertes (kein Google, kein
+    Newsletter), nichts Vorbereitetes, das nicht läuft (z. B. Brevo).
+  - Gesetze mit aktuellem Namen: DDG (nicht TMG), TDDDG (nicht TTDSG). Kein OS-Link.
+  - Supabase-Region ist Irland (eu-west-1), nicht Frankfurt.
 - Texte auf der Website: ruhig, respektvoll, erwachsen, Ansprache mit "du" (klein geschrieben:
   du, dich, dir, dein). Gilt überall: auch Datenschutz, Impressum, Verwaltung und Fehlermeldungen
   der Datenbank. Befehlsformen ausgeschrieben ("prüfe", nicht "prüf").
