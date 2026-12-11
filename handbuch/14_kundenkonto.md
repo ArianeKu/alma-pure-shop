@@ -95,7 +95,9 @@ Profil heraus. **Die Sicherheit steckt in der Datenbank, nicht im Browser.**
      Mindestlänge, nicht nur unser Formular.
 2. **Authentication → URL Configuration** (nur wichtig, wenn „Confirm email“ an ist)
    - Unter **Redirect URLs** die Adressen eintragen, zu denen der Bestätigungslink führen darf:
-     `http://localhost:8000/**` und `https://arianeku.github.io/alma-pure-shop/**`
+     `http://localhost:8010/**` und `https://arianeku.github.io/alma-pure-shop/**`
+     (Die Vorschau lief anfangs auf Port 8000, heute auf 8010, siehe Kapitel 2. Steht im
+     Dashboard noch `localhost:8000`, die Adresse auf 8010 ändern.)
 3. **Testkonten** nur mit erfundenen Daten anlegen, z. B. Erika Musterfrau. Angelegte Konten
    stehen unter **Authentication → Users**, das zugehörige Profil im **Table Editor** in `profiles`.
    Achtung: Ein Konto, das im Dashboard mit **Add user** angelegt wird, hat **keinen Namen** im

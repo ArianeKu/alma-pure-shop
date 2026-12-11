@@ -134,9 +134,9 @@ if (antwort.error) throw antwort.error;
 - **Doppelklick:** Während gesendet wird, ist der Button gesperrt („Bestellung wird gesendet …“).
 - Das **Geburtsdatum** wird nicht mitgeschickt (Datenminimierung). Seit 08.12.2026 fragt die Kasse
   es gar nicht mehr ab.
-- Die Texte auf Kasse und Warenkorb sagen jetzt ehrlich: „Es wird nichts verschickt und nichts
-  bezahlt. Ihre Bestellung wird als Testbestellung gespeichert, bitte verwenden Sie deshalb nur
-  erfundene Angaben.“
+- Die Texte auf Kasse und Warenkorb sagen jetzt ehrlich: „… wird nichts verschickt und nichts
+  bezahlt. Deine Bestellung wird als Testbestellung gespeichert, bitte verwende deshalb nur
+  erfundene Angaben.“ (Seit 09.12.2026 mit „du“, siehe Kapitel 21.)
 
 ## Die Verwaltung
 

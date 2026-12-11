@@ -1,7 +1,7 @@
 # Handbuch: Alma Pure – Demo-Shop mit HTML, CSS und JavaScript
 
 Dieses Handbuch beschreibt Schritt für Schritt, wie der Demo-Shop **Alma Pure** entstanden ist
-(Stand: 09.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
+(Stand: 11.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
 
 ## Worum geht es?
 
@@ -60,6 +60,8 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → Arbeiten auf develop, Freigabe nach main → Fehlerseite 404 → Häufige Fragen
    → Anrede „du“ statt „Sie“ (erst Recherche, dann Shop, Banner und Datenbank umgestellt)
    → Chat-Assistent mit KI (Funktion bei Supabase, Schlüssel nur dort, Tests, Anweisung Version 3)
+   → Chatbot schärfen (Wissen aus der Datenbank, Kontaktformular im Chat, Kosten in der Verwaltung,
+     Antwortvorschlag; Antwort per E-Mail nur vorbereitet)
    → Rechtstexte (Inventur der Datenflüsse, Datenschutzerklärung nach Art. 13 DSGVO, Impressum nach § 5 DDG)
 ```
 
@@ -90,6 +92,9 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 09.12.2026 | Chat-Assistent mit KI: Funktion `chat`, Chat-Protokoll, Chatfenster, Anweisung Version 3, Tests |
 | 09.12.2026 | Chatfenster größer; Chat-Assistent veröffentlicht und im Live-Shop getestet |
 | 10.12.2026 | Chatbot geschärft: Wissen aus der Datenbank (Anweisung Version 7), Kontaktformular im Chat, Kosten und Anfragen in der Verwaltung, Antwortvorschlag, Kosten-Monitoring |
+| 11.12.2026 | Bonus 3 vorbereitet: Antwort per E-Mail (Brevo), bewusst nicht live geschaltet |
+| 11.12.2026 | Rechtstexte: Datenschutzerklärung nach Art. 13 DSGVO, Impressum nach § 5 DDG |
+| 11.12.2026 | Handbuch nachgezogen: Aufbau und Dateien, Spickzettel, Hinweise auf spätere Tabellen und Karten |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

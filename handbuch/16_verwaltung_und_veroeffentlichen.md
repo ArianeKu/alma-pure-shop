@@ -21,6 +21,19 @@ Die Datenbank war darauf schon vorbereitet (Kapitel 12): die Spalte `profiles.ro
 
 Die Verwaltung **zeigt nur an**, ändern kann man dort noch nichts.
 
+> **Was später dazukam** (Stand 11.12.2026): Die Verwaltung hat heute mehr Karten.
+>
+> | Karte | Kapitel |
+> |---|---|
+> | Statistik (Kennzahlen, Trichter, Zahlen je Produkt) | [18](18_statistik.md) |
+> | A/B-Test (Zuteilung, Kennzahlen je Fassung, Ergebnis) | [19](19_ab_test.md) |
+> | Chat-Assistent: Kosten und Nutzung (Budget 5 $ im Monat, nur Summen) | [23](23_chatbot_schaerfen.md) |
+> | Kontaktanfragen mit Knopf „Antwort vorschlagen“ (KI-Entwurf) | [23](23_chatbot_schaerfen.md) |
+>
+> **Eine Ausnahme vom „nur anzeigen“:** Bei einer Kontaktanfrage kann der Admin den Status
+> zwischen „neu“ und „erledigt“ umschalten. Der Knopf „Antwort senden“ ist vorbereitet, aber nicht
+> eingerichtet; es wird nichts verschickt (Bonus 3 in Kapitel 23).
+
 ## Wer sieht was?
 
 ```
@@ -31,6 +44,7 @@ verwaltung.html öffnen
    ├─ angemeldet, ist_admin() = nein → "Kein Zugriff"
    │
    └─ angemeldet, ist_admin() = ja ──→ Kundenkonten, Produkte, Bestellungen
+                                       (heute auch Statistik, A/B-Test, Chat, Kontaktanfragen)
 ```
 
 **Wichtig:** Diese Prüfung im Browser sorgt nur für die richtige **Anzeige**. Der echte Schutz ist

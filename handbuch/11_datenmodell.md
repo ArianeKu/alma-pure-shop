@@ -45,6 +45,20 @@ eine Zeile pro Produkt in der Bestellung.
 | `bestellungen` | wer, wann, Zahlungsart, Lieferadresse, Versand, Summe | `id` (Bestellnummer ab 1001) |
 | `bestellpositionen` | welches Produkt, wie viele, zu welchem Preis | `bestellung_id` + `produkt_id` |
 
+> **Was später dazukam** (Stand 11.12.2026, vollständig in [`datenmodell.md`](../datenmodell.md)):
+>
+> | Tabelle | Wozu | Kapitel |
+> |---|---|---|
+> | `kunden` heißt jetzt `profiles` (mit Spalte `rolle`) | Profil zum Login-Konto, Admin-Rolle | [12](12_supabase_sql.md) |
+> | `produkt_inhaltsstoffe` | Inhaltsstoffe je Produkt für die Produktseite | [12](12_supabase_sql.md) |
+> | `ereignisse` | Statistik, pseudonym, nur mit Einwilligung, 30 Tage | [18](18_statistik.md), [19](19_ab_test.md) |
+> | `chat_protokoll` | eine Zeile je Antwort des Chat-Assistenten (Tokens, Kosten), Texte maskiert | [22](22_chatbot.md) |
+> | `faq` | häufige Fragen als Wissen für den Chat-Assistenten | [23](23_chatbot_schaerfen.md) |
+> | `kontaktanfragen` | Anfragen aus dem Formular im Chat, nach 90 Tagen gelöscht | [23](23_chatbot_schaerfen.md) |
+>
+> Die Regel blieb immer gleich: neue Tabellen erst in `datenmodell.md` eintragen und abstimmen,
+> dann in der Datenbank anlegen.
+
 **Drei Fallen, die vermieden werden:**
 - **Geld in Cent** als ganze Zahl: `4490` statt `44.90` (keine Rundungsfehler)
 - **Zeit mit Zeitzone** (`timestamptz`): Der Zeitpunkt stimmt auch nach der Umstellung auf Sommerzeit.
