@@ -1,7 +1,7 @@
 # Bildliste – Alma Pure (Demo-Shop)
 
 Interne Liste: Woher stammt jedes Bild, und unter welchen Bedingungen nutzen wir es?
-Aufbau nach Handout „Bilder auf Websites“ (Tag 46), Abschnitt 7.1. Stand: 30.11.2026.
+Aufbau nach Handout „Bilder auf Websites“ (Tag 46), Abschnitt 7.1. Stand: 14.12.2026.
 
 - Die Originale liegen in `bilder-original/` (nicht im Repository).
 - Gespeicherte Bild- und Lizenzseiten (PDF) liegen in `bilder-original/nachweise/`.
@@ -35,9 +35,9 @@ Gemeinsame Angaben für alle Produktbilder:
 | Quelle | Eigene Erstellung: Claude (Anthropic) hat in Blender 3D-Szenen gebaut, Blender (Render-Programm Cycles) hat die Bilder berechnet. Keine echten Fotos. |
 | Urheber | Alma Pure (Demo) – erstellt mit KI-Unterstützung |
 | KI-Anbieter | Anthropic (Claude), über Claude Code |
-| Tarif | [Tarif eintragen] |
+| Tarif | Claude Team (Organisationskonto der Weiterbildung, DSP Academy) |
 | Datum der Erzeugung | 25.11.2026 (Version 3) |
-| Bedingungen KI | Nutzungsbedingungen von Anthropic zum Zeitpunkt der Erzeugung – für Konten von Organisationen die Commercial Terms (https://www.anthropic.com/legal/commercial-terms), für private Konten die Consumer Terms (https://www.anthropic.com/legal/consumer-terms). Zutreffende Fassung prüfen und als PDF in `bilder-original/nachweise/` sichern. |
+| Bedingungen KI | Nutzungsbedingungen von Anthropic zum Zeitpunkt der Erzeugung – für Konten von Organisationen die Commercial Terms (https://www.anthropic.com/legal/commercial-terms), für private Konten die Consumer Terms (https://www.anthropic.com/legal/consumer-terms). Für unser Team-Konto gelten die Commercial Terms; diese Fassung als PDF in `bilder-original/nachweise/` sichern. |
 | Bedingungen Blender | Blender ist freie Software (GPL). Mit Blender erzeugte Bilder fallen nicht unter die GPL und gehören dem Ersteller: https://www.blender.org/about/license/ |
 | Vorlage | Stil (heller Marmor, Eukalyptus) orientiert am Pexels-Foto 6724309 (siehe oben); das Foto selbst ist in den Renderings nicht enthalten, Flaschen, Etiketten und Szene sind neu gebaut. |
 | Kennzeichnung | Sichtbares Etikett „KI-generiert“ direkt im Bild (Produktkarten und Produktseite) und auf der Seite Bildnachweis, weil die Bilder wie echte Produktfotos wirken. |
