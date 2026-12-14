@@ -101,8 +101,10 @@ damit sich nichts widerspricht:
 | vegan; ohne Mikroplastik, Parabene, synthetische Duftstoffe | `philosophie.html` |
 | Bestellen als Gast möglich | `js/kasse.js` (siehe [Kapitel 17](17_bestellen_als_gast.md)) |
 
-> **Achtung:** Diese Angaben stehen auf der Fragen-Seite als fester Text. Werden Versandkosten,
-> Versandgrenze, Lieferzeit oder Rückgabe geändert, muss `fragen.html` mit angepasst werden.
+> **Achtung:** Diese Angaben stehen auch in den Antworten der häufigen Fragen. Werden
+> Versandkosten, Versandgrenze, Lieferzeit oder Rückgabe geändert, die passende Antwort in der
+> Verwaltung (Karte „Inhalte: Häufige Fragen“) mit anpassen. Seit 14.12.2026 ist das die einzige
+> Stelle für Fragen-Seite und Chat ([Kapitel 25](25_cms.md)).
 
 ## Daten und Geheimnisse
 

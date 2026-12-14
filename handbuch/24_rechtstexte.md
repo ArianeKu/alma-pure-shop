@@ -1,6 +1,6 @@
 # 24. Rechtstexte: Datenschutzerklärung und Impressum (Tag 55)
 
-[← Den Chatbot schärfen](23_chatbot_schaerfen.md) · [Übersicht](README.md)
+[← Den Chatbot schärfen](23_chatbot_schaerfen.md) · [Übersicht](README.md) · [Weiter: CMS →](25_cms.md)
 
 > Dieses Kapitel beschreibt, was im Übungsprojekt umgesetzt ist. Es ist keine Rechtsberatung.
 
@@ -108,4 +108,4 @@ angepasst und das Stand-Datum gesetzt.
   nach 30 Tagen, kein Training mit API-Daten)
 - Präsentation „Rechtstexte für euren Shop“ (Tag 55)
 
-[← Den Chatbot schärfen](23_chatbot_schaerfen.md) · [Übersicht](README.md)
+[← Den Chatbot schärfen](23_chatbot_schaerfen.md) · [Übersicht](README.md) · [Weiter: CMS →](25_cms.md)

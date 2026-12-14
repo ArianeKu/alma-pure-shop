@@ -51,6 +51,10 @@ Konto und weitere. Besucher dürfen nur aktive Zeilen lesen, gepflegt wird sie i
 Supabase-Dashboard. Die Seite `fragen.html` zeigt dieselben Fragen weiter als festen Text.
 **Ändert sich eine Antwort, beide Stellen anpassen.** Datei: `supabase/faq.sql`.
 
+> **Nachtrag 14.12.2026:** Das gilt nicht mehr. Seit dem CMS (Tag 56) lesen `fragen.html` und
+> der Chat die Fragen beide nur aus der Tabelle `faq`, gepflegt in der Verwaltung. Siehe
+> [Kapitel 25](25_cms.md).
+
 ### Der Beweis
 
 | Test | Ergebnis |

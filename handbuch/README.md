@@ -1,7 +1,7 @@
 # Handbuch: Alma Pure – Demo-Shop mit HTML, CSS und JavaScript
 
 Dieses Handbuch beschreibt Schritt für Schritt, wie der Demo-Shop **Alma Pure** entstanden ist
-(Stand: 11.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
+(Stand: 14.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
 
 ## Worum geht es?
 
@@ -43,6 +43,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 22 | [Der Chat-Assistent mit KI (Tag 53)](22_chatbot.md) | Schlüssel nur in Supabase, Funktion `chat`, Systemanweisung, Kostenbremse, Protokoll mit Maskierung, Einrichten in vier Schritten, Tests, „Anweisung ist keine Garantie“ |
 | 23 | [Den Chatbot schärfen (Tag 54)](23_chatbot_schaerfen.md) | Wissen aus der Datenbank, Tabelle `faq`, Kontaktformular im Chat (feste Antwortform), Kosten und Anfragen in der Verwaltung, Konzept weiterer Funktionen, Antwortvorschlag, Kosten-Monitoring |
 | 24 | [Rechtstexte: Datenschutzerklärung und Impressum (Tag 55)](24_rechtstexte.md) | Datenfluss-Inventur, Art. 13 DSGVO je Verarbeitung, Widerspruchsrecht, Impressum nach § 5 DDG ohne OS-Link, Regel zum Aktuellhalten |
+| 25 | [Ein CMS für die häufigen Fragen (Tag 56)](25_cms.md) | Welche Inhalte und wer pflegt, Rechte für den Admin per RLS, Karte „Inhalte: Häufige Fragen“, `fragen.html` aus der Datenbank, Entwurf und Veröffentlichen |
 
 ## Ablauf auf einen Blick
 
@@ -63,6 +64,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → Chatbot schärfen (Wissen aus der Datenbank, Kontaktformular im Chat, Kosten in der Verwaltung,
      Antwortvorschlag; Antwort per E-Mail nur vorbereitet)
    → Rechtstexte (Inventur der Datenflüsse, Datenschutzerklärung nach Art. 13 DSGVO, Impressum nach § 5 DDG)
+   → CMS für die häufigen Fragen (eine Stelle für Fragen-Seite und Chat, Pflege in der Verwaltung)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)

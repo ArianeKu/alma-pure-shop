@@ -48,7 +48,8 @@ const HOECHSTMENGE = 10;                     // höchstens 10 Stück pro Produkt
 ```
 
 Großbuchstaben bedeuten: Das sind feste Einstellungen. Will man die Versandgrenze ändern,
-ändert man nur diese eine Zeile (und den festen Text in `fragen.html` und der Tabelle `faq`).
+ändert man nur diese eine Zeile (und die passende Antwort der häufigen Fragen in der Verwaltung,
+Karte „Inhalte: Häufige Fragen“; siehe [Kapitel 25](25_cms.md)).
 
 **Rechnen in Cent** (seit 14.12.2026): `berechneSumme` und `berechneVersand` rechnen nur mit
 ganzen Cent-Zahlen. Computer rechnen mit Kommazahlen manchmal winzig ungenau

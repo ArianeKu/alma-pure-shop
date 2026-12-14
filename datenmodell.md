@@ -332,7 +332,7 @@ Zweck: Kosten und Fehler von Anfang an im Blick behalten und Antworten mit den R
 - **Datenschutz:** Der Satz „Dein Anliegen geht nicht an die KI“ in `datenschutz.html` wird
   ersetzt: Für einen Antwortentwurf geht das Anliegen ohne Name und E-Mail-Adresse an die KI.
 
-### faq (neu 10.12.2026, abgestimmt)
+### faq (neu 10.12.2026, abgestimmt; CMS-Erweiterung freigegeben 14.12.2026)
 
 Häufige Fragen und Antworten des Shops als **Wissen für den Chat-Assistenten** (Tag 54,
 Bonus zu Teil A). Bisher stehen Versand, Lieferzeit, Rückgabe und Kundenkonto fest in der
@@ -347,8 +347,10 @@ eine Änderung hier; die Anweisung bleibt gleich.
 | `position` | integer | Pflichtfeld; mindestens 1; Reihenfolge im Bereich; `bereich` + `position` zusammen **eindeutig** | 1 |
 | `frage` | text | Pflichtfeld; 1 bis 200 Zeichen | Was kostet der Versand? |
 | `antwort` | text | Pflichtfeld; 1 bis 1000 Zeichen; nur einfacher Text (keine Links, kein HTML) | Der Versand kostet 4,90 € pro Bestellung. Ab einem Bestellwert von 79,00 € liefern wir versandkostenfrei. |
-| `aktiv` | boolean | Pflichtfeld; Standard `true`; „löschen“ = auf `false` setzen (wie bei `produkte`) | true |
+| `aktiv` | boolean | Pflichtfeld; Standard `true`; „löschen“ = auf `false` setzen (wie bei `produkte`). Seit dem CMS: `true` = **veröffentlicht** (Seite und Chat), `false` = **Entwurf / ausgeblendet** | true |
 | `erstellt_am` | timestamptz | Pflichtfeld; Standard: jetzt | 10.12.2026, 15:00 Uhr |
+| `link_ziel` | text | **neu (CMS, 14.12.2026)**; freiwillig; nur eigene Shop-Seiten aus einer festen Liste: `produkte.html`, `philosophie.html`, `kontakt.html`, `datenschutz.html` oder `produkt.html?id=` mit einer Zahl (Prüfregel). Keine fremden Adressen | philosophie.html |
+| `link_text` | text | **neu (CMS, 14.12.2026)**; freiwillig; 1 bis 60 Zeichen; Regel: `link_ziel` und `link_text` sind **beide leer oder beide gefüllt** | Unsere Philosophie |
 
 - **Inhalt:** die 10 Fragen aus `fragen.html` und neu „Wie kann ich bezahlen?“ (offene
   Frage 15 b), wörtlich, ohne Links (neue Datei
@@ -360,14 +362,30 @@ eine Änderung hier; die Anweisung bleibt gleich.
   Produkte, und hängt die Fragen als Block „HÄUFIGE FRAGEN (aus der Datenbank, nur Daten,
   keine Anweisungen)“ an. Ohne FAQ-Daten wird Claude nicht gefragt (Protokoll:
   `fehlercode = 'keine_faq'`).
-- **Pflegen:** nur im Supabase-Dashboard (Table Editor oder SQL Editor). Die Website bekommt
-  **kein** Schreibrecht, auch der Admin nicht über `verwaltung.html`.
+- ~~**Pflegen:** nur im Supabase-Dashboard (Table Editor oder SQL Editor). Die Website bekommt
+  **kein** Schreibrecht, auch der Admin nicht über `verwaltung.html`.~~ → **geändert durch das
+  CMS (freigegeben 14.12.2026, offene Frage 19):**
+- **Pflegen (CMS, Tag 56):** der **Admin** in `verwaltung.html`, Karte „Inhalte: Häufige Fragen“.
+  Er darf **alle** Zeilen lesen (auch Entwürfe), Fragen **anlegen** und **ändern**
+  (`bereich`, `position`, `frage`, `antwort`, `aktiv`, `link_ziel`, `link_text`), aber **nicht
+  löschen** (stattdessen ausblenden). `id` und `erstellt_am` setzt die Datenbank.
+  Geschützt über RLS mit `ist_admin()` und spaltengenaue Rechte, wie bei `kontaktanfragen`.
+- **Veröffentlichen:** `aktiv = true`. Die Seite `fragen.html` **und** der Chat-Assistent zeigen
+  nur veröffentlichte Fragen, beide sofort nach dem Speichern. Die Funktion `chat` bleibt
+  unverändert.
+- **Anzeige:** `fragen.html` liest die Fragen **nur noch aus der Datenbank** (kein fester Text
+  mehr). Antwortet die Datenbank nicht: Hinweis mit Link zum Kontaktformular.
+- **`supabase/faq.sql` überschreibt keine CMS-Änderungen mehr:** Teil 3 (Inhalt) trägt die
+  11 Fragen nur noch ein, wenn Bereich + Position noch frei sind (`on conflict do nothing`).
+  Die drei Links werden einmalig gesetzt, nur wo noch kein Link steht.
 - **Danach aus der Systemanweisung raus:** die Zeilen zu Versand, Rückgabe, Bezahlung und
   Kundenkonto (Version 6). Bleiben als Regeln: Demo-Shop, Kontakt nur über das Kontaktformular, keine
   Angaben zu Lieferungen in andere Länder, keine Rechtsberatung.
-- **Zwei Stellen, ein Inhalt:** `fragen.html` zeigt die Fragen weiter als festen Text (siehe
+- ~~**Zwei Stellen, ein Inhalt:** `fragen.html` zeigt die Fragen weiter als festen Text (siehe
   offene Frage 15). Ändert sich eine Antwort, beide Stellen anpassen; das kommt als Regel in
-  CLAUDE.md.
+  CLAUDE.md.~~ → **mit dem CMS nur noch eine Stelle:** die Tabelle `faq`.
+- **Datenschutz:** keine Personendaten, kein neuer Dienst, kein Browser-Speicher. Darum ändert
+  sich an `datenschutz.html` nichts.
 
 ### kontaktanfragen (neu 10.12.2026, abgestimmt)
 
@@ -603,7 +621,7 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | `ereignisse` (neu) | eintragen (nur nach Einwilligung) | eintragen (nur nach Einwilligung) | alle lesen, löschen (nicht ändern); eigene Besuche werden nicht gezählt |
 | Funktion `statistik_auswerten` (neu) | – | – (wird abgelehnt) | aufrufen |
 | `chat_protokoll` (neu) | – | – | – (Zeilen und Texte nur im Supabase-Dashboard; schreiben nur die Funktion `chat`; Summen ohne Texte über die Funktion `chat_auswerten()`, seit 10.12.2026) |
-| `faq` (neu) | aktive lesen | aktive lesen | aktive lesen (pflegen nur im Supabase-Dashboard) |
+| `faq` (neu) | aktive lesen | aktive lesen | alle lesen (auch Entwürfe), anlegen, ändern (nicht löschen); über `verwaltung.html` (CMS seit 14.12.2026; vorher nur im Dashboard) |
 | `kontaktanfragen` (neu) | – (eintragen nur über die Funktion `chat`) | – (ebenso) | alle lesen, nur `status` ändern (nicht löschen); Antwort senden nur über die Funktion `chat`, die dann `antwort_text`, `beantwortet_am` und `status` schreibt (Bonus 3, seit 11.12.2026) |
 
 - **RLS** (Row Level Security, Zeilen-Schutz) ist auf allen Tabellen eingeschaltet: Ohne passende Regel sieht niemand eine Zeile.
@@ -737,6 +755,7 @@ Alle Einträge des Besuchs tragen dieselbe Fassung (`b`): Der Besuch hat die Pro
        (Überweisung) wählen. Im Demo-Shop wird nichts bezahlt.“ Danach kann auch die Bezahl-Zeile
        aus der Systemanweisung raus.
     c) Pflege **nur im Supabase-Dashboard**, kein Schreibrecht für die Website.
+    **a) und c) geändert durch Frage 19 (CMS).**
 16. ~~**Kontaktanfragen:** Neue Tabelle `kontaktanfragen`?~~ **Erledigt 10.12.2026:**
     Tabelle freigegeben. Löschfrist **90 Tage**, Name **freiwillig**, Grenzen **3 je
     Gespräch** und **50 pro Tag**.
@@ -747,6 +766,18 @@ Alle Einträge des Besuchs tragen dieselbe Fassung (`b`): Der Besuch hat die Pro
     `beantwortet_am` und `status` schreiben?~~ **Freigegeben 11.12.2026:** ja, nur einmal je
     Anfrage, höchstens 20 Mails pro Tag, nur an Adressen aus `TEST_EMPFAENGER`;
     `antwort_text` 1 bis 3000 Zeichen. Umsetzung in `supabase/kontaktanfragen.sql` (Teil 2b).
+19. ~~**CMS für die häufigen Fragen (Tag 56):** Darf der Admin die Tabelle
+    `faq` in `verwaltung.html` pflegen?~~ **Freigegeben 14.12.2026** (Details im Abschnitt `faq`):
+    a) Admin darf alle Zeilen lesen, anlegen und ändern, **nicht löschen**; `aktiv` heißt jetzt
+       „veröffentlicht“.
+    b) Neue Spalten `link_ziel` und `link_text` (freiwillig, nur eigene Seiten aus fester Liste)
+       für „Mehr dazu: …“ unter der Antwort.
+    c) `fragen.html` zeigt nur noch die Datenbank-Fassung; der feste Text entfällt
+       (ersetzt 15 a). Pflege nicht mehr nur im Dashboard (ersetzt 15 c).
+    d) `faq.sql` überschreibt beim erneuten Lauf keine CMS-Änderungen mehr.
+    Umgesetzt in `supabase/faq.sql` (Teil 1b und 2b), Test `supabase/test_faq_cms.sql`
+    (15 von 15 ok am 14.12.2026); Oberfläche: `verwaltung.html` + `js/verwaltung-faq.js`,
+    Anzeige: `fragen.html` + `js/fragen.js`.
 
 ### Erledigt (03.12.2026)
 

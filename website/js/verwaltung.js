@@ -3,6 +3,8 @@
 // Statistik, A/B-Test, Chat-Assistent (Kosten), Kontaktanfragen und Übersicht über Kundenkonten,
 // Produkte und Bestellungen. Hier wird nur gelesen. Einzige Ausnahme: der Status einer
 // Kontaktanfrage (neu/erledigt); mehr erlaubt die Datenbank dem Admin dort nicht.
+// Seit Tag 56 dazu: die Karte "Inhalte: Häufige Fragen" (CMS). Sie hat eine eigene Datei,
+// js/verwaltung-faq.js, und wird unten nach der Admin-Prüfung gestartet.
 // Braucht vorher: vendor/supabase-js-2.119.0.js, supabase-config.js, konto.js
 //
 // Wer darf was sehen?
@@ -790,6 +792,8 @@ async function ladeVerwaltung() {
   ladeAbTest(verbindung);
   ladeChatAuswertung(verbindung);
   ladeAnfragen(verbindung);
+  // CMS für die häufigen Fragen (js/verwaltung-faq.js, Tag 56)
+  if (typeof ladeFaqPflege === "function") ladeFaqPflege(verbindung);
 
   // Alle drei Übersichten gleichzeitig laden (schneller als nacheinander)
   const antworten = await Promise.all([

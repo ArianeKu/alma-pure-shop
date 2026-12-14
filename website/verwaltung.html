@@ -54,7 +54,7 @@
       <div class="container">
         <span class="ueberzeile">Nur für Admins</span>
         <h1 id="seitentitel">Verwaltung</h1>
-        <p class="einleitung">Überblick über Statistik, A/B-Test, Chat-Assistent, Kontaktanfragen, Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
+        <p class="einleitung">Überblick über Statistik, A/B-Test, Chat-Assistent, häufige Fragen (zum Pflegen), Kontaktanfragen, Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
       </div>
     </section>
 
@@ -281,6 +281,90 @@
             <p class="wk-hinweis">Kosten in US-Dollar, berechnet aus den Tokens mit 0,10 $ je Million Eingabe- und 0,50 $ je Million Ausgabe-Tokens (Claude Haiku 5.5). Verbindlich ist die Abrechnung in der Claude Console. Tage zählen nach UTC (in Deutschland 1 Stunde später). Fragen und Antworten selbst stehen nur im Supabase-Dashboard.</p>
           </div>
 
+          <!-- INHALTE / CMS (Tag 56): häufige Fragen anlegen, bearbeiten, veröffentlichen.
+               Tabelle faq (supabase/faq.sql, Teil 2b); Schreiben erlaubt die Datenbank nur dem Admin.
+               js/verwaltung-faq.js füllt Liste und Auswahlfelder. Löschen gibt es nicht, nur Ausblenden. -->
+          <div class="konto-karte">
+            <h2 id="faq-titel">Inhalte: Häufige Fragen</h2>
+            <p class="wk-hinweis" id="faq-anzahl">Fragen werden geladen …</p>
+            <p class="fehler-text" id="faq-fehler" role="alert"></p>
+            <p class="erfolg-text" id="faq-erfolg" role="status"></p>
+
+            <div class="tabelle-wrap" role="region" aria-labelledby="faq-titel" tabindex="0">
+              <table class="verwaltung-tabelle faq-tabelle">
+                <thead>
+                  <tr>
+                    <th scope="col">Bereich</th>
+                    <th scope="col">Nr.</th>
+                    <th scope="col">Frage</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Aktionen</th>
+                  </tr>
+                </thead>
+                <tbody id="faq-liste"></tbody>
+              </table>
+            </div>
+
+            <p class="faq-aktionen">
+              <button type="button" class="button" id="faq-neu" hidden>Neue Frage anlegen</button>
+              <a href="fragen.html" target="_blank" rel="noopener">Seite „Häufige Fragen“ ansehen (neuer Tab)</a>
+            </p>
+
+            <!-- novalidate: Wir prüfen selbst (js/verwaltung-faq.js), die Datenbank prüft danach noch einmal -->
+            <form class="faq-formular" id="faq-formular" novalidate hidden>
+              <h3 id="faq-formular-titel" tabindex="-1">Neue Frage anlegen</h3>
+
+              <div class="feld-reihe faq-reihe-position">
+                <div class="feld">
+                  <label for="faq-bereich">Bereich</label>
+                  <select id="faq-bereich" name="bereich"></select>
+                </div>
+                <div class="feld">
+                  <label for="faq-position">Nr. im Bereich</label>
+                  <input type="number" id="faq-position" name="position" min="1" step="1" inputmode="numeric" required>
+                </div>
+              </div>
+
+              <div class="feld">
+                <label for="faq-frage">Frage</label>
+                <input type="text" id="faq-frage" name="frage" maxlength="200" required aria-describedby="faq-frage-zaehler">
+                <span class="feld-hinweis faq-zaehler" id="faq-frage-zaehler"></span>
+              </div>
+
+              <div class="feld">
+                <label for="faq-antwort">Antwort</label>
+                <span class="feld-hinweis" id="faq-antwort-hinweis">Nur einfacher Text, kein HTML. Eine Leerzeile beginnt einen neuen Absatz.</span>
+                <textarea id="faq-antwort" name="antwort" rows="6" maxlength="1000" required aria-describedby="faq-antwort-hinweis faq-antwort-zaehler"></textarea>
+                <span class="feld-hinweis faq-zaehler" id="faq-antwort-zaehler"></span>
+              </div>
+
+              <div class="feld-reihe">
+                <div class="feld">
+                  <label for="faq-link-ziel">Link „Mehr dazu“ (freiwillig)</label>
+                  <select id="faq-link-ziel" name="link_ziel"></select>
+                </div>
+                <div class="feld">
+                  <label for="faq-link-text">Linktext</label>
+                  <input type="text" id="faq-link-text" name="link_text" maxlength="60" aria-describedby="faq-link-text-zaehler">
+                  <span class="feld-hinweis faq-zaehler" id="faq-link-text-zaehler"></span>
+                </div>
+              </div>
+
+              <fieldset class="feld faq-status">
+                <legend>Status</legend>
+                <label class="auswahl"><input type="radio" name="faq-status" value="nein"> Entwurf (noch nicht sichtbar)</label>
+                <label class="auswahl"><input type="radio" name="faq-status" value="ja"> Veröffentlicht (Seite „Häufige Fragen“ und Chat-Assistent)</label>
+              </fieldset>
+
+              <p class="faq-aktionen">
+                <button type="submit" class="button" id="faq-speichern">Speichern</button>
+                <button type="button" class="button hell" id="faq-abbrechen">Abbrechen</button>
+              </p>
+            </form>
+
+            <p class="wk-hinweis">Veröffentlichte Fragen erscheinen sofort auf der Seite „Häufige Fragen“ und sind Wissen für den Chat-Assistenten. Löschen gibt es nicht: „Ausblenden“ macht eine Frage wieder zum Entwurf. Ändern sich Versandkosten, Versandgrenze, Lieferzeit oder Rückgabe im Shop, hier die Antwort mit anpassen.</p>
+          </div>
+
           <!-- KONTAKTANFRAGEN (Tag 54, Teil B/C): aus dem Formular im Chat (Tabelle kontaktanfragen).
                Der Admin darf nur den Status ändern (RLS und Spaltenrecht, supabase/kontaktanfragen.sql).
                Bonus 3: "Antwort senden" geht über die Funktion chat, die auch die Antwort einträgt. -->
@@ -412,6 +496,7 @@
   <script src="js/einwilligung.js"></script>
   <script src="js/konto.js"></script>
   <script src="js/tracking.js"></script>
+  <script src="js/verwaltung-faq.js"></script>
   <script src="js/verwaltung.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -126,7 +126,7 @@
     <p class="demo-hinweis">
       <strong>Demo-Shop:</strong> Alma Pure ist ein erfundener Übungsshop. Es gibt keine echten Bestellungen,
       und alle Personen in den Beispielen sind erfunden.
-      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 11.12.2026 (neu: Antwort per E-Mail, Rechte in <code>kontaktanfragen</code>).
+      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 14.12.2026 (neu: CMS für die häufigen Fragen, Spalten <code>link_ziel</code> und <code>link_text</code>, Admin-Rechte in <code>faq</code>).
       Umgesetzt für Supabase in <code>supabase/schema.sql</code>, Produktdaten in <code>supabase/seed.sql</code>.
     </p>
   </header>
@@ -576,9 +576,10 @@
 
       <article class="karte">
         <h3><code>faq</code></h3>
-        <p class="zweck">Neu 10.12.2026: die häufigen Fragen und Antworten (Versand, Lieferzeit, Bezahlung, Rückgabe, Konto …)
-          als Wissen für den Chat-Assistenten. Dieselben 11 Fragen stehen als fester Text auf <code>fragen.html</code>:
-          Ändert sich eine Antwort, beide Stellen anpassen. Keine Personendaten, keine Verweise auf andere Tabellen.</p>
+        <p class="zweck">Neu 10.12.2026: die häufigen Fragen und Antworten (Versand, Lieferzeit, Bezahlung, Rückgabe, Konto …).
+          Seit 14.12.2026 (CMS, Tag 56) die <strong>einzige Stelle</strong> dafür: <code>fragen.html</code> und der
+          Chat-Assistent lesen nur von hier, gepflegt vom Admin in <code>verwaltung.html</code>
+          (anlegen, ändern, veröffentlichen; nicht löschen). Keine Personendaten, keine Verweise auf andere Tabellen.</p>
         <details>
           <summary>Alle Spalten anzeigen</summary>
           <div class="tabelle-wrap"><table>
@@ -589,8 +590,10 @@
               <tr><td>position</td><td>integer</td><td>Pflicht; ab 1; zusammen mit bereich eindeutig</td><td>1</td></tr>
               <tr><td>frage</td><td>text</td><td>Pflicht; 1 bis 200 Zeichen</td><td>Was kostet der Versand?</td></tr>
               <tr><td>antwort</td><td>text</td><td>Pflicht; 1 bis 1000 Zeichen; einfacher Text ohne Links</td><td>Der Versand kostet 4,90 € …</td></tr>
-              <tr><td>aktiv</td><td>boolean</td><td>Pflicht; Standard true; „löschen“ = false</td><td>true</td></tr>
+              <tr><td>aktiv</td><td>boolean</td><td>Pflicht; Standard true; true = veröffentlicht, false = Entwurf/ausgeblendet</td><td>true</td></tr>
               <tr><td>erstellt_am</td><td>timestamptz</td><td>Pflicht; Standard jetzt</td><td>10.12.2026, 15:00</td></tr>
+              <tr><td>link_ziel</td><td>text</td><td>neu 14.12.2026; freiwillig; nur eigene Seiten aus fester Liste</td><td>philosophie.html</td></tr>
+              <tr><td>link_text</td><td>text</td><td>neu 14.12.2026; freiwillig; 1 bis 60 Zeichen; nur zusammen mit link_ziel</td><td>Unsere Philosophie</td></tr>
             </tbody>
           </table></div>
         </details>
@@ -664,7 +667,7 @@
           <tr><td>ereignisse (Statistik)</td><td>nur eintragen (nach Einwilligung)</td><td>nur eintragen (nach Einwilligung)</td><td>alle lesen, löschen (nicht ändern); Admin-Besuche werden nicht gezählt</td></tr>
           <tr><td>Funktion statistik_auswerten</td><td>–</td><td>– (wird abgelehnt)</td><td>aufrufen</td></tr>
           <tr><td>chat_protokoll</td><td>–</td><td>–</td><td>– (Texte nur im Supabase-Dashboard; schreiben nur die Funktion chat; Summen ohne Texte über die Funktion chat_auswerten())</td></tr>
-          <tr><td>faq</td><td>aktive lesen</td><td>aktive lesen</td><td>aktive lesen (pflegen nur im Supabase-Dashboard)</td></tr>
+          <tr><td>faq</td><td>aktive lesen</td><td>aktive lesen</td><td>alle lesen (auch Entwürfe), anlegen, ändern, nicht löschen (CMS in verwaltung.html, seit 14.12.2026)</td></tr>
           <tr><td>kontaktanfragen</td><td>– (eintragen nur über die Funktion chat)</td><td>– (ebenso)</td><td>alle lesen, nur status ändern; Antwort senden nur über die Funktion chat</td></tr>
         </tbody>
       </table>

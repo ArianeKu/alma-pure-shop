@@ -20,8 +20,9 @@ Hier werden die Regeln geändert. Danach kommt der Text als Kopie in
   - **Versand, Lieferzeit, Bezahlung, Rückgabe, Konto: aus der Datenbank** (seit Version 6,
     10.12.2026), Tabelle `faq` (`supabase/faq.sql`), angehängt als Block „HÄUFIGE FRAGEN“.
     Ohne FAQ-Daten wird Claude nicht gefragt (`fehlercode = 'keine_faq'`).
-    `website/fragen.html` zeigt dieselben Fragen als festen Text: Ändert sich eine Antwort,
-    **beide Stellen** anpassen (Tabelle `faq` im Dashboard und `fragen.html`).
+    Seit 14.12.2026 (CMS, Tag 56) liest auch `website/fragen.html` die Fragen nur aus der
+    Tabelle `faq`: **eine Stelle**, gepflegt in `verwaltung.html` (Karte „Inhalte: Häufige
+    Fragen“). Jede veröffentlichte Änderung kennt der Chat sofort, ohne neues Deploy.
   - Fest in der Anweisung bleiben nur Regeln: Demo-Shop, Kontakt über das Formular im Chat
     oder das Kontaktformular, keine Angaben zu anderen Lieferländern, Grenzen, Ton, Antwortform.
 - **Antwortform (seit Version 7):** Claude antwortet immer als JSON

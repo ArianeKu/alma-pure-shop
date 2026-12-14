@@ -13,11 +13,12 @@
 - Aktuelle Struktur (alles im Ordner website/):
   - Seiten: index.html (Startseite), produkte.html, produkt.html, warenkorb.html,
     kasse.html (Kundenangaben und Demo-Bestellung), kontakt.html (Kontaktformular, im Fuß verlinkt),
-    fragen.html (Häufige Fragen, im Fuß jeder Seite und auf kontakt.html verlinkt; Fragen klappen mit
+    fragen.html (Häufige Fragen, im Fuß jeder Seite und auf kontakt.html verlinkt; seit 14.12.2026
+    kommen die Fragen NUR aus der Tabelle faq (js/fragen.js, nur aktive Zeilen), dieselben kennt
+    der Chat-Assistent: EINE Stelle, gepflegt im CMS in verwaltung.html; Fragen klappen mit
     <details> ohne eigenes Skript auf; Versandkosten, Versandgrenze, Lieferzeit und Rückgabe stehen
-    dort als fester Text: bei Änderungen in js/warenkorb.js oder js/produktseite.js mit anpassen;
-    dieselben 11 Fragen stehen in der Tabelle faq für den Chat-Assistenten: Ändert sich eine
-    Antwort, BEIDE Stellen anpassen, faq im Supabase-Dashboard),
+    in den Antworten als Text: bei Änderungen in js/warenkorb.js oder js/produktseite.js die
+    Antwort im CMS mit anpassen),
     philosophie.html, 404.html (Fehlerseite "Seite nicht gefunden"; GitHub Pages zeigt sie
     automatisch; lädt bewusst KEIN tracking.js, weil der vertippte Pfad nicht gezählt werden darf)
   - Kundenkonto (Supabase Auth): registrieren.html, anmelden.html, konto.html ("Mein Konto":
@@ -29,8 +30,11 @@
     (Status neu/erledigt umschalten; Knopf "Antwort vorschlagen": KI-Entwurf im Textfeld;
     Knopf "Antwort senden" über die Funktion chat, vorbereitet, aber nicht eingerichtet, siehe
     Chat-Assistent, Bonus 3);
-    Übersicht Kundenkonten, Produkte, Bestellungen; die Seite liest nur, einzige Ausnahme:
-    der Status einer Kontaktanfrage).
+    Karte "Inhalte: Häufige Fragen" = CMS (seit 14.12.2026, js/verwaltung-faq.js: Fragen anlegen,
+    bearbeiten, veröffentlichen/ausblenden über die Spalte aktiv, optionaler Link "Mehr dazu"
+    nur auf eigene Seiten aus fester Liste; Löschen gibt es nicht; neue Fragen starten als Entwurf);
+    Übersicht Kundenkonten, Produkte, Bestellungen; die Seite liest sonst nur, Ausnahmen:
+    der Status einer Kontaktanfrage und die häufigen Fragen (CMS)).
     Link nur auf "Mein Konto" für Admins. Schutz über RLS. Laut RLS darf der Admin Ereignisse
     löschen (Testdaten); das geschieht im Supabase-Dashboard, nicht auf der Seite.
   - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html (nach § 5 DDG, Platzhalter in
@@ -51,7 +55,10 @@
   - Seitenskripte: js/produktuebersicht.js (produkte.html), js/produktseite.js (produkt.html;
     zeigt in Fassung B des A/B-Tests die Zeile "Ab 79,00 € versandkostenfrei" unter dem Button),
     js/warenkorbseite.js (warenkorb.html), js/kasse.js (kasse.html), js/kontakt.js (kontakt.html),
-    js/registrieren.js, js/anmelden.js, js/kontoseite.js (konto.html), js/verwaltung.js (verwaltung.html)
+    js/registrieren.js, js/anmelden.js, js/kontoseite.js (konto.html), js/verwaltung.js (verwaltung.html),
+    js/verwaltung-faq.js (verwaltung.html, CMS-Karte; steht direkt vor js/verwaltung.js, wird von dort
+    nach der Admin-Prüfung gestartet), js/fragen.js (fragen.html; eigene Verbindung ohne Anmeldung,
+    damit auch ein Admin dort nie einen Entwurf sieht; CSS in Abschnitt 28 von style.css)
   - js/konto.js (auf allen Seiten: Menüpunkt Anmelden/Mein Konto, Verbindung zu
     Supabase Auth, deutsche Fehlermeldungen; Anmeldung liegt im localStorage unter
     "alma-pure-anmeldung", nie das Passwort)
@@ -98,8 +105,10 @@
     test_chat_kosten.sql = Kosten des Chat-Assistenten nachrechnen und Maskierung prüfen
     (liest nur; Ergebnis in chatbot-regeln.md Abschnitt 6); chat_protokoll.sql = Tabelle chat_protokoll mit
     RLS ohne Rechte für Besucher und Lösch-Job, darf mehrfach laufen;
-    faq.sql = Tabelle faq (häufige Fragen als Wissen für den Chat, Besucher lesen nur aktive
-    Zeilen, Pflege nur im Dashboard), darf mehrfach laufen;
+    faq.sql = Tabelle faq (häufige Fragen für fragen.html und den Chat, Besucher lesen nur aktive
+    Zeilen; seit 14.12.2026 Teil 1b: Spalten link_ziel/link_text, Teil 2b: Admin liest alle,
+    legt an und ändert, niemand löscht; Teil 3 überschreibt keine CMS-Änderungen), darf mehrfach
+    laufen; test_faq_cms.sql = Test der CMS-Rechte, nimmt am Ende alles zurück;
     kontaktanfragen.sql = Tabelle kontaktanfragen (Formular im Chat: Name freiwillig, E-Mail,
     Anliegen, Status; Besucher dürfen nichts, eintragen nur die Funktion chat, Admin liest und
     ändert nur status; Lösch-Job nach 90 Tagen; seit 11.12.2026 Teil 2b: die Funktion chat
@@ -178,6 +187,7 @@
     produkt_inhaltsstoffe und faq (nur aktive Zeilen) und hängt sie an die Anweisung an.
     Preise, Versand, Rückgabe und Bezahlung stehen NICHT mehr in der Anweisung. Ohne diese
     Daten wird Claude nicht gefragt. Der Server-Schlüssel dient nur dem Protokoll.
+    Seit dem CMS (14.12.2026) wirkt jede veröffentlichte FAQ-Änderung sofort auch im Chat.
   - Weiterleitung (Bestellungen, Reklamationen, Mensch gewünscht): Formular im Chat (seit
     Version 7). Claude antwortet als JSON {antwort, aktion} (Structured Outputs); zusätzlich
     zeigt der Code das Formular bei Wörtern wie "Mensch" oder "Reklamation" (WUNSCH_NACH_MENSCH).

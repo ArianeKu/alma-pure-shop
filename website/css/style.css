@@ -876,3 +876,27 @@ textarea.chat-anfrage-eingabe { resize: vertical; }
   .chat-formular { padding: .5rem .75rem .6rem; }
 }
 @media print { .chat-knopf, .chat-fenster { display: none; } }
+/* ===== 28. NEU: CMS für die häufigen Fragen (Tag 56) =====
+   a) Verwaltung: Karte "Inhalte: Häufige Fragen" (verwaltung.html, js/verwaltung-faq.js)
+   b) fragen.html: Fragen kommen aus der Datenbank (js/fragen.js) */
+/* a) Liste: Frage darf umbrechen, Knöpfe untereinander wie bei den Kontaktanfragen */
+.faq-tabelle td:nth-child(3) { min-width: 14rem; max-width: 30rem; overflow-wrap: anywhere; }
+.faq-tabelle td .anfrage-knopf { display: block; margin-bottom: .4rem; }
+/* Knöpfe und Link unter der Liste bzw. unter dem Formular nebeneinander, auf dem Handy umbrechen */
+.faq-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1rem 0; }
+/* Formular: helle Fläche, damit man sieht, was gerade bearbeitet wird */
+.faq-formular { background: var(--creme); border-radius: 12px; padding: 1.25rem 1.5rem; margin: 1rem 0 1.5rem; }
+.faq-formular h3 { margin-top: 0; }
+.faq-formular h3:focus { outline: none; }
+.faq-formular .feld textarea { min-height: 8rem; }
+.faq-reihe-position { grid-template-columns: 1fr 10rem; }
+.faq-zaehler { margin: .3rem 0 0; color: #555; }
+.faq-status { border: 0; padding: 0; margin: 0 0 1.1rem; min-width: 0; }
+.faq-status legend { font-weight: bold; margin-bottom: .3rem; padding: 0; }
+@media (max-width: 800px) {
+  .faq-reihe-position { grid-template-columns: 1fr; }
+  .faq-formular { padding: 1rem; }
+}
+/* b) fragen.html: mehrere Absätze in einer Antwort und der Link "Mehr dazu" */
+.frage .antwort p + p { margin-top: .75rem; }
+.frage .antwort .mehr-dazu { margin-top: .75rem; }
