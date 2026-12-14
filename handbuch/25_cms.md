@@ -203,6 +203,20 @@ Konto und Verwaltung **0,000**, Produktübersicht **0,016** (grün, unter 0,1).
 **Regel ab jetzt:** Was oben auf der Seite erscheint, muss sofort feststehen. Bilder immer mit
 `width` und `height`. Skripte, die oben etwas verändern, gehören direkt an diese Stelle.
 
+**Zweiter Test (nachher, 14.12.2026, nach dem Merge nach `main`):**
+
+| | Handy | Computer |
+|---|---|---|
+| Leistung | 76 → **100** | 84 → **100** |
+| Barrierefreiheit, Best Practices, SEO | je **100** | je **100** |
+
+**Panne beim Live-Schalten:** Die erste Veröffentlichung auf GitHub Pages schlug zweimal fehl
+(„No artifacts named github-pages were found“). Das Paket war hochgeladen, aber GitHub fand es eine
+Sekunde später nicht. Ein kurzer Aussetzer bei GitHub, nicht unser Code; die alte Fassung blieb
+so lange online. Ein neu gestarteter Lauf (GitHub → Actions → „Website veröffentlichen“ →
+„Run workflow“) hat geklappt. Lehre: Nach dem Live-Schalten immer auf der Live-Seite nachsehen,
+ob die neue Fassung wirklich da ist, statt sich nur auf „success“ zu verlassen.
+
 ## Fragen zum Üben (PageSpeed)
 
 1. Was misst „Cumulative Layout Shift“, und warum stört ein hoher Wert?
@@ -213,4 +227,4 @@ Konto und Verwaltung **0,000**, Produktübersicht **0,016** (grün, unter 0,1).
 
 ## Wie geht es weiter?
 
-- Nach dem Merge nach `main`: PageSpeed noch einmal testen und die neuen Werte hier eintragen.
+- Erledigt: CMS (Pflicht), SEO und PageSpeed (Bonus). Alle vier PageSpeed-Werte stehen auf 100.
