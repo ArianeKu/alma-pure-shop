@@ -46,7 +46,12 @@
         </nav>
       </div>
     </header>
+    <!-- Klappt das Handy-Menü sofort zu, damit nichts springt (js/kopfzeile.js) -->
+    <script src="js/kopfzeile.js"></script>
   </div>
+
+  <!-- Einwilligungsbanner: steht hier, damit er schon beim ersten Zeichnen da ist und nichts verschiebt -->
+  <script src="js/einwilligung.js"></script>
 
   <main id="inhalt">
 
@@ -59,11 +64,12 @@
           <a class="button" href="produkte.html">Produkte entdecken</a>
         </div>
         <!-- Hero-Bild: Foto von RDNE Stock project (Pexels), Nachweis siehe bildnachweis.html.
-             Kein loading="lazy": Es ist beim Öffnen sofort sichtbar und soll gleich laden. -->
+             Kein loading="lazy": Es ist beim Öffnen sofort sichtbar und soll gleich laden.
+             fetchpriority="high" (PageSpeed, 14.12.2026): Der Browser lädt dieses Bild vor anderen Bildern. -->
         <figure class="hero-bild">
           <img src="bilder/startseite-pflegeflasche-eukalyptus.webp"
                alt="Zwei Pipettenflaschen und ein Tiegel mit rosafarbener Creme zwischen Eukalyptuszweigen"
-               width="1200" height="1800">
+               width="1200" height="1800" fetchpriority="high">
         </figure>
       </div>
     </section>
@@ -187,7 +193,6 @@
   <script src="js/vendor/supabase-js-2.119.0.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/datenbank.js"></script>
-  <script src="js/einwilligung.js"></script>
   <script src="js/konto.js"></script>
   <script src="js/tracking.js"></script>
   <script src="js/chat.js"></script>

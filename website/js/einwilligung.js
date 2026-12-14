@@ -3,7 +3,11 @@
 // "Alles ablehnen" und "Alle akzeptieren" und der Widerruf über den Link
 // "Datenschutz-Einstellungen" in der Fußzeile.
 //
-// Wird auf ALLEN Seiten geladen, vor konto.js und app.js.
+// Wird auf ALLEN Seiten geladen, und zwar seit 14.12.2026 direkt VOR <main>
+// (nicht mehr am Ende der Seite). Grund: PageSpeed hat gemessen, dass der Banner
+// den schon sichtbaren Inhalt nach unten geschoben hat ("Layout Shift", Wert 0,82).
+// Jetzt steht der Banner schon fest, bevor der Inhalt gezeichnet wird: nichts springt.
+// Darum darf hier oben nichts stehen, was <main> oder die Fußzeile braucht.
 //
 // Warum überhaupt fragen?
 //   Für eine Statistik darf der Browser erst etwas speichern oder senden,
@@ -173,8 +177,13 @@ function baueEinwilligungsBanner() {
 
   // Im Seitenfluss direkt vor dem Inhalt (unter der Kopfzeile), nicht schwebend:
   // So verdeckt der Banner nichts, auch nicht beim Tippen mit der Tastatur.
+  // Der Banner kommt genau an die Stelle dieses Skripts (direkt vor <main>), solange
+  // die Seite noch aufgebaut wird. Reserve, falls das Skript doch woanders steht: vor <main>.
+  const skript = document.currentScript;
   const inhalt = document.querySelector("main");
-  if (inhalt) {
+  if (skript && skript.parentNode && !inhalt) {
+    skript.parentNode.insertBefore(bereich, skript);
+  } else if (inhalt) {
     inhalt.parentNode.insertBefore(bereich, inhalt);
   } else {
     document.body.prepend(bereich);
@@ -244,13 +253,22 @@ function entscheideStatistik(erlaubt) {
 baueEinwilligungsBanner();
 
 // Fußzeilen-Links "Datenschutz-Einstellungen": öffnen den Banner statt zur
-// Datenschutzseite zu springen (ohne JavaScript führen sie einfach dorthin)
-document.querySelectorAll(".einwilligung-oeffnen").forEach(function (link) {
-  link.addEventListener("click", function (ereignis) {
-    ereignis.preventDefault();
-    oeffneEinwilligung(link);
+// Datenschutzseite zu springen (ohne JavaScript führen sie einfach dorthin).
+// Die Fußzeile gibt es erst, wenn die Seite fertig gelesen ist (das Skript steht
+// ja vor <main>), darum werden die Links erst dann verbunden.
+function verbindeEinwilligungsLinks() {
+  document.querySelectorAll(".einwilligung-oeffnen").forEach(function (link) {
+    link.addEventListener("click", function (ereignis) {
+      ereignis.preventDefault();
+      oeffneEinwilligung(link);
+    });
   });
-});
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", verbindeEinwilligungsLinks);
+} else {
+  verbindeEinwilligungsLinks();
+}
 
 // Noch keine Entscheidung (oder eine zu einem älteren Text): Banner zeigen
 if (ladeEinwilligung() === null) {

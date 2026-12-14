@@ -34,7 +34,8 @@ alma_pure_shop/
 │   │   ├── supabase-config.js Adresse und öffentlicher Schlüssel der Datenbank (Kap. 13)
 │   │   ├── datenbank.js       holt die Produktdaten aus der Datenbank (Kap. 13)
 │   │   ├── konto.js           Menüpunkt „Anmelden“ / „Mein Konto“, Anmeldung (Kap. 14)
-│   │   ├── einwilligung.js    Einwilligungsbanner (Kap. 18)
+│   │   ├── einwilligung.js    Einwilligungsbanner (Kap. 18), steht vor <main>
+│   │   ├── kopfzeile.js       klappt das Handy-Menü sofort zu (Kap. 25, PageSpeed)
 │   │   ├── tracking.js        zählt Ereignisse, nur mit Einwilligung (Kap. 18, 19)
 │   │   ├── chat.js            Chatfenster „Fragen? KI-Chat“ (Kap. 22, 23)
 │   │   ├── produktuebersicht.js, produktseite.js, warenkorbseite.js, kasse.js,
@@ -81,13 +82,17 @@ es nur drei: `produkte.js`, `warenkorb.js`, `app.js`. Heute sieht es auf der Pro
 <script src="js/vendor/supabase-js-2.119.0.js"></script> <!-- 3. Bibliothek für die Datenbank -->
 <script src="js/supabase-config.js"></script>          <!-- 4. Adresse und öffentlicher Schlüssel -->
 <script src="js/datenbank.js"></script>                <!-- 5. aktuelle Produktdaten aus der Datenbank -->
-<script src="js/einwilligung.js"></script>             <!-- 6. Einwilligungsbanner -->
-<script src="js/konto.js"></script>                    <!-- 7. Anmelden / Mein Konto -->
-<script src="js/tracking.js"></script>                 <!-- 8. Statistik (nur mit Einwilligung) -->
-<script src="js/produktuebersicht.js"></script>        <!-- 9. Seitenskript dieser Seite -->
-<script src="js/chat.js"></script>                     <!-- 10. Chatfenster -->
-<script src="js/app.js"></script>                      <!-- 11. Allgemeines, immer zuletzt -->
+<script src="js/konto.js"></script>                    <!-- 6. Anmelden / Mein Konto -->
+<script src="js/tracking.js"></script>                 <!-- 7. Statistik (nur mit Einwilligung) -->
+<script src="js/produktuebersicht.js"></script>        <!-- 8. Seitenskript dieser Seite -->
+<script src="js/chat.js"></script>                     <!-- 9. Chatfenster -->
+<script src="js/app.js"></script>                      <!-- 10. Allgemeines, immer zuletzt -->
 ```
+
+**Zwei Skripte stehen seit dem PageSpeed-Check ([Kapitel 25](25_cms.md)) weiter oben:**
+`js/kopfzeile.js` direkt nach der Kopfzeile und `js/einwilligung.js` direkt vor `<main>`. Beide
+verändern, was ganz oben zu sehen ist (Menü zu, Banner da). Stünden sie unten, würde der schon
+gezeichnete Inhalt nachträglich springen.
 
 Seiten ohne Produkte (z. B. das Impressum) lassen `produkte.js` und `datenbank.js` weg und haben kein
 Seitenskript. Zwei bewusste Ausnahmen: `verwaltung.html` lädt kein `chat.js`, und `404.html` lädt

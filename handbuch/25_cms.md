@@ -141,7 +141,76 @@ Neue interne Seite → `noindex`. Produkt dazu oder weg → `sitemap.xml` anpass
 Die Sitemap wirkt erst, wenn man sie bei Google meldet (Google Search Console → „Sitemaps“).
 Das ist freiwillig und braucht ein Google-Konto.
 
+## Bonus: PageSpeed-Check (Schritt 8, 14.12.2026)
+
+Getestet auf **pagespeed.web.dev** mit der Live-Adresse (der Check kann nur Seiten im Internet
+testen, nicht `localhost`).
+
+**Erster Test (vorher):**
+
+| | Handy | Computer |
+|---|---|---|
+| Leistung | 76 | 84 |
+| Barrierefreiheit, Best Practices, SEO | je 100 | je 100 |
+| Ladezeiten (FCP, LCP, Speed Index, TBT) | alle grün | alle grün |
+| **Cumulative Layout Shift** (gut: unter 0,1) | **0,82** | **0,333** |
+
+**Was ist ein Layout Shift?** Die Seite ist schon zu sehen, dann kommt oben etwas dazu oder
+verschwindet, und der Inhalt **springt**. Wer gerade tippen will, trifft den falschen Knopf.
+
+**Ursache (im Browser nachgemessen):**
+
+1. Der **Einwilligungsbanner** wurde erst am Ende der Seite gebaut und schob den schon sichtbaren
+   Inhalt nach unten (0,69).
+2. Das **Handy-Menü** war zuerst aufgeklappt (Absicht: ohne JavaScript bleibt es sichtbar). Erst
+   `app.js` ganz am Ende klappte es zu, alles darunter sprang 88 Pixel nach oben (0,09).
+
+**Umgesetzt:**
+
+| Was | Wo | Wirkung |
+|---|---|---|
+| Banner-Skript steht direkt vor `<main>` und baut den Banner dort ein | alle 16 Seiten, `js/einwilligung.js` | Banner ist von Anfang an da |
+| Fußzeilen-Links „Datenschutz-Einstellungen“ erst verbinden, wenn die Seite fertig ist | `js/einwilligung.js` | Die Fußzeile gibt es oben noch nicht |
+| Neue Mini-Datei setzt sofort `menue-bereit` | `js/kopfzeile.js`, direkt nach `</header>` | Handy-Menü ist von Anfang an zu |
+| `fetchpriority="high"` am Startbild | `index.html` | Der Browser lädt das wichtigste Bild zuerst |
+| `main { min-height: 100vh; }` | `css/style.css`, Abschnitt 1 | Fußzeile beginnt immer unterhalb des sichtbaren Bereichs |
+
+**Beim Nachmessen gefunden:** Nachdem Banner und Menü nicht mehr sprangen, zeigte sich ein dritter
+Sprung, den der Banner bisher verdeckt hatte. Produktseite, Produkte, Fragen, Konto und Verwaltung
+füllen ihren Inhalt erst, wenn die Datenbank antwortet. Bis dahin stand die **Fußzeile** mitten im
+Bild und wurde dann nach unten geschoben (am Computer bis 0,81). Die Mindesthöhe für `<main>` löst das
+für alle Seiten auf einmal. Kurze Seiten (z. B. 404) haben dafür etwas mehr freien Platz vor der
+Fußzeile.
+
+Der Banner-Text ist gleich geblieben, darum musste `EINWILLIGUNG_VERSION` **nicht** erhöht werden.
+
+**Lokal nachgemessen** (direkt im Browser, Methode vorher mit einem absichtlichen Sprung geprüft):
+alle 16 Seiten auf dem Handy mit Banner **0,000**; am Computer Start, Produkt, Fragen, Warenkorb,
+Konto und Verwaltung **0,000**, Produktübersicht **0,016** (grün, unter 0,1).
+
+> Lehre aus dem Test: Eine erste Messung in unsichtbaren Rahmen (iframes) ergab überall 0 – auch
+> bei einem absichtlich eingebauten Sprung. Messwerte immer mit einem Gegentest prüfen.
+
+**Bewusst nicht umgesetzt:**
+
+| Hinweis | Warum nicht |
+|---|---|
+| „Effiziente Verweildauer im Cache“ | GitHub Pages schickt fest `max-age=600` (10 Minuten). Das können wir nicht ändern. |
+| „Bildübermittlung verbessern“ (35–98 KiB) | Die Bilder sind nach unserer Bildregel doppelt so breit wie angezeigt und schon klein (13–36 KB). Mehrere Größen je Bild (`srcset`) wären viel Arbeit für wenig Nutzen. |
+| „Netzwerkabhängigkeitsbaum“ | Der Testrechner hat kein Georgia und Arial und lädt darum die Reserveschriften. Auf echten Geräten passiert das fast nie. |
+| „Blockieren des Renderings“ (10 ms) | Eine kleine CSS-Datei muss vor dem Anzeigen da sein. Das ist normal. |
+
+**Regel ab jetzt:** Was oben auf der Seite erscheint, muss sofort feststehen. Bilder immer mit
+`width` und `height`. Skripte, die oben etwas verändern, gehören direkt an diese Stelle.
+
+## Fragen zum Üben (PageSpeed)
+
+1. Was misst „Cumulative Layout Shift“, und warum stört ein hoher Wert?
+2. Warum war der Wert auf dem Handy höher als am Computer?
+3. Warum steht `einwilligung.js` jetzt oben, `app.js` aber weiter am Ende?
+   Und wozu dient `main { min-height: 100vh; }`?
+4. Welche PageSpeed-Hinweise habt ihr nicht umgesetzt, und warum?
+
 ## Wie geht es weiter?
 
-- **PageSpeed-Check** (Schritt 8) auf pagespeed.web.dev für Handy und Desktop, nach dem Merge nach
-  `main` (der Check kann nur die Live-Seite testen). Sinnvolle Hinweise umsetzen.
+- Nach dem Merge nach `main`: PageSpeed noch einmal testen und die neuen Werte hier eintragen.

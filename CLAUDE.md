@@ -46,6 +46,8 @@
     "Datenschutz-Einstellungen" (öffnet den Einwilligungsbanner wieder).
   - css/style.css (das gesamte CSS für alle Seiten)
   - js/app.js (Menü-Button fürs Handy, Bestseller auf der Startseite; auf allen Seiten als letztes Skript)
+  - js/kopfzeile.js (seit 14.12.2026, PageSpeed: setzt sofort die Klasse "menue-bereit", damit das
+    Handy-Menü von Anfang an zugeklappt ist und nichts springt; steht direkt nach </header>)
   - js/produkte.js (Produktdaten als gespeicherter Stand, Bilder, Texte, Inhaltsstoffe, Produktkarten),
     js/warenkorb.js (Warenkorb-Logik),
     js/formular.js (Hilfen für Formulare: Eingaben prüfen, Fehlermeldungen; nichts wird verschickt)
@@ -75,9 +77,12 @@
     ausgeblendet, solange der Einwilligungsbanner offen ist; CSS in Abschnitt 27 von style.css;
     zeigt bei aktion "kontaktformular" ein Formular im Chat, das als art "anfrage" an dieselbe
     Funktion geht und in der Tabelle kontaktanfragen landet)
-  - Skript-Reihenfolge auf jeder Seite: supabase-js und js/supabase-config.js laden auf allen
-    Seiten; danach js/einwilligung.js, js/konto.js, js/tracking.js direkt hintereinander,
-    dann das Seitenskript (z. B. js/warenkorbseite.js), dann js/chat.js, js/app.js immer zuletzt.
+  - Skript-Reihenfolge auf jeder Seite: Zwei Skripte stehen OBEN, damit beim Laden nichts springt
+    (Layout Shift, PageSpeed 14.12.2026): js/kopfzeile.js direkt nach </header>, js/einwilligung.js
+    direkt vor <main> (baut den Banner genau dort ein; die Fußzeilen-Links verbindet es erst, wenn
+    die Seite fertig ist). Dort oben nichts einbauen, was <main> oder die Fußzeile braucht.
+    Am Ende: supabase-js und js/supabase-config.js laden auf allen Seiten; danach js/konto.js,
+    js/tracking.js direkt hintereinander, dann das Seitenskript (z. B. js/warenkorbseite.js), dann js/chat.js, js/app.js immer zuletzt.
     Seitenskripte stehen nie vor tracking.js, sonst kann beim ersten Besuch ein Ereignis
     verloren gehen (Daten aus der Datenbank kommen an, bevor tracking.js geladen ist).
     Seitenskripte, die etwas zählen, rufen zaehleEreignis trotzdem nur mit der Prüfung
@@ -264,6 +269,12 @@
   Titel, Beschreibung und canonical setzt js/produktseite.js (SHOP_ADRESSE). Kommt ein Produkt
   dazu oder fällt eines weg: sitemap.xml anpassen. Keine robots.txt (wirkt im Unterordner
   /alma-pure-shop/ nicht). Keine strukturierten Produktdaten (CSP, erfundene Angebote).
+- PageSpeed (seit 14.12.2026, Details in handbuch/25_cms.md): Nichts darf nach dem ersten Zeichnen
+  den Inhalt verschieben (Layout Shift). Was oben auf der Seite erscheint, muss sofort feststehen;
+  Bilder immer mit width und height. Das Startbild hat fetchpriority="high". main hat
+  min-height: 100vh (style.css Abschnitt 1), damit die Fußzeile nicht springt, wenn Inhalte
+  aus der Datenbank nachkommen. Bewusst nicht umgesetzt:
+  längere Cache-Dauer (legt GitHub Pages fest), mehrere Bildgrößen (srcset), Schriften vorab laden.
 - Datenschutzerklärung aktuell halten (seit 11.12.2026, Details in handbuch/24_rechtstexte.md):
   - Bei jedem neuen Dienst (neue Adresse in connect-src, neue Edge Function, neuer Anbieter),
     jeder neuen Tabelle oder Spalte mit Personendaten, jedem neuen Eintrag im Browser-Speicher

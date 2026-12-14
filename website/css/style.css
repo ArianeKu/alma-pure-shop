@@ -67,6 +67,12 @@ small { font-size: 1rem; }   /* Browser macht <small> sonst kleiner als 16 px */
 .container { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
 section { padding: 4.5rem 0; }
 
+/* Der Inhalt ist immer mindestens eine Bildschirmhöhe hoch (PageSpeed, 14.12.2026).
+   Viele Seiten füllen ihren Inhalt erst, wenn die Datenbank antwortet (Produkte, Fragen,
+   Konto, Verwaltung). Vorher stand die Fußzeile mitten im Bild und sprang dann nach unten
+   ("Layout Shift"). So beginnt die Fußzeile immer unterhalb des sichtbaren Bereichs. */
+main { min-height: 100vh; }
+
 /* Sichtbarer Fokus für Tastatur-Nutzung (Barrierefreiheit) */
 a:focus-visible, button:focus-visible { outline: 3px solid var(--salbei-dunkel); outline-offset: 3px; }
 

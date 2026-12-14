@@ -88,6 +88,11 @@ Zustimmung, wenn sie für Statistik da ist. Deshalb erscheint beim ersten Besuch
   (Abschnitt 12) als Nachweis fest.
 - **Widerruf:** Der Link „Datenschutz-Einstellungen“ im Fuß jeder Seite öffnet den Banner wieder.
   Nach „Alles ablehnen“ wird die Sitzungsnummer sofort gelöscht.
+- **Wo der Banner steht** (seit 14.12.2026): Das Skript `einwilligung.js` steht direkt vor `<main>`
+  und baut den Banner genau dort ein, bevor der Inhalt gezeichnet wird. Vorher stand es am Ende der
+  Seite: Der Banner kam dann nachträglich und schob den ganzen Inhalt nach unten. PageSpeed hat das
+  als „Layout Shift“ gemessen (siehe [Kapitel 25](25_cms.md)). Der Banner bleibt im Seitenfluss,
+  nicht schwebend, damit er nichts verdeckt.
 
 **Was der Browser speichert** (der Shop setzt **keine Cookies**):
 
