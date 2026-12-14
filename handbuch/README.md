@@ -43,7 +43,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 22 | [Der Chat-Assistent mit KI (Tag 53)](22_chatbot.md) | Schlüssel nur in Supabase, Funktion `chat`, Systemanweisung, Kostenbremse, Protokoll mit Maskierung, Einrichten in vier Schritten, Tests, „Anweisung ist keine Garantie“ |
 | 23 | [Den Chatbot schärfen (Tag 54)](23_chatbot_schaerfen.md) | Wissen aus der Datenbank, Tabelle `faq`, Kontaktformular im Chat (feste Antwortform), Kosten und Anfragen in der Verwaltung, Konzept weiterer Funktionen, Antwortvorschlag, Kosten-Monitoring |
 | 24 | [Rechtstexte: Datenschutzerklärung und Impressum (Tag 55)](24_rechtstexte.md) | Datenfluss-Inventur, Art. 13 DSGVO je Verarbeitung, Widerspruchsrecht, Impressum nach § 5 DDG ohne OS-Link, Regel zum Aktuellhalten |
-| 25 | [Ein CMS für die häufigen Fragen (Tag 56)](25_cms.md) | Welche Inhalte und wer pflegt, Rechte für den Admin per RLS, Karte „Inhalte: Häufige Fragen“, `fragen.html` aus der Datenbank, Entwurf und Veröffentlichen |
+| 25 | [Ein CMS für die häufigen Fragen und SEO (Tag 56)](25_cms.md) | Welche Inhalte und wer pflegt, Rechte für den Admin per RLS, Karte „Inhalte: Häufige Fragen“, `fragen.html` aus der Datenbank, Entwurf und Veröffentlichen; Bonus SEO: Beschreibung je Produkt, canonical, noindex, Sitemap |
 
 ## Ablauf auf einen Blick
 
@@ -65,6 +65,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
      Antwortvorschlag; Antwort per E-Mail nur vorbereitet)
    → Rechtstexte (Inventur der Datenflüsse, Datenschutzerklärung nach Art. 13 DSGVO, Impressum nach § 5 DDG)
    → CMS für die häufigen Fragen (eine Stelle für Fragen-Seite und Chat, Pflege in der Verwaltung)
+   → SEO (Beschreibung je Produkt, canonical, noindex für interne Seiten, sitemap.xml)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)

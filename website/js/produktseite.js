@@ -7,6 +7,23 @@
 
 const bereich = document.getElementById("produkt-detail");
 
+// SEO (Tag 56): Adresse des Live-Shops. Daraus wird die "echte Adresse" (canonical) je Produkt.
+// Dieselbe Adresse steht in den canonical-Zeilen der anderen Seiten und in sitemap.xml.
+const SHOP_ADRESSE = "https://arianeku.github.io/alma-pure-shop/";
+
+// Setzt eine Angabe im <head> (z. B. <meta name="description" content="…">).
+// Gibt es sie schon, wird nur der Wert geändert, sonst wird sie angelegt.
+// setAttribute statt innerHTML: Der Text bleibt reiner Text.
+function setzeKopfAngabe(tag, schluessel, name, wertAttribut, wert) {
+  let element = document.head.querySelector(tag + "[" + schluessel + '="' + name + '"]');
+  if (!element) {
+    element = document.createElement(tag);
+    element.setAttribute(schluessel, name);
+    document.head.appendChild(element);
+  }
+  element.setAttribute(wertAttribut, wert);
+}
+
 // Solange die Datenbank noch nicht geantwortet hat
 bereich.innerHTML = '<p class="lade-hinweis">Produkt wird geladen …</p>';
 
@@ -32,6 +49,7 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
   if (!produkt) {
     // 2a) Nummer fehlt oder gibt es nicht: freundliche Meldung statt leerer Seite
     document.title = "Produkt nicht gefunden – Alma Pure (Demo-Shop)";
+    setzeKopfAngabe("meta", "name", "robots", "content", "noindex");   // SEO: leere Seite nicht aufnehmen
     bereich.innerHTML = `
       <div>
         <h1>Produkt nicht gefunden</h1>
@@ -43,6 +61,12 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
   // 2b) Produkt gefunden: Seitentitel und Brotkrumen setzen, dann Inhalt aufbauen
   document.title = produkt.name + " – Alma Pure (Demo-Shop)";
   document.getElementById("brotkrumen-produkt").textContent = produkt.name;
+
+  // SEO (Tag 56): eigene Beschreibung und eigene "echte Adresse" (canonical) je Produkt.
+  // Suchmaschinen wie Google führen dieses Skript aus und lesen danach die Angaben im <head>.
+  setzeKopfAngabe("meta", "name", "description", "content",
+    produkt.name + " (" + produkt.groesse + "): " + produkt.kurztext + " Alma Pure ist ein fiktiver Demo-Shop.");
+  setzeKopfAngabe("link", "rel", "canonical", "href", SHOP_ADRESSE + "produkt.html?id=" + produkt.id);
 
   // Preis (beim Set mit durchgestrichenem Preis und Ersparnis)
   let preisHtml = formatPreis(produkt.preisCent);

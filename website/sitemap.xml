@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- sitemap.xml (SEO, Tag 56): Liste aller öffentlichen Seiten von Alma Pure für Suchmaschinen.
+     Nicht dabei: Warenkorb, Kasse, Anmelden, Registrieren, Mein Konto, Verwaltung, 404 (noindex).
+     Kommt ein Produkt dazu oder fällt eines weg: die Zeilen produkt.html?id=… anpassen.
+     Anmelden bei Google: in der Google Search Console unter "Sitemaps" diese Adresse eintragen. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://arianeku.github.io/alma-pure-shop/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/produkte.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/produkt.html?id=1</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/produkt.html?id=2</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/produkt.html?id=3</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/produkt.html?id=4</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/produkt.html?id=5</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/produkt.html?id=6</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/produkt.html?id=7</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/philosophie.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/fragen.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/kontakt.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/impressum.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/datenschutz.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://arianeku.github.io/alma-pure-shop/bildnachweis.html</loc><lastmod>2026-12-14</lastmod></url>
+</urlset>

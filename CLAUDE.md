@@ -20,7 +20,8 @@
     in den Antworten als Text: bei Änderungen in js/warenkorb.js oder js/produktseite.js die
     Antwort im CMS mit anpassen),
     philosophie.html, 404.html (Fehlerseite "Seite nicht gefunden"; GitHub Pages zeigt sie
-    automatisch; lädt bewusst KEIN tracking.js, weil der vertippte Pfad nicht gezählt werden darf)
+    automatisch; lädt bewusst KEIN tracking.js, weil der vertippte Pfad nicht gezählt werden darf),
+    sitemap.xml (SEO: öffentliche Seiten und die 7 Produktseiten; siehe Regel "Suchmaschinen")
   - Kundenkonto (Supabase Auth): registrieren.html, anmelden.html, konto.html ("Mein Konto":
     Name und E-Mail, Adresse ändern, abmelden). Im Menü jeder Seite "Anmelden" bzw. "Mein Konto".
   - Verwaltung (nur Admins, profiles.rolle = 'admin'): verwaltung.html (Statistik mit Kennzahlen,
@@ -255,6 +256,14 @@
   (keine echte Adresse) und den Hinweis, dass ein echter Shop sie vollständig und
   fachkundig geprüft bräuchte. Neue Seiten bekommen dieselbe Fußzeile mit Impressum,
   Datenschutz und Bildnachweis.
+- Suchmaschinen (SEO, seit 14.12.2026, Details in handbuch/25_cms.md): Jede Seite hat einen
+  eigenen <title> mit "– Alma Pure (Demo-Shop)" und eine eigene meta description, genau eine <h1>.
+  Öffentliche Seiten: <link rel="canonical"> mit https://arianeku.github.io/alma-pure-shop/… und ein
+  Eintrag in website/sitemap.xml. Interne Seiten (Warenkorb, Kasse, Anmelden, Registrieren, Konto,
+  Verwaltung, 404): <meta name="robots" content="noindex">, nicht in die Sitemap. Produktseite:
+  Titel, Beschreibung und canonical setzt js/produktseite.js (SHOP_ADRESSE). Kommt ein Produkt
+  dazu oder fällt eines weg: sitemap.xml anpassen. Keine robots.txt (wirkt im Unterordner
+  /alma-pure-shop/ nicht). Keine strukturierten Produktdaten (CSP, erfundene Angebote).
 - Datenschutzerklärung aktuell halten (seit 11.12.2026, Details in handbuch/24_rechtstexte.md):
   - Bei jedem neuen Dienst (neue Adresse in connect-src, neue Edge Function, neuer Anbieter),
     jeder neuen Tabelle oder Spalte mit Personendaten, jedem neuen Eintrag im Browser-Speicher

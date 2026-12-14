@@ -1,4 +1,4 @@
-# 25. Ein CMS für die häufigen Fragen (Tag 56)
+# 25. Ein CMS für die häufigen Fragen und SEO (Tag 56)
 
 [← Rechtstexte](24_rechtstexte.md) · [Übersicht](README.md)
 
@@ -106,8 +106,42 @@ Supabase-Dashboard, Table Editor → `faq`).
 4. Warum gibt es keinen Knopf „Löschen“?
 5. Warum darf der Link „Mehr dazu“ nur auf eigene Seiten zeigen?
 
-## Wie geht es weiter? (Bonus von Tag 56)
+## Bonus: SEO (Schritt 7, 14.12.2026)
 
-- **SEO:** Titel und Beschreibung je Produktseite, `robots.txt`, `sitemap.xml`, `noindex` für
-  interne Seiten.
-- **PageSpeed-Check** auf pagespeed.web.dev für Handy und Desktop, sinnvolle Hinweise umsetzen.
+**Ausgangslage:** Das Erfolgskriterium „jede Seite hat einen eigenen Titel und eine Beschreibung“
+war schon erfüllt. Ebenso: genau eine `<h1>` je Seite, Alternativtexte für alle Bilder, `lang="de"`.
+
+**Entschieden:** Der Shop darf in Suchmaschinen erscheinen (Demo-Hinweis steht in jedem Titel und
+jeder Beschreibung). Kein Open Graph (bringt nichts fürs Ranking).
+
+| Was | Wo | Warum |
+|---|---|---|
+| Beschreibung je Produkt | `js/produktseite.js` (Name, Größe, Kurztext) | Vorher hatten alle 7 Produkte dieselbe Beschreibung |
+| canonical je Produkt | `js/produktseite.js`, `SHOP_ADRESSE` | Sagt Suchmaschinen, welche Adresse die „echte“ ist |
+| `noindex` bei „Produkt nicht gefunden“ | `js/produktseite.js` | Eine leere Seite gehört nicht in die Suche |
+| `noindex` | Warenkorb, Kasse, Anmelden, Registrieren (dazu wie bisher Konto, Verwaltung, 404) | Interne Seiten ohne Nutzen in Suchergebnissen |
+| `<link rel="canonical">` | 8 öffentliche Seiten | Eine feste Adresse je Seite, z. B. ohne `?…` am Ende |
+| `sitemap.xml` | `website/sitemap.xml`, 15 Adressen | Liste aller öffentlichen Seiten und der 7 Produkte |
+
+**Bewusst nicht gemacht:**
+
+- **`robots.txt`:** Suchmaschinen lesen sie nur ganz oben auf der Adresse
+  (`arianeku.github.io/robots.txt`). Der Shop liegt im Unterordner `/alma-pure-shop/`, dort würde
+  sie ignoriert. Wirksam ist `noindex` auf der Seite selbst.
+- **Strukturierte Daten (Produkt mit Preis):** Die CSP verbietet Skript-Blöcke im HTML, und Google
+  würde erfundene Produkte wie echte Angebote zeigen.
+
+**Grenze (GEO):** Produktseiten und Fragen-Seite entstehen erst durch JavaScript. Google führt es
+aus, viele KI-Suchdienste lesen aber nur das rohe HTML. Abhilfe wären fertige HTML-Seiten je
+Produkt – ein größerer Umbau.
+
+**Regeln ab jetzt:** Neue öffentliche Seite → canonical-Zeile und Eintrag in `sitemap.xml`.
+Neue interne Seite → `noindex`. Produkt dazu oder weg → `sitemap.xml` anpassen.
+
+Die Sitemap wirkt erst, wenn man sie bei Google meldet (Google Search Console → „Sitemaps“).
+Das ist freiwillig und braucht ein Google-Konto.
+
+## Wie geht es weiter?
+
+- **PageSpeed-Check** (Schritt 8) auf pagespeed.web.dev für Handy und Desktop, nach dem Merge nach
+  `main` (der Check kann nur die Live-Seite testen). Sinnvolle Hinweise umsetzen.
