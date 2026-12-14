@@ -37,7 +37,7 @@ const produkt = findeProdukt(adressParameter.get("id"));
 7. Beschreibung, Anwendung, Produktdetails
 8. Inhaltsstoffe mit kurzer Erklärung („wofür?“) – beim Set stattdessen die Liste der enthaltenen Produkte
 
-Die Versandwerte kommen aus `js/warenkorb.js` (`VERSANDKOSTEN`, `VERSANDKOSTENFREI_AB`).
+Die Versandwerte kommen aus `js/warenkorb.js` (`VERSANDKOSTEN_CENT`, `VERSANDKOSTENFREI_AB_CENT`).
 So stehen Produktseite und Warenkorb nie im Widerspruch.
 
 ## Am großen Bildschirm: Das Bild bleibt stehen

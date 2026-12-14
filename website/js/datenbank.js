@@ -77,7 +77,7 @@ function uebernimmDatenbankWerte(zeilen) {
   produkte.forEach(function (p) {
     const zeile = ausDatenbank[p.id];
     p.name = zeile.name;
-    p.preis = zeile.preis_cent / 100;                         // 4490 Cent -> 44.9 Euro
+    p.preisCent = zeile.preis_cent;                           // bleibt in Cent (4490), wie in der Datenbank
     p.kurztext = zeile.kurztext;
     p.kategorie = KATEGORIE_NAMEN[zeile.kategorie] || zeile.kategorie;
     p.hauttyp = zeile.hauttyp || "keine Angabe";
@@ -92,9 +92,9 @@ function uebernimmDatenbankWerte(zeilen) {
     if (!p.enthaelt) return;
     const teile = p.enthaelt.map(findeProdukt);
     if (teile.every(Boolean)) {
-      p.altPreis = teile.reduce(function (summe, teil) { return summe + teil.preis; }, 0);
+      p.altPreisCent = teile.reduce(function (summe, teil) { return summe + teil.preisCent; }, 0);
     } else {
-      delete p.altPreis;
+      delete p.altPreisCent;
     }
   });
 }

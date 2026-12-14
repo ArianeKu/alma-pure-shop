@@ -15,7 +15,7 @@ Die Produkte stehen als **Liste** (in JavaScript: Array, eckige Klammern `[ ]`).
   name: "Sanftes Reinigungsöl",
   kategorie: "Gesicht",
   groesse: "100 ml",
-  preis: 29.90,                               // Zahl mit PUNKT, damit man rechnen kann
+  preisCent: 2990,                            // Preis in CENT (2990 = 29,90 €), wie in der Datenbank
   hauttyp: "alle Hauttypen",
   duftfrei: true,
   vegan: true,
@@ -24,8 +24,13 @@ Die Produkte stehen als **Liste** (in JavaScript: Array, eckige Klammern `[ ]`).
 }
 ```
 
-Das Set (Nr. 7) hat zusätzlich `altPreis: 123.70` (Summe der Einzelpreise) und
+Das Set (Nr. 7) hat zusätzlich `altPreisCent: 12370` (Summe der Einzelpreise) und
 `enthaelt: [1, 2, 3]` (welche Produkte drin sind).
+
+**Gerechnet wird in Cent, angezeigt in Euro** (seit 14.12.2026): Alle Preise sind ganze
+Cent-Zahlen, vom Laden aus der Datenbank (`preis_cent`) bis zur Summe im Warenkorb. Ganze Zahlen
+rechnet der Computer immer exakt, Kommazahlen manchmal winzig daneben
+(0,1 + 0,2 = 0,30000000000000004). Erst `formatPreis` teilt durch 100, und nur für die Anzeige.
 
 **Warum so?** HTML-Seiten müssen die Produkte nicht abschreiben. Sie holen sich die Daten aus dieser
 Liste. Ein neues Produkt = ein neuer Eintrag in der Liste, und es erscheint überall.
@@ -34,7 +39,7 @@ Liste. Ein neues Produkt = ein neuer Eintrag in der Liste, und es erscheint übe
 
 | Funktion | Was sie macht | Beispiel |
 |---|---|---|
-| `formatPreis(zahl)` | macht aus einer Zahl einen deutschen Preis | `29.9` → „29,90 €“ |
+| `formatPreis(cent)` | macht aus Cent einen deutschen Preis | `2990` → „29,90 €“ |
 | `grundpreisText(p)` | Preis pro 100 ml | „29,90 € / 100 ml“ |
 | `findeProdukt(id)` | sucht ein Produkt über seine Nummer | `findeProdukt(5)` → Augenpflege |
 | `erzeugeKarte(p, sofortLaden)` | baut den HTML-Text einer Produktkarte | Bild, Name, Preis, Buttons |
@@ -47,7 +52,7 @@ In Deutschland muss bei Ware nach Menge (ml) neben dem Preis der **Grundpreis** 
 
 ```js
 const milliliter = parseFloat(p.groesse);   // "50 ml" -> 50
-return formatPreis(p.preis / milliliter * 100) + " / 100 ml";
+return formatPreis(Math.round(p.preisCent * 100 / milliliter)) + " / 100 ml";   // auf ganze Cent gerundet
 ```
 
 Beim Set gibt es keinen Grundpreis (verschiedene Produkte), dort steht der durchgestrichene alte Preis.

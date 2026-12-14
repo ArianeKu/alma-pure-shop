@@ -14,8 +14,9 @@ const WARENKORB_SCHLUESSEL = "almaPureWarenkorb";
 
 // Versandregeln (erfundene Beispielwerte für die Demo).
 // Nur HIER ändern: Produktseite und Warenkorb lesen beide diese Werte.
-const VERSANDKOSTEN = 4.90;          // Euro pro Bestellung
-const VERSANDKOSTENFREI_AB = 79;     // ab diesem Warenwert kostenlos
+// Beträge in Cent (490 = 4,90 €), wie alle Preise im Shop.
+const VERSANDKOSTEN_CENT = 490;              // 4,90 € pro Bestellung
+const VERSANDKOSTENFREI_AB_CENT = 7900;      // ab 79,00 € Warenwert kostenlos
 
 // Höchstmenge pro Produkt. Die kleinste Menge ist 1 (darunter: "Entfernen" benutzen).
 const HOECHSTMENGE = 10;
@@ -122,29 +123,27 @@ function zaehleWarenkorbAenderung(ereignis, id, menge) {
     // Beim Hineinlegen geht der Wert mit (Preis × Menge, in Cent, ohne Versand)
     const produkt = typeof findeProdukt === "function" ? findeProdukt(id) : null;
     if (!produkt) return;
-    angaben.wertCent = euroInCent(produkt.preis) * menge;
+    angaben.wertCent = produkt.preisCent * menge;
   }
   zaehleEreignis(ereignis, angaben);
 }
 
-// Berechnet die Gesamtsumme. Die Preise kommen aus js/produkte.js,
+// Berechnet den Warenwert in Cent. Die Preise kommen aus js/produkte.js,
 // deshalb muss produkte.js auf der Seite VOR warenkorb.js eingebunden sein,
 // wenn diese Funktion benutzt wird.
 function berechneSumme() {
   return ladeWarenkorb().reduce(function (summe, eintrag) {
     const produkt = findeProdukt(eintrag.id);
-    return produkt ? summe + produkt.preis * eintrag.menge : summe;
+    return produkt ? summe + produkt.preisCent * eintrag.menge : summe;
   }, 0);
 }
 
-// Berechnet die Versandkosten zu einem Warenwert.
-// Leerer Warenkorb oder Warenwert ab 79 €: 0 €. Sonst: 4,90 €.
-// Wir vergleichen in Cent (gerundet), weil der Computer bei Kommazahlen
-// manchmal winzig daneben liegt (z. B. 78,99999999 statt 79).
-function berechneVersand(warenwert) {
-  const cent = Math.round(warenwert * 100);
-  if (cent === 0 || cent >= VERSANDKOSTENFREI_AB * 100) return 0;
-  return VERSANDKOSTEN;
+// Berechnet die Versandkosten in Cent zu einem Warenwert in Cent.
+// Leerer Warenkorb oder Warenwert ab 7900 Cent (79,00 €): 0. Sonst: 490 Cent (4,90 €).
+// Weil alles ganze Cent-Zahlen sind, ist der Vergleich exakt: Runden ist nicht nötig.
+function berechneVersand(warenwertCent) {
+  if (warenwertCent === 0 || warenwertCent >= VERSANDKOSTENFREI_AB_CENT) return 0;
+  return VERSANDKOSTEN_CENT;
 }
 
 // Beim Laden jeder Seite den Zähler einmal auffrischen.

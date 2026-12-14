@@ -6,8 +6,10 @@
 // Die Werte unten sind der gespeicherte Stand, falls die Datenbank nicht antwortet.
 // Bild, Bildtext, Beschreibung, Anwendung, Inhaltsstoffe und Set-Inhalt stehen nur hier.
 // bild = Pfad zum Produktfoto, alt = Bildbeschreibung für Screenreader (Barrierefreiheit).
-// Preise stehen als Zahl (mit Punkt) hier, damit man damit rechnen kann.
-// Für die Anzeige wandeln wir sie später in "29,90 €" um (siehe formatPreis unten).
+// Preise stehen in CENT als ganze Zahl hier (2990 = 29,90 €), genau wie in der Datenbank.
+// Gerechnet wird im ganzen Shop nur mit Cent: Ganze Zahlen rechnet der Computer immer
+// exakt, Kommazahlen manchmal winzig daneben (0,1 + 0,2 = 0,30000000000000004).
+// Erst für die Anzeige wird daraus "29,90 €" (siehe formatPreis unten).
 
 const produkte = [
   {
@@ -17,7 +19,7 @@ const produkte = [
     name: "Sanftes Reinigungsöl",
     kategorie: "Gesicht",
     groesse: "100 ml",
-    preis: 29.90,
+    preisCent: 2990,
     hauttyp: "alle Hauttypen",
     duftfrei: true,
     vegan: true,
@@ -38,7 +40,7 @@ const produkte = [
     name: "Tagescreme „Morgenlicht“",
     kategorie: "Gesicht",
     groesse: "50 ml",
-    preis: 44.90,
+    preisCent: 4490,
     hauttyp: "normale bis trockene Haut",
     duftfrei: true,
     vegan: true,
@@ -60,7 +62,7 @@ const produkte = [
     name: "Nachtcreme „Ruhe“",
     kategorie: "Gesicht",
     groesse: "50 ml",
-    preis: 48.90,
+    preisCent: 4890,
     hauttyp: "normale bis trockene Haut",
     duftfrei: true,
     vegan: true,
@@ -82,7 +84,7 @@ const produkte = [
     name: "Serum „Feuchtigkeitsquelle“",
     kategorie: "Gesicht",
     groesse: "30 ml",
-    preis: 42.90,
+    preisCent: 4290,
     hauttyp: "alle Hauttypen",
     duftfrei: true,
     vegan: true,
@@ -104,7 +106,7 @@ const produkte = [
     name: "Augenpflege „Klarblick“",
     kategorie: "Augen",
     groesse: "15 ml",
-    preis: 29.90,
+    preisCent: 2990,
     hauttyp: "alle Hauttypen",
     duftfrei: true,
     vegan: true,
@@ -126,7 +128,7 @@ const produkte = [
     name: "Körperöl „Sanft“",
     kategorie: "Körper",
     groesse: "100 ml",
-    preis: 32.90,
+    preisCent: 3290,
     hauttyp: "trockene Haut",
     duftfrei: true,
     vegan: true,
@@ -147,8 +149,8 @@ const produkte = [
     name: "Set „Basis-Routine“",
     kategorie: "Sets",
     groesse: "3 Produkte",
-    preis: 99.99,
-    altPreis: 123.70,            // Summe der Einzelpreise (Nr. 1 + 2 + 3)
+    preisCent: 9999,
+    altPreisCent: 12370,         // Summe der Einzelpreise in Cent (Nr. 1 + 2 + 3)
     enthaelt: [1, 2, 3],         // IDs der Produkte im Set
     hauttyp: "normale bis trockene Haut",
     duftfrei: true,
@@ -163,18 +165,20 @@ const produkte = [
 // js/datenbank.js setzt das auf true, wenn die Datenbank nicht antwortet.
 let bestellenGesperrt = false;
 
-// Hilfsfunktion: macht aus 29.9 den Text "29,90 €"
-function formatPreis(zahl) {
-  return zahl.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+// Hilfsfunktion: macht aus 2990 Cent den Text "29,90 €".
+// Nur HIER wird durch 100 geteilt, und nur für die Anzeige, nie zum Weiterrechnen.
+function formatPreis(cent) {
+  return (cent / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 }
 
 // Hilfsfunktion: Grundpreis = Preis pro 100 ml, z. B. "89,80 € / 100 ml".
 // In Deutschland muss er neben dem Preis stehen, wenn Ware nach Menge verkauft wird.
 // Bei Sets aus verschiedenen Produkten entfällt er: dann kommt ein leerer Text zurück.
+// Math.round rundet auf ganze Cent (bei 30 ml: 4290 × 100 / 30 = 14300 Cent).
 function grundpreisText(p) {
   if (!p.groesse.endsWith(" ml")) return "";
   const milliliter = parseFloat(p.groesse);          // "50 ml" -> 50
-  return formatPreis(p.preis / milliliter * 100) + " / 100 ml";
+  return formatPreis(Math.round(p.preisCent * 100 / milliliter)) + " / 100 ml";
 }
 
 // Hilfsfunktion: sucht ein Produkt anhand seiner Nummer (id)
@@ -190,10 +194,10 @@ function erzeugeKarte(p, sofortLaden) {
 
   // Beim Set zeigen wir den alten Preis durchgestrichen, bei den anderen Größe und Grundpreis
   let preisText;
-  if (p.altPreis) {
-    preisText = formatPreis(p.preis) + ' <span style="font-weight:normal">statt <s>' + formatPreis(p.altPreis) + '</s></span>';
+  if (p.altPreisCent) {
+    preisText = formatPreis(p.preisCent) + ' <span style="font-weight:normal">statt <s>' + formatPreis(p.altPreisCent) + '</s></span>';
   } else {
-    preisText = formatPreis(p.preis) + ' <span style="font-weight:normal">· ' + p.groesse + '</span>' +
+    preisText = formatPreis(p.preisCent) + ' <span style="font-weight:normal">· ' + p.groesse + '</span>' +
       '<span class="grundpreis">(' + grundpreisText(p) + ')</span>';
   }
   // Pflichtangabe bei jedem Preis (auch beim Set): Mehrwertsteuer enthalten, Versand kommt dazu.

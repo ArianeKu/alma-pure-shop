@@ -38,7 +38,7 @@ function zeigeWarenkorb() {
           <a href="produkt.html?id=${p.id}">${p.name}</a>
           <span class="wk-klein">${p.groesse}</span>
         </div>
-        <div class="wk-preis"><span class="wk-label">Preis: </span>${formatPreis(p.preis)}</div>
+        <div class="wk-preis"><span class="wk-label">Preis: </span>${formatPreis(p.preisCent)}</div>
         <div class="wk-menge" role="group" aria-label="Menge für ${p.name}">
           <!-- Bei 1 ist "−" gesperrt, bei 10 ist "+" gesperrt (disabled) -->
           <button type="button" class="menge-button" data-aktion="weniger" data-id="${p.id}" aria-label="Eine Einheit weniger: ${p.name}" ${e.menge <= 1 ? "disabled" : ""}>−</button>
@@ -46,19 +46,19 @@ function zeigeWarenkorb() {
           <button type="button" class="menge-button" data-aktion="mehr" data-id="${p.id}" aria-label="Eine Einheit mehr: ${p.name}" ${e.menge >= HOECHSTMENGE ? "disabled" : ""}>+</button>
           ${e.menge >= HOECHSTMENGE ? '<span class="wk-klein wk-grenze">Höchstmenge erreicht</span>' : ""}
         </div>
-        <div class="wk-summe"><span class="wk-label">Summe: </span>${formatPreis(p.preis * e.menge)}</div>
+        <div class="wk-summe"><span class="wk-label">Summe: </span>${formatPreis(p.preisCent * e.menge)}</div>
         <button type="button" class="wk-entfernen" data-aktion="entfernen" data-id="${p.id}" aria-label="${p.name} entfernen">Entfernen</button>
       </li>`;
   }).join("");
 
-  // Rechnung: Warenwert + Versand = Gesamtsumme
+  // Rechnung: Warenwert + Versand = Gesamtsumme (alle drei in Cent, formatPreis zeigt sie in Euro)
   const warenwert = berechneSumme();
   const versand = berechneVersand(warenwert);
   const gesamt = warenwert + versand;
 
   // Hinweis, wie viel bis zur kostenlosen Lieferung fehlt (oder dass sie schon erreicht ist)
   const versandHinweis = versand > 0
-    ? 'Noch ' + formatPreis(VERSANDKOSTENFREI_AB - warenwert) + ' bis zur kostenlosen Lieferung.'
+    ? 'Noch ' + formatPreis(VERSANDKOSTENFREI_AB_CENT - warenwert) + ' bis zur kostenlosen Lieferung.'
     : 'Deine Lieferung ist versandkostenfrei.';
 
   // Weiter zur Kasse. Antwortet die Datenbank nicht, ist der Weg gesperrt:
@@ -115,7 +115,7 @@ function zaehleWarenkorbAnsicht() {
     .filter(function (e) { return findeProdukt(e.id); })
     .reduce(function (summe, e) { return summe + e.menge; }, 0);
   if (anzahl === 0) return;
-  zaehleEreignis("view_cart", { anzahlArtikel: anzahl, wertCent: euroInCent(berechneSumme()) });
+  zaehleEreignis("view_cart", { anzahlArtikel: anzahl, wertCent: berechneSumme() });
 }
 
 // Start: erst Ladehinweis, dann den Warenkorb zeigen, sobald die Preise da sind

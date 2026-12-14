@@ -45,13 +45,13 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
   document.getElementById("brotkrumen-produkt").textContent = produkt.name;
 
   // Preis (beim Set mit durchgestrichenem Preis und Ersparnis)
-  let preisHtml = formatPreis(produkt.preis);
-  if (produkt.altPreis) {
-    preisHtml += ' <span class="alt">statt <s>' + formatPreis(produkt.altPreis) + '</s></span>';
+  let preisHtml = formatPreis(produkt.preisCent);
+  if (produkt.altPreisCent) {
+    preisHtml += ' <span class="alt">statt <s>' + formatPreis(produkt.altPreisCent) + '</s></span>';
   }
   let ersparnis;
-  if (produkt.altPreis) {
-    ersparnis = '<p class="produkt-hinweis">Du sparst ' + formatPreis(produkt.altPreis - produkt.preis) + ' gegenüber dem Einzelkauf.</p>';
+  if (produkt.altPreisCent) {
+    ersparnis = '<p class="produkt-hinweis">Du sparst ' + formatPreis(produkt.altPreisCent - produkt.preisCent) + ' gegenüber dem Einzelkauf.</p>';
   } else if (produkt.enthaelt) {
     ersparnis = "";   // Set ohne Vergleichspreis (ein Teil ist nicht mehr erhältlich)
   } else {
@@ -95,7 +95,7 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
   // A/B-Test, Fassung B: Versandvorteil direkt unter dem Button (eine einzige Änderung).
   // Betrag aus warenkorb.js, damit er immer zur echten Grenze passt.
   const versandVorteil = variante === "b"
-    ? '<p class="versand-vorteil">Ab ' + formatPreis(VERSANDKOSTENFREI_AB) +
+    ? '<p class="versand-vorteil">Ab ' + formatPreis(VERSANDKOSTENFREI_AB_CENT) +
       ' versandkostenfrei · Lieferung in 2–4&nbsp;Werktagen</p>'   // &nbsp;: "2–4" und "Werktagen" nicht trennen
     : "";
 
@@ -119,7 +119,7 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
       <div class="versand-box" id="versand">
         <h2>Versand und Rückgabe</h2>
         <dl>
-          <dt>Versandkosten</dt><dd>${formatPreis(VERSANDKOSTEN)}, ab ${formatPreis(VERSANDKOSTENFREI_AB)} Bestellwert versandkostenfrei</dd>
+          <dt>Versandkosten</dt><dd>${formatPreis(VERSANDKOSTEN_CENT)}, ab ${formatPreis(VERSANDKOSTENFREI_AB_CENT)} Bestellwert versandkostenfrei</dd>
           <dt>Lieferzeit</dt><dd>2–4 Werktage innerhalb Deutschlands</dd>
           <dt>Rückgabe</dt><dd>14 Tage Widerrufsrecht ab Erhalt der Ware</dd>
         </dl>
@@ -138,7 +138,7 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
   // Statistik (js/tracking.js): Produkt wurde angesehen, mit Preis in Cent.
   // Ob gezählt werden darf, prüft tracking.js.
   if (typeof zaehleEreignis === "function") {
-    zaehleEreignis("view_item", { produktId: produkt.id, wertCent: euroInCent(produkt.preis) });
+    zaehleEreignis("view_item", { produktId: produkt.id, wertCent: produkt.preisCent });
   }
 
   // Produkt in den Warenkorb legen und Rückmeldung zeigen.
@@ -167,7 +167,7 @@ Promise.all([produkteBereit, testVariante]).then(function (antworten) {
       <img src="${produkt.bild}" alt="" width="48" height="48">
       <p class="mini-text">
         <span class="mini-name">${produkt.name}</span>
-        <span class="mini-preis">${formatPreis(produkt.preis)}</span>
+        <span class="mini-preis">${formatPreis(produkt.preisCent)}</span>
       </p>
       <button type="button" class="button mini-button" aria-label="${produkt.name} in den Warenkorb legen" ${gesperrt}>In den Warenkorb</button>
     </div>`);

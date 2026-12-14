@@ -150,11 +150,8 @@ function ganzeZahlOderLeer(wert) {
   return Number.isInteger(wert) ? wert : null;
 }
 
-// Euro in Cent umrechnen und runden (44.9 -> 4490). Die Datenbank speichert Beträge
-// in Cent, weil der Computer bei Kommazahlen manchmal winzig daneben liegt.
-function euroInCent(euro) {
-  return Math.round(euro * 100);
-}
+// Beträge (wertCent) kommen schon in Cent an: Der ganze Shop rechnet in Cent
+// (siehe js/produkte.js). Eine Umrechnung von Euro ist deshalb nicht mehr nötig.
 
 
 // ===== 3. Admin ausnehmen =====

@@ -128,7 +128,7 @@ baut sie die Seite. So ist die Zeile von Anfang an da, nichts springt oder flack
 Promise.all([produkteBereit, testVariante]).then(function (antworten) { … });
 ```
 
-- Der Betrag kommt aus `VERSANDKOSTENFREI_AB` in `warenkorb.js`. Ändert sich die Grenze, stimmt die
+- Der Betrag kommt aus `VERSANDKOSTENFREI_AB_CENT` in `warenkorb.js`. Ändert sich die Grenze, stimmt die
   Zeile automatisch.
 - CSS-Klasse `versand-vorteil`: 16 px, dunkles Salbei, Kontrast 5,8 : 1.
 - Die kleine Handy-Leiste oben ist in beiden Fassungen gleich (dort ist kein Platz für eine zweite

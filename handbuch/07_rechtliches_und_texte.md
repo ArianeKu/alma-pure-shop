@@ -96,7 +96,7 @@ damit sich nichts widerspricht:
 
 | Angabe | Quelle |
 |---|---|
-| 4,90 € Versand, ab 79,00 € versandkostenfrei | `js/warenkorb.js` (`VERSANDKOSTEN`, `VERSANDKOSTENFREI_AB`) |
+| 4,90 € Versand, ab 79,00 € versandkostenfrei | `js/warenkorb.js` (`VERSANDKOSTEN_CENT`, `VERSANDKOSTENFREI_AB_CENT`) |
 | Lieferzeit 2–4 Werktage, 14 Tage Widerrufsrecht | Kasten „Versand und Rückgabe“ in `js/produktseite.js` |
 | vegan; ohne Mikroplastik, Parabene, synthetische Duftstoffe | `philosophie.html` |
 | Bestellen als Gast möglich | `js/kasse.js` (siehe [Kapitel 17](17_bestellen_als_gast.md)) |

@@ -30,9 +30,10 @@ let nutzerId = null;
 function zeigeUebersicht() {
   document.getElementById("kasse-liste").innerHTML = eintraege.map(function (e) {
     const p = findeProdukt(e.id);
-    return `<li><span>${e.menge} × ${p.name}</span> <span>${formatPreis(p.preis * e.menge)}</span></li>`;
+    return `<li><span>${e.menge} × ${p.name}</span> <span>${formatPreis(p.preisCent * e.menge)}</span></li>`;
   }).join("");
 
+  // Warenwert und Versand in Cent (formatPreis zeigt sie in Euro)
   const warenwert = berechneSumme();
   const versand = berechneVersand(warenwert);
   document.getElementById("kasse-summen").innerHTML = `
@@ -175,7 +176,7 @@ async function bestellen() {
     if (typeof zaehleEreignis === "function") {
       zaehleEreignis("purchase", {
         anzahlArtikel: warenkorb.reduce(function (summe, e) { return summe + e.menge; }, 0),
-        wertCent: euroInCent(berechneSumme())
+        wertCent: berechneSumme()
       });
     }
     leereWarenkorb();
@@ -211,14 +212,14 @@ function bestellfehlerAufDeutsch(fehler) {
 function zeigeBestaetigung(angaben, ergebnis) {
   const r = angaben.rechnungsadresse;
   const l = angaben.lieferadresse;
-  const gesamt = ergebnis.gesamt_cent / 100;   // Cent -> Euro
+  const gesamtCent = ergebnis.gesamt_cent;   // Gesamtsumme in Cent, von der Datenbank berechnet
 
   // schuetzeText: Eingaben werden als reiner Text angezeigt, nie als Code
   bereich.innerHTML = `
     <div class="wk-leer wk-bestaetigung">
       <h2 id="bestaetigung-titel" tabindex="-1">Vielen Dank für deine Demo-Bestellung</h2>
       <p>Deine Bestellnummer: <strong>${schuetzeText(ergebnis.bestellnummer)}</strong></p>
-      <p>${angaben.anzahl} Artikel, Gesamtsumme ${formatPreis(gesamt)} inkl. MwSt. und Versand.<br>
+      <p>${angaben.anzahl} Artikel, Gesamtsumme ${formatPreis(gesamtCent)} inkl. MwSt. und Versand.<br>
         Zahlungsart: ${schuetzeText(angaben.zahlungText)}</p>
       <div class="bestaetigung-adresse">
         <h3>${l ? "Rechnungsadresse" : "Rechnungs- und Lieferadresse"}</h3>
@@ -390,7 +391,7 @@ produkteBereit.then(function () {
   if (typeof zaehleEreignis === "function") {
     zaehleEreignis("begin_checkout", {
       anzahlArtikel: eintraege.reduce(function (summe, e) { return summe + e.menge; }, 0),
-      wertCent: euroInCent(berechneSumme())
+      wertCent: berechneSumme()
     });
   }
 

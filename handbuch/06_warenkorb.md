@@ -42,16 +42,19 @@ die Seite neu lädt oder auf eine andere Seite wechselt.
 ## Die festen Werte stehen ganz oben
 
 ```js
-const VERSANDKOSTEN = 4.90;          // Euro pro Bestellung
-const VERSANDKOSTENFREI_AB = 79;     // ab diesem Warenwert kostenlos
-const HOECHSTMENGE = 10;             // höchstens 10 Stück pro Produkt
+const VERSANDKOSTEN_CENT = 490;              // 4,90 € pro Bestellung
+const VERSANDKOSTENFREI_AB_CENT = 7900;      // ab 79,00 € Warenwert kostenlos
+const HOECHSTMENGE = 10;                     // höchstens 10 Stück pro Produkt
 ```
 
 Großbuchstaben bedeuten: Das sind feste Einstellungen. Will man die Versandgrenze ändern,
-ändert man nur diese eine Zeile.
+ändert man nur diese eine Zeile (und den festen Text in `fragen.html` und der Tabelle `faq`).
 
-**Rechnen in Cent:** Computer rechnen mit Kommazahlen manchmal winzig ungenau
-(78,99999999 statt 79). Deshalb vergleicht `berechneVersand` gerundete Cent-Beträge.
+**Rechnen in Cent** (seit 14.12.2026): `berechneSumme` und `berechneVersand` rechnen nur mit
+ganzen Cent-Zahlen. Computer rechnen mit Kommazahlen manchmal winzig ungenau
+(78,99999999 statt 79), mit ganzen Zahlen nie. Darum ist der Vergleich mit der Versandgrenze
+exakt, ohne Runden: 7899 Cent kosten Versand, 7900 Cent nicht. Erst `formatPreis` macht
+daraus „79,00 €“.
 
 ## Die Warenkorb-Seite (`warenkorb.html`)
 
