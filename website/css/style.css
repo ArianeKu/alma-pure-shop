@@ -153,6 +153,7 @@ html { scroll-padding-top: 8rem; }
 .kategorie { font-size: 1rem; color: var(--salbei-dunkel); letter-spacing: .05em; text-transform: uppercase; }
 .preis { font-weight: bold; margin: .4rem 0 1rem; }
 .preis .grundpreis { display: block; font-weight: normal; font-size: 1rem; }   /* Grundpreis in eigener Zeile */
+.preis .preis-hinweis { display: block; font-weight: normal; font-size: 1rem; } /* "inkl. MwSt., zzgl. Versand" in eigener Zeile */
 /* Produktkarten: klarere Abstufung, ohne etwas zu vergrößern (nichts unter 16 px).
    Name (20 px) bleibt die größte Schrift; Kategorie in normaler Schreibweise statt Großbuchstaben;
    Preis 16 px fett; Größe und Grundpreis in hellerem Grau (#666666 auf Creme: Kontrast etwa 5,3 : 1, nötig 4,5 : 1). */

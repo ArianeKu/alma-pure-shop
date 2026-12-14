@@ -196,6 +196,9 @@ function erzeugeKarte(p, sofortLaden) {
     preisText = formatPreis(p.preis) + ' <span style="font-weight:normal">· ' + p.groesse + '</span>' +
       '<span class="grundpreis">(' + grundpreisText(p) + ')</span>';
   }
+  // Pflichtangabe bei jedem Preis (auch beim Set): Mehrwertsteuer enthalten, Versand kommt dazu.
+  // "Versand" führt zu den Versandkosten auf der Seite Häufige Fragen.
+  preisText += '<span class="preis-hinweis">inkl. MwSt., zzgl. <a href="fragen.html#versand-titel">Versand</a></span>';
 
   return `
     <article class="karte">
