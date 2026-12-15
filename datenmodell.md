@@ -1,6 +1,6 @@
 # Datenmodell Alma Pure (Demo-Shop)
 
-Stand: 11.12.2026 (abgestimmt: Antwort per E-Mail, neue Rechte in `kontaktanfragen`; 10.12.2026: Tabellen `faq` und `kontaktanfragen`, Funktion `chat_auswerten()`; 09.12.2026: Tabelle `chat_protokoll` für den Chat-Assistenten, abgestimmt; 07.12.2026: Spalte `variante` für den A/B-Test) · Tag 49 · Bauplan für die Datenbank in Supabase
+Stand: 15.12.2026 (abgestimmt: Funktion `chat_fragen_lesen()` für die Kundenfragen in der Verwaltung, offene Frage 20; 11.12.2026: Antwort per E-Mail, neue Rechte in `kontaktanfragen`; 10.12.2026: Tabellen `faq` und `kontaktanfragen`, Funktion `chat_auswerten()`; 09.12.2026: Tabelle `chat_protokoll` für den Chat-Assistenten, abgestimmt; 07.12.2026: Spalte `variante` für den A/B-Test) · Tag 49 · Bauplan für die Datenbank in Supabase
 (umgesetzt in `supabase/schema.sql`, Produktdaten in `supabase/seed.sql`)
 
 > Alle Personen, Adressen und Bestellungen in diesem Dokument sind **erfunden** (Testdaten).
@@ -297,8 +297,12 @@ Zweck: Kosten und Fehler von Anfang an im Blick behalten und Antworten mit den R
   Programm dauernd aufruft.
 - **Nicht protokolliert:** Anfragen, die die Funktion schon vorher ablehnt (fremde Website,
   zu lang, falsches Format). Sie kosten nichts, weil Claude gar nicht gefragt wird.
-- **Lesen nur im Supabase-Dashboard** (Table Editor). Die Website hat keinerlei Rechte auf die
-  Tabelle, auch der Admin nicht über `verwaltung.html`. Die Funktion schreibt mit dem
+- **Lesen:** Alle Zeilen und Texte nur im Supabase-Dashboard (Table Editor). Die Website hat
+  keinerlei Rechte auf die Tabelle, auch der Admin nicht über `verwaltung.html`. In der
+  Verwaltung sieht der Admin nur, was zwei Funktionen herausgeben: `chat_auswerten()` (Summen,
+  keine Texte, seit 10.12.2026) und `chat_fragen_lesen()` (seit 15.12.2026, offene Frage 20:
+  nur die Fragen der letzten 30 Tage, höchstens 50, ohne Antworten und Kosten, Gesprächsnummer
+  gekürzt). Beide prüfen in der ersten Zeile `ist_admin()`. Die Funktion `chat` schreibt mit dem
   Server-Schlüssel, den Supabase ihr selbst bereitstellt; er steht nirgends im Code.
 - **Ausnahme von der Grundregel „Geld in Cent“:** Eine Antwort kostet Bruchteile eines Cents
   in US-Dollar. Darum hier `numeric` mit 6 Nachkommastellen in Dollar.
@@ -620,7 +624,8 @@ Am Kasten steht das Höchstens, davor das Mindestens.
 | Funktion `bestellung_anlegen` | aufrufen (Gastbestellung) | aufrufen | aufrufen |
 | `ereignisse` (neu) | eintragen (nur nach Einwilligung) | eintragen (nur nach Einwilligung) | alle lesen, löschen (nicht ändern); eigene Besuche werden nicht gezählt |
 | Funktion `statistik_auswerten` (neu) | – | – (wird abgelehnt) | aufrufen |
-| `chat_protokoll` (neu) | – | – | – (Zeilen und Texte nur im Supabase-Dashboard; schreiben nur die Funktion `chat`; Summen ohne Texte über die Funktion `chat_auswerten()`, seit 10.12.2026) |
+| `chat_protokoll` (neu) | – | – | – (Zeilen und Texte nur im Supabase-Dashboard; schreiben nur die Funktion `chat`; Summen ohne Texte über die Funktion `chat_auswerten()`, seit 10.12.2026; Fragen der letzten 30 Tage ohne Antworten über die Funktion `chat_fragen_lesen()`, seit 15.12.2026) |
+| Funktion `chat_fragen_lesen` (neu) | – | – (wird abgelehnt) | aufrufen (nur lesen) |
 | `faq` (neu) | aktive lesen | aktive lesen | alle lesen (auch Entwürfe), anlegen, ändern (nicht löschen); über `verwaltung.html` (CMS seit 14.12.2026; vorher nur im Dashboard) |
 | `kontaktanfragen` (neu) | – (eintragen nur über die Funktion `chat`) | – (ebenso) | alle lesen, nur `status` ändern (nicht löschen); Antwort senden nur über die Funktion `chat`, die dann `antwort_text`, `beantwortet_am` und `status` schreibt (Bonus 3, seit 11.12.2026) |
 
@@ -778,6 +783,24 @@ Alle Einträge des Besuchs tragen dieselbe Fassung (`b`): Der Besuch hat die Pro
     Umgesetzt in `supabase/faq.sql` (Teil 1b und 2b), Test `supabase/test_faq_cms.sql`
     (15 von 15 ok am 14.12.2026); Oberfläche: `verwaltung.html` + `js/verwaltung-faq.js`,
     Anzeige: `fragen.html` + `js/fragen.js`.
+20. ~~**Kundenfragen in der Verwaltung (Plan: `chat-fragen-plan.md`):** Darf der Admin
+    die Fragen aus `chat_protokoll` in `verwaltung.html` sehen?~~ **Freigegeben 15.12.2026:**
+    a) **Keine Änderung an der Tabelle** `chat_protokoll`: keine neue Spalte, keine neue RLS-Regel,
+       keine Tabellenrechte. Die Website bleibt ohne jedes Recht auf die Tabelle.
+    b) Neue **Funktion `chat_fragen_lesen()`** (Datei `supabase/chat_fragen.sql`), gleiches Muster
+       wie `chat_auswerten()`: `security definer`, `set search_path = ''`, `stable`;
+       **erste Zeile** prüft `ist_admin()`, sonst Abbruch mit „Nur für Admins.“
+    c) **Herausgegeben werden nur:** `erstellt_am`, `gespraech_id` **gekürzt auf 8 Zeichen**,
+       `frage_nr`, `seite`, `geraet`, `status`, `frage_text`. **Nicht:** `antwort_text`, Kosten,
+       Tokens, Modell, Fehlercode, die volle Gesprächs-ID.
+    d) **Nur** Zeilen mit `art = 'chat'` und `frage_text is not null` (also höchstens 30 Tage alt,
+       danach leert der Lösch-Job den Text); neueste zuerst, **höchstens 50**.
+    e) **Rechte:** `revoke all … from public, anon, authenticated`, danach `grant execute … to
+       authenticated` (die Funktion selbst lässt nur den Admin durch). Besucher und Kunden: nichts.
+    f) **Nur lesen:** Die Funktion ändert und löscht nichts. Löschfristen bleiben unverändert
+       (Texte 30 Tage, Zeilen 12 Monate).
+    g) Nachgezogen am 15.12.2026: Rollen-Matrix (Zeile `chat_protokoll`), Abschnitt
+       `chat_protokoll` („Lesen“), Stand-Datum oben. Umsetzung folgt in `supabase/chat_fragen.sql`.
 
 ### Erledigt (03.12.2026)
 

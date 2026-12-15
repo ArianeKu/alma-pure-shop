@@ -126,7 +126,7 @@
     <p class="demo-hinweis">
       <strong>Demo-Shop:</strong> Alma Pure ist ein erfundener Übungsshop. Es gibt keine echten Bestellungen,
       und alle Personen in den Beispielen sind erfunden.
-      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 14.12.2026 (neu: CMS für die häufigen Fragen, Spalten <code>link_ziel</code> und <code>link_text</code>, Admin-Rechte in <code>faq</code>).
+      Maßgeblich ist die Datei <code>datenmodell.md</code> im Projektordner. Stand: 15.12.2026 (neu: Funktion <code>chat_fragen_lesen()</code> für die Kundenfragen in der Verwaltung; 14.12.2026: CMS für die häufigen Fragen, Spalten <code>link_ziel</code> und <code>link_text</code>, Admin-Rechte in <code>faq</code>).
       Umgesetzt für Supabase in <code>supabase/schema.sql</code>, Produktdaten in <code>supabase/seed.sql</code>.
     </p>
   </header>
@@ -550,7 +550,9 @@
         <p class="zweck">Neu 09.12.2026: eine Zeile pro Antwort des Chat-Assistenten mit Tokens, Kosten, Status und Antwortzeit.
           Schreibt nur die Funktion <code>chat</code> bei Supabase. Fragen und Antworten werden vorher <strong>maskiert</strong>
           (E-Mail, Telefon, IBAN durch Platzhalter ersetzt), nach 30 Tagen geleert, die Zeile nach 12 Monaten gelöscht.
-          Kein Verweis auf andere Tabellen, keine IP-Adresse.</p>
+          Kein Verweis auf andere Tabellen, keine IP-Adresse. Die Website hat keine Rechte auf die Tabelle;
+          der Admin sieht in der Verwaltung nur Summen (<code>chat_auswerten()</code>) und seit 15.12.2026 die Fragen
+          der letzten 30 Tage ohne Antworten (<code>chat_fragen_lesen()</code>).</p>
         <details>
           <summary>Alle Spalten anzeigen</summary>
           <div class="tabelle-wrap"><table>
@@ -666,7 +668,8 @@
           <tr><td>Funktion bestellung_anlegen</td><td>aufrufen (Gastbestellung)</td><td>aufrufen</td><td>aufrufen</td></tr>
           <tr><td>ereignisse (Statistik)</td><td>nur eintragen (nach Einwilligung)</td><td>nur eintragen (nach Einwilligung)</td><td>alle lesen, löschen (nicht ändern); Admin-Besuche werden nicht gezählt</td></tr>
           <tr><td>Funktion statistik_auswerten</td><td>–</td><td>– (wird abgelehnt)</td><td>aufrufen</td></tr>
-          <tr><td>chat_protokoll</td><td>–</td><td>–</td><td>– (Texte nur im Supabase-Dashboard; schreiben nur die Funktion chat; Summen ohne Texte über die Funktion chat_auswerten())</td></tr>
+          <tr><td>chat_protokoll</td><td>–</td><td>–</td><td>– (alle Texte nur im Supabase-Dashboard; schreiben nur die Funktion chat; Summen ohne Texte über die Funktion chat_auswerten(); Fragen der letzten 30 Tage ohne Antworten über die Funktion chat_fragen_lesen(), seit 15.12.2026)</td></tr>
+          <tr><td>Funktion chat_fragen_lesen</td><td>–</td><td>– (wird abgelehnt)</td><td>aufrufen (nur lesen)</td></tr>
           <tr><td>faq</td><td>aktive lesen</td><td>aktive lesen</td><td>alle lesen (auch Entwürfe), anlegen, ändern, nicht löschen (CMS in verwaltung.html, seit 14.12.2026)</td></tr>
           <tr><td>kontaktanfragen</td><td>– (eintragen nur über die Funktion chat)</td><td>– (ebenso)</td><td>alle lesen, nur status ändern; Antwort senden nur über die Funktion chat</td></tr>
         </tbody>
