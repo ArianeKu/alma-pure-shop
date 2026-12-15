@@ -58,14 +58,14 @@
         <span class="ueberzeile">Rechtliches</span>
         <h1 id="seitentitel">Datenschutzerklärung</h1>
         <p class="einleitung">Alma Pure ist ein erfundener Demo-Shop zu Lernzwecken und kein echtes Unternehmen. Diese Erklärung beschreibt ehrlich, was der Shop technisch mit deinen Daten macht. Angaben zum Betreiber stehen als Platzhalter in eckigen Klammern.</p>
-        <p>Stand: 11. Dezember 2026</p>
+        <p>Stand: 15. Dezember 2026</p>
       </div>
     </section>
 
     <!-- PFLEGEHINWEIS: Diese Seite muss zum Code passen (Regel in CLAUDE.md).
          Neuer Dienst, neue Tabelle mit Personendaten, neuer Eintrag im Browser-Speicher
          oder neue Frist: hier anpassen und das Stand-Datum oben setzen.
-         Die Anker #chat-titel und #kontaktanfragen-titel verlinkt js/chat.js. -->
+         Die Anker #chat-titel, #kontaktanfragen-titel und #spracheingabe verlinkt js/chat.js. -->
     <section aria-labelledby="verantwortlich-titel">
       <div class="container textspalte">
 
@@ -133,6 +133,12 @@
                 <td>berechtigtes Interesse, lit.&nbsp;f</td>
                 <td>Supabase (Irland, EU), Anthropic (USA)</td>
                 <td>Texte 30 Tage, Zahlen 12 Monate</td>
+              </tr>
+              <tr>
+                <th scope="row">Spracheingabe im Chat (freiwillig)</th>
+                <td>Einwilligung, lit.&nbsp;a</td>
+                <td>nicht der Shop; die Aufnahme geht an den Hersteller deines Browsers, z.&nbsp;B. Google (USA), außer bei Erkennung auf dem Gerät</td>
+                <td>bei uns nicht gespeichert; beim Hersteller nach seinen Bestimmungen</td>
               </tr>
               <tr>
                 <th scope="row">Kontaktanfrage im Chat</th>
@@ -258,6 +264,14 @@
         <p><strong>Wie lange?</strong> Fragen und Antworten löschen wir nach 30 Tagen automatisch. Die Zahlen ohne Text (z.&nbsp;B. Kosten und Antwortzeit) bleiben 12 Monate, danach wird auch der Rest gelöscht. In deinem Browser speichert der Chat nichts: Nach dem Neuladen der Seite beginnt ein neues Gespräch.</p>
         <p><strong>Bitte gib keine persönlichen Daten ein</strong>, also keinen Namen, keine Adresse und keine Bestellnummer. Für Fragen zu einer Bestellung bietet dir der Chat ein eigenes Formular an (Abschnitt&nbsp;10).</p>
 
+        <!-- SPRACHEINGABE (Tag 57): muss zu js/chat.js und sprachfunktion-plan.md passen.
+             Der Anker #spracheingabe wird im Hinweis vor dem ersten Start verlinkt. -->
+        <p id="spracheingabe"><strong>Spracheingabe (freiwillig):</strong> Statt zu tippen, kannst du deine Frage mit dem Knopf „Sprechen“ einsprechen. Die Umwandlung in Text übernimmt <strong>nicht der Shop, sondern dein Browser</strong> mit seiner eingebauten Spracherkennung. Der erkannte Text erscheint im Eingabefeld. Erst wenn du ihn geprüft hast und auf „Senden“ klickst, geht er wie eine getippte Frage an den Chat-Assistenten. Den Knopf gibt es nur in Browsern, die eine Spracherkennung haben (zum Beispiel nicht in Firefox).</p>
+        <p><strong>Was passiert mit deiner Aufnahme?</strong> Der Shop bekommt <strong>keine Aufnahme</strong> deiner Stimme, weder wir noch Supabase oder Anthropic. Viele Browser schicken die Aufnahme zur Erkennung an ihren Hersteller: Chrome an Google, Edge an Microsoft, Safari an Apple, auch in die USA. Der Hersteller verarbeitet sie nach seinen eigenen Datenschutzbestimmungen. Wir haben darauf keinen Einfluss und keinen Vertrag mit ihm. Die Übermittlung in die USA sichern die Hersteller nach eigenen Angaben über das EU-US Data Privacy Framework oder Standardvertragsklauseln ab (Art.&nbsp;45 und 46 DSGVO). Kann dein Browser die Sprache direkt auf deinem Gerät erkennen, nutzen wir das. Dann verlässt die Aufnahme dein Gerät nicht. Welcher Fall bei dir gilt, steht im Hinweis vor dem ersten Start.</p>
+        <p><strong>Rechtsgrundlage:</strong> Bevor das Mikrofon zum ersten Mal startet, zeigt der Chat dir diesen Hinweis mit zwei gleichwertigen Knöpfen: „Verstanden, Mikrofon starten“ und „Lieber tippen“. Mit dem ersten Knopf willigst du ein (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;a DSGVO). Die Spracheingabe ist freiwillig, Tippen geht immer. Du kannst die Einwilligung jederzeit widerrufen, indem du den Knopf nicht mehr nutzt. Die Erlaubnis für das Mikrofon verwaltet dein Browser selbst. Du kannst sie in seinen Einstellungen jederzeit zurücknehmen.</p>
+        <p><strong>Wie lange?</strong> Bei uns wird die Aufnahme nicht gespeichert. Deine Zustimmung zum Hinweis merkt sich die Seite nur, bis du sie neu lädst. Im Browser-Speicher legen wir dafür nichts ab. Den Text, den du absendest, behandeln wir wie jede getippte Frage (siehe oben, 30&nbsp;Tage). Wie lange der Hersteller deines Browsers die Aufnahme aufbewahrt, regeln seine Datenschutzbestimmungen. Wir nutzen deine Stimme nicht, um dich zu erkennen, sondern nur, um Wörter zu erkennen.</p>
+        <p>Ein echter Shop müsste rechtlich prüfen lassen, ob er für die Übermittlung an den Hersteller des Browsers mitverantwortlich ist (Art.&nbsp;26 DSGVO).</p>
+
         <!-- 10. KONTAKTANFRAGEN: muss zu js/chat.js, supabase/functions/chat/index.ts und
              supabase/kontaktanfragen.sql passen. Antwort per E-Mail (Brevo) ist NICHT
              eingerichtet; wird sie aktiviert, hier einen Absatz zu Brevo ergänzen. -->
@@ -313,7 +327,7 @@
         <p>Du kannst dir den Shop ansehen und den Warenkorb nutzen, ohne Angaben zu machen. Nur für ein Kundenkonto, eine Bestellung oder eine Kontaktanfrage brauchen wir die dort genannten Pflichtangaben. Ohne sie geht es nicht. Es gibt <strong>keine automatisierte Entscheidung</strong> über dich und kein Profiling im Sinne von Art.&nbsp;22 DSGVO. Auch der Chat-Assistent entscheidet nichts, er antwortet nur.</p>
 
         <h2 id="aenderung-titel">15. Stand und Änderungen</h2>
-        <p>Stand dieser Erklärung: 11. Dezember 2026. Ändert sich der Shop, passen wir diese Erklärung an.</p>
+        <p>Stand dieser Erklärung: 15. Dezember 2026 (ergänzt: Spracheingabe im Chat, Abschnitt&nbsp;9). Ändert sich der Shop, passen wir diese Erklärung an.</p>
       </div>
     </section>
 

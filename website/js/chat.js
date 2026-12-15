@@ -16,6 +16,12 @@
 //     aktion "kontaktformular", erscheint unter der Antwort ein kleines Formular
 //     (Name freiwillig, E-Mail, Anliegen). Es geht als { art: "anfrage" } an
 //     dieselbe Funktion, die es in der Tabelle kontaktanfragen speichert.
+//   - Spracheingabe (Tag 57, Plan: sprachfunktion-plan.md): Knopf "Sprechen" neben
+//     "Senden", nur wenn der Browser Spracherkennung kann (nicht in Firefox).
+//     Die Erkennung macht der Browser selbst (Web Speech API), nicht unsere Seite:
+//     kein Schlüssel, keine Kosten, keine neue Adresse in der CSP. Vor dem ersten
+//     Start im Besuch ein Hinweis, wohin die Aufnahme geht. Der erkannte Text
+//     kommt nur ins Textfeld und wird NICHT automatisch abgeschickt.
 //
 // Regeln des Chatbots: chatbot-regeln.md. Funktion: supabase/functions/chat/index.ts
 
@@ -50,6 +56,35 @@
     if (klasse) el.className = klasse;
     if (text) el.textContent = text;
     return el;
+  }
+
+  // ---------- Mikrofon-Zeichen für den Knopf "Sprechen" ----------
+  // Selbst gezeichnet als SVG im Skript (keine Bilddatei, nichts von fremden Servern).
+  // Reine Verzierung: aria-hidden, der Knopf hat den Text "Sprechen".
+  function mikrofonZeichen() {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("class", "chat-sprechen-zeichen");
+    // Kapsel des Mikrofons, Bügel und Fuß
+    [
+      ["rect", { x: "9", y: "3", width: "6", height: "11", rx: "3" }],
+      ["path", { d: "M6 11a6 6 0 0 0 12 0" }],
+      ["path", { d: "M12 17v4M9 21h6" }]
+    ].forEach(function (teil) {
+      const form = document.createElementNS(NS, teil[0]);
+      Object.keys(teil[1]).forEach(function (name) { form.setAttribute(name, teil[1][name]); });
+      form.setAttribute("fill", "none");
+      form.setAttribute("stroke", "currentColor");
+      form.setAttribute("stroke-width", "2");
+      form.setAttribute("stroke-linecap", "round");
+      svg.appendChild(form);
+    });
+    return svg;
   }
 
   // ---------- Knopf unten rechts ----------
@@ -120,12 +155,38 @@
   const zeile = element("div", "chat-zeile");
   const zaehler = element("span", "chat-zaehler", "0 / " + MAX_ZEICHEN);
   zaehler.id = "chat-zaehler";
+  const zeileKnoepfe = element("div", "chat-zeile-knoepfe");
   const sendenKnopf = element("button", "chat-senden", "Senden");
   sendenKnopf.type = "submit";
+
+  // Spracheingabe: Gibt es die Spracherkennung im Browser? (Chrome, Edge und
+  // Safari nennen sie webkitSpeechRecognition; Firefox hat sie nicht.)
+  // Das Mikrofon geht nur auf sicheren Seiten (https oder localhost).
+  const Erkennung = window.isSecureContext
+    ? (window.SpeechRecognition || window.webkitSpeechRecognition || null)
+    : null;
+  // Statuszeile unter dem Textfeld ("Ich höre zu …", Fehlermeldungen);
+  // role="status": Vorleseprogramme sagen den Text an
+  const sprachStatus = element("p", "chat-sprach-status");
+  sprachStatus.setAttribute("role", "status");
+  let sprechenKnopf = null;
+  let sprechenText = null;
+  if (Erkennung) {
+    sprechenKnopf = element("button", "chat-sprechen");
+    sprechenKnopf.type = "button";
+    sprechenKnopf.setAttribute("aria-pressed", "false");
+    sprechenKnopf.appendChild(mikrofonZeichen());
+    sprechenText = element("span", null, "Sprechen");
+    sprechenKnopf.appendChild(sprechenText);
+    zeileKnoepfe.appendChild(sprechenKnopf);
+  }
+
+  zeileKnoepfe.appendChild(sendenKnopf);
   zeile.appendChild(zaehler);
-  zeile.appendChild(sendenKnopf);
+  zeile.appendChild(zeileKnoepfe);
   formular.appendChild(label);
   formular.appendChild(eingabe);
+  formular.appendChild(sprachStatus);
   formular.appendChild(zeile);
 
   fenster.appendChild(kopf);
@@ -149,6 +210,7 @@
     eingabe.focus();
   }
   function schliessenFenster() {
+    aufnahmeAbbrechen();              // Mikrofon aus, wenn das Fenster zugeht
     fenster.hidden = true;
     knopf.setAttribute("aria-expanded", "false");
     knopf.focus();
@@ -158,13 +220,21 @@
   });
   schliessen.addEventListener("click", schliessenFenster);
   fenster.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") schliessenFenster();
+    if (e.key !== "Escape") return;
+    // Läuft gerade eine Aufnahme, beendet Escape nur die Aufnahme
+    if (hoertZu) {
+      e.preventDefault();
+      aufnahmeBeenden();
+      return;
+    }
+    schliessenFenster();
   });
 
   // ---------- Zeichenzähler ----------
-  eingabe.addEventListener("input", function () {
+  function zaehlerAktualisieren() {
     zaehler.textContent = eingabe.value.length + " / " + MAX_ZEICHEN;
-  });
+  }
+  eingabe.addEventListener("input", zaehlerAktualisieren);
   // Eingabetaste sendet, Umschalt + Eingabe macht eine neue Zeile
   eingabe.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -176,6 +246,207 @@
     e.preventDefault();
     senden(eingabe.value);
   });
+
+  // ---------- Spracheingabe (Tag 57) ----------
+  // Ablauf: Klick auf "Sprechen" → beim ersten Mal im Besuch ein Hinweis mit zwei
+  // gleichwertigen Knöpfen → der Browser fragt nach dem Mikrofon → der erkannte Text
+  // erscheint im Textfeld → die Person prüft ihn und klickt selbst auf "Senden".
+  // Nichts wird gespeichert: Die Zustimmung gilt nur bis zum Neuladen der Seite.
+  let hoertZu = false;            // läuft gerade eine Aufnahme?
+  let erkennung = null;           // die laufende Spracherkennung
+  let abgebrochen = false;        // Aufnahme bewusst abgebrochen (Senden, Fenster zu)?
+  let hinweisBestaetigt = false;  // Hinweis in diesem Besuch schon bestätigt? (nur im Arbeitsspeicher)
+  let offenerSprachHinweis = null;
+
+  // Kann der Browser die Sprache auf dem Gerät erkennen (ohne Server)?
+  // Neuere Chrome/Edge-Versionen bieten das an ("processLocally", noch experimentell).
+  // Wir nutzen es nur, wenn die deutsche Erkennung schon fertig auf dem Gerät liegt;
+  // sonst erkennt der Browser über den Server seines Herstellers.
+  const modusErmittelt = (async function () {
+    if (!Erkennung || typeof Erkennung.available !== "function") return "server";
+    try {
+      const stand = await Erkennung.available({ langs: ["de-DE"], processLocally: true });
+      return stand === "available" ? "lokal" : "server";
+    } catch (fehler) {
+      return "server";
+    }
+  })();
+
+  function sprachStatusZeigen(text) {
+    sprachStatus.textContent = text;
+  }
+
+  // Text ins Feld schreiben, höchstens 500 Zeichen, Zähler mitführen
+  function textInsFeld(text) {
+    eingabe.value = text.slice(0, MAX_ZEICHEN);
+    zaehlerAktualisieren();
+  }
+
+  function knopfZustand(aktiv) {
+    if (!sprechenKnopf) return;
+    sprechenKnopf.setAttribute("aria-pressed", aktiv ? "true" : "false");
+    sprechenKnopf.classList.toggle("chat-sprechen-aktiv", aktiv);
+    sprechenText.textContent = aktiv ? "Stopp" : "Sprechen";
+  }
+
+  // Fehler der Spracherkennung in ruhige, verständliche Sätze übersetzen
+  const SPRACH_FEHLER = {
+    "not-allowed": "Das Mikrofon ist nicht freigegeben. Du kannst es in den Einstellungen deines Browsers erlauben oder deine Frage tippen.",
+    "service-not-allowed": "Die Spracheingabe ist in deinem Browser gerade nicht erlaubt. Bitte tippe deine Frage.",
+    "audio-capture": "Ich finde kein Mikrofon. Bitte prüfe dein Mikrofon oder tippe deine Frage.",
+    "no-speech": "Ich habe nichts gehört. Versuche es noch einmal oder tippe deine Frage.",
+    "network": "Die Spracherkennung ist gerade nicht erreichbar. Bitte prüfe deine Internetverbindung oder tippe deine Frage.",
+    "language-not-supported": "Dein Browser erkennt leider kein Deutsch. Bitte tippe deine Frage."
+  };
+
+  async function aufnahmeStarten() {
+    if (hoertZu) return;
+    const modus = await modusErmittelt;
+    const textVorher = eingabe.value.trim();   // schon Getipptes bleibt stehen
+    let gehoert = false;
+    abgebrochen = false;
+
+    erkennung = new Erkennung();
+    erkennung.lang = "de-DE";
+    erkennung.interimResults = true;     // Text erscheint schon beim Sprechen
+    erkennung.continuous = false;        // endet nach einer Sprechpause
+    erkennung.maxAlternatives = 1;
+    if (modus === "lokal") erkennung.processLocally = true;
+
+    erkennung.onstart = function () {
+      hoertZu = true;
+      knopfZustand(true);
+      sprachStatusZeigen("Ich höre zu … Sprich jetzt deine Frage. Zum Beenden: Stopp oder Escape.");
+    };
+    erkennung.onresult = function (ereignis) {
+      let erkannt = "";
+      for (let i = 0; i < ereignis.results.length; i++) {
+        erkannt += ereignis.results[i][0].transcript;
+      }
+      erkannt = erkannt.trim();
+      if (erkannt !== "") gehoert = true;
+      textInsFeld(textVorher && erkannt ? textVorher + " " + erkannt : (textVorher || erkannt));
+    };
+    erkennung.onerror = function (ereignis) {
+      if (ereignis.error === "aborted") return;   // selbst abgebrochen: keine Meldung
+      gehoert = true;                              // Fehlermeldung nicht überschreiben
+      sprachStatusZeigen(SPRACH_FEHLER[ereignis.error] ||
+        "Die Spracheingabe hat gerade nicht geklappt. Versuche es noch einmal oder tippe deine Frage.");
+    };
+    erkennung.onend = function () {
+      hoertZu = false;
+      erkennung = null;
+      knopfZustand(false);
+      if (abgebrochen) {                 // gesendet oder Fenster zu: keine Meldung
+        sprachStatusZeigen("");
+        return;
+      }
+      if (gehoert && sprachStatus.textContent.indexOf("Ich höre zu") === 0) {
+        sprachStatusZeigen("Bitte prüfe den Text und klicke dann auf „Senden“.");
+      } else if (!gehoert) {
+        sprachStatusZeigen(SPRACH_FEHLER["no-speech"]);
+      }
+      if (!fenster.hidden) {
+        eingabe.focus();
+        eingabe.setSelectionRange(eingabe.value.length, eingabe.value.length);
+      }
+    };
+
+    try {
+      erkennung.start();
+    } catch (fehler) {
+      erkennung = null;
+      sprachStatusZeigen("Die Spracheingabe hat gerade nicht geklappt. Bitte tippe deine Frage.");
+    }
+  }
+
+  // Aufnahme normal beenden: Das bis dahin Erkannte bleibt im Feld
+  function aufnahmeBeenden() {
+    if (erkennung) erkennung.stop();
+  }
+  // Aufnahme sofort abbrechen (Fenster zu, Frage wird gesendet)
+  function aufnahmeAbbrechen() {
+    if (!erkennung) return;
+    abgebrochen = true;
+    erkennung.abort();
+  }
+
+  // Hinweis vor dem ersten Start im Besuch (Datenschutz: wohin geht die Aufnahme?)
+  async function sprachHinweisZeigen() {
+    if (offenerSprachHinweis) {
+      offenerSprachHinweis.querySelector("button").focus();
+      return;
+    }
+    const modus = await modusErmittelt;
+    const kasten = element("div", "chat-anfrage chat-sprach-hinweis");
+    kasten.setAttribute("role", "group");
+    kasten.setAttribute("aria-labelledby", "chat-sprach-hinweis-titel");
+    const ueberschrift = element("p", "chat-anfrage-titel", "Spracheingabe");
+    ueberschrift.id = "chat-sprach-hinweis-titel";
+
+    const info = element("p", "chat-anfrage-hinweis");
+    if (modus === "lokal") {
+      info.appendChild(document.createTextNode(
+        "Dein Browser wandelt deine Sprache direkt auf deinem Gerät in Text um. " +
+        "Die Aufnahme verlässt dein Gerät nicht. "));
+    } else {
+      info.appendChild(document.createTextNode(
+        "Dein Browser wandelt deine Sprache in Text um. Dazu schickt er die Aufnahme an " +
+        "seinen Hersteller (bei Chrome an Google, bei Edge an Microsoft, bei Safari an Apple), " +
+        "auch in die USA. "));
+    }
+    info.appendChild(document.createTextNode(
+      "Wir bekommen keine Aufnahme, nur den Text, den du danach selbst absendest. " +
+      "Bitte nenne keine persönlichen Daten. "));
+    const infoLink = element("a", null, "Mehr im Datenschutz");
+    infoLink.href = "datenschutz.html#spracheingabe";
+    info.appendChild(infoLink);
+    info.appendChild(document.createTextNode("."));
+
+    // Zwei gleichwertige Knöpfe (gleiches Aussehen, nichts vorausgewählt)
+    const knoepfe = element("div", "chat-anfrage-knoepfe");
+    const tippen = element("button", "chat-anfrage-abbrechen", "Lieber tippen");
+    tippen.type = "button";
+    const starten = element("button", "chat-anfrage-abbrechen", "Verstanden, Mikrofon starten");
+    starten.type = "button";
+    knoepfe.appendChild(tippen);
+    knoepfe.appendChild(starten);
+
+    kasten.appendChild(ueberschrift);
+    kasten.appendChild(info);
+    kasten.appendChild(knoepfe);
+    verlaufBereich.appendChild(kasten);
+    verlaufBereich.scrollTop = verlaufBereich.scrollHeight;
+    offenerSprachHinweis = kasten;
+    tippen.focus();
+
+    function hinweisSchliessen() {
+      kasten.remove();
+      offenerSprachHinweis = null;
+    }
+    tippen.addEventListener("click", function () {
+      hinweisSchliessen();
+      sprachStatusZeigen("");
+      eingabe.focus();
+    });
+    starten.addEventListener("click", function () {
+      hinweisBestaetigt = true;
+      hinweisSchliessen();
+      aufnahmeStarten();
+    });
+  }
+
+  if (sprechenKnopf) {
+    sprechenKnopf.addEventListener("click", function () {
+      if (hoertZu) {
+        aufnahmeBeenden();
+      } else if (hinweisBestaetigt) {
+        aufnahmeStarten();
+      } else {
+        sprachHinweisZeigen();
+      }
+    });
+  }
 
   // ---------- Nachricht im Verlauf anzeigen (nur als Text) ----------
   function nachrichtZeigen(rolle, text, extraKlasse) {
@@ -198,6 +469,8 @@
       return;
     }
 
+    aufnahmeAbbrechen();                  // läuft noch eine Spracheingabe: beenden
+    sprachStatusZeigen("");
     wartet = true;
     sendenKnopf.disabled = true;
     schnell.hidden = true;                // Schnellfragen nach der ersten Frage weg

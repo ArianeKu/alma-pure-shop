@@ -843,6 +843,22 @@ body:has(section.einwilligung:not([hidden])) .chat-fenster { display: none; }
 }
 .chat-senden:disabled { opacity: .6; cursor: wait; }
 
+/* Spracheingabe (Tag 57): Knopf "Sprechen" neben "Senden", Statuszeile unter dem Textfeld.
+   Der Knopf erscheint nur, wenn der Browser Spracherkennung kann (js/chat.js). */
+.chat-zeile { flex-wrap: wrap; }
+.chat-zeile-knoepfe { display: flex; gap: .5rem; margin-left: auto; }
+.chat-sprechen {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-family: inherit; font-size: 1rem; cursor: pointer; border-radius: 999px;
+  padding: .45rem .9rem; background: var(--weiss); color: var(--salbei-dunkel); border: 1px solid var(--salbei);
+}
+.chat-sprechen:hover { background: var(--salbei-hell); }
+.chat-sprechen-zeichen { flex: none; }
+/* Während der Aufnahme: kräftig gefüllt, damit man sofort sieht, dass das Mikrofon an ist */
+.chat-sprechen-aktiv, .chat-sprechen-aktiv:hover { background: #b0413e; border-color: #b0413e; color: var(--weiss); }
+.chat-sprach-status { margin: .4rem 0 0; font-size: 1rem; line-height: 1.4; }
+.chat-sprach-status:empty { display: none; }
+
 /* Kontaktformular im Chat (Tag 54, Teil B): erscheint im Verlauf unter der Antwort */
 .chat-anfrage {
   align-self: stretch; display: flex; flex-direction: column; gap: .5rem;
