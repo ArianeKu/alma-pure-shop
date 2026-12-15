@@ -1,6 +1,7 @@
 // js/verwaltung.js
 // Skript der Seite verwaltung.html (nur für Admins):
-// Statistik, A/B-Test, Chat-Assistent (Kosten), Kontaktanfragen und Übersicht über Kundenkonten,
+// Statistik, A/B-Test, Chat-Assistent (Kosten; seit 15.12.2026 auch die Fragen der letzten 30 Tage),
+// Kontaktanfragen und Übersicht über Kundenkonten,
 // Produkte und Bestellungen. Hier wird nur gelesen. Einzige Ausnahme: der Status einer
 // Kontaktanfrage (neu/erledigt); mehr erlaubt die Datenbank dem Admin dort nicht.
 // Seit Tag 56 dazu: die Karte "Inhalte: Häufige Fragen" (CMS). Sie hat eine eigene Datei,
@@ -500,6 +501,64 @@ async function ladeChatAuswertung(verbindung) {
 }
 
 
+// ---------- 2d2. Chat: Fragen der letzten 30 Tage (15.12.2026, chat-fragen-plan.md) ----------
+// Die Fragen gibt die Funktion chat_fragen_lesen heraus (supabase/chat_fragen.sql):
+// nur für Admins, nur Fragen (keine Antworten, keine Kosten), höchstens 50, neueste zuerst.
+// Die Tabelle chat_protokoll selbst bleibt für die Website gesperrt.
+// Kundentexte können HTML oder Skript-Text enthalten. Darum nur textContent (über fuegeZeileAn).
+
+const STATUS_TEXT = { ok: "ok", abgeschnitten: "abgeschnitten", fehler: "Fehler" };
+const GERAET_TEXT = { handy: "Handy", desktop: "Computer" };
+
+// Zeitstempel -> "15.12.2026, 14:32" (deutsche Ortszeit)
+function alsDatumUhrzeit(zeit) {
+  return new Date(zeit).toLocaleString("de-DE", {
+    day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+}
+
+function zeigeChatFragen(fragen) {
+  const stand = document.getElementById("chat-fragen-stand");
+  const tabelle = document.getElementById("chat-fragen-liste");
+
+  if (!Array.isArray(fragen) || fragen.length === 0) {
+    stand.textContent = "In den letzten 30 Tagen wurden keine Fragen gestellt.";
+    return;
+  }
+
+  stand.textContent = anzahlText(fragen.length, "Frage", "Fragen") +
+    (fragen.length >= 50 ? " (die neuesten 50)" : "") + " · Stand " +
+    new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
+
+  fragen.forEach(function (f) {
+    const zeile = fuegeZeileAn(tabelle, [
+      alsDatumUhrzeit(f.erstellt_am),
+      (f.gespraech || "–") + " · Nr. " + f.frage_nr,
+      f.frage || "–",
+      f.seite || "–",
+      GERAET_TEXT[f.geraet] || "–",
+      STATUS_TEXT[f.status] || String(f.status)
+    ]);
+    zeile.children[2].className = "chat-frage-text";
+  });
+
+  document.getElementById("chat-fragen-inhalt").hidden = false;
+}
+
+async function ladeChatFragen(verbindung) {
+  try {
+    const antwort = await verbindung.rpc("chat_fragen_lesen");
+    if (antwort.error) throw antwort.error;
+    zeigeChatFragen(antwort.data);
+  } catch (fehler) {
+    console.warn("Chat-Fragen konnten nicht geladen werden:", fehler);
+    document.getElementById("chat-fragen-stand").textContent = "";
+    document.getElementById("chat-fragen-fehler").textContent =
+      "Die Fragen aus dem Chat konnten gerade nicht geladen werden. Bitte versuche es später noch einmal.";
+  }
+}
+
+
 // ---------- 2e. Kontaktanfragen (Tag 54, Teil B/C) ----------
 // Liest die Tabelle kontaktanfragen direkt (RLS: nur der Admin sieht etwas).
 // Ändern darf der Admin nur den Status (Spaltenrecht in supabase/kontaktanfragen.sql).
@@ -791,6 +850,7 @@ async function ladeVerwaltung() {
   ladeStatistik(verbindung);
   ladeAbTest(verbindung);
   ladeChatAuswertung(verbindung);
+  ladeChatFragen(verbindung);
   ladeAnfragen(verbindung);
   // CMS für die häufigen Fragen (js/verwaltung-faq.js, Tag 56)
   if (typeof ladeFaqPflege === "function") ladeFaqPflege(verbindung);

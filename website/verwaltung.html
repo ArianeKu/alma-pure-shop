@@ -59,7 +59,7 @@
       <div class="container">
         <span class="ueberzeile">Nur für Admins</span>
         <h1 id="seitentitel">Verwaltung</h1>
-        <p class="einleitung">Überblick über Statistik, A/B-Test, Chat-Assistent, häufige Fragen (zum Pflegen), Kontaktanfragen, Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
+        <p class="einleitung">Überblick über Statistik, A/B-Test, Chat-Assistent (Kosten und Fragen der Kundschaft), häufige Fragen (zum Pflegen), Kontaktanfragen, Kundenkonten, Produkte und Bestellungen. Alle Angaben sind erfundene Testdaten.</p>
       </div>
     </section>
 
@@ -283,7 +283,34 @@
               </div>
             </div>
 
-            <p class="wk-hinweis">Kosten in US-Dollar, berechnet aus den Tokens mit 0,10 $ je Million Eingabe- und 0,50 $ je Million Ausgabe-Tokens (Claude Haiku 5.5). Verbindlich ist die Abrechnung in der Claude Console. Tage zählen nach UTC (in Deutschland 1 Stunde später). Fragen und Antworten selbst stehen nur im Supabase-Dashboard.</p>
+            <p class="wk-hinweis">Kosten in US-Dollar, berechnet aus den Tokens mit 0,10 $ je Million Eingabe- und 0,50 $ je Million Ausgabe-Tokens (Claude Haiku 5.5). Verbindlich ist die Abrechnung in der Claude Console. Tage zählen nach UTC (in Deutschland 1 Stunde später). Die Fragen stehen in der nächsten Karte, die Antworten nur im Supabase-Dashboard.</p>
+          </div>
+
+          <!-- CHAT: FRAGEN DER LETZTEN 30 TAGE (15.12.2026, Plan: chat-fragen-plan.md).
+               Die Funktion chat_fragen_lesen (supabase/chat_fragen.sql) gibt nur Fragen heraus, keine Antworten
+               und keine Kosten, höchstens 50, nur an Admins. js/verwaltung.js zeigt sie nur mit textContent an. -->
+          <div class="konto-karte">
+            <h2 id="chat-fragen-titel">Chat: Fragen der letzten 30 Tage</h2>
+            <p class="wk-hinweis" id="chat-fragen-stand">Fragen werden geladen …</p>
+            <p class="fehler-text" id="chat-fragen-fehler" role="alert"></p>
+
+            <div class="tabelle-wrap" role="region" aria-labelledby="chat-fragen-titel" tabindex="0" id="chat-fragen-inhalt" hidden>
+              <table class="verwaltung-tabelle chat-fragen-tabelle">
+                <thead>
+                  <tr>
+                    <th scope="col">Zeit</th>
+                    <th scope="col">Gespräch</th>
+                    <th scope="col">Frage</th>
+                    <th scope="col">Seite</th>
+                    <th scope="col">Gerät</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="chat-fragen-liste"></tbody>
+              </table>
+            </div>
+
+            <p class="wk-hinweis">Neueste zuerst, höchstens 50. Texte werden nach 30 Tagen automatisch gelöscht. E-Mail-Adressen, Telefonnummern und IBANs sind durch Platzhalter ersetzt. Wer gefragt hat, ist nicht gespeichert. Gleiche Gesprächsnummer heißt: dieselbe Unterhaltung. Häufige Fragen kannst du unten unter „Inhalte: Häufige Fragen“ anlegen.</p>
           </div>
 
           <!-- INHALTE / CMS (Tag 56): häufige Fragen anlegen, bearbeiten, veröffentlichen.

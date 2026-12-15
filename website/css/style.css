@@ -642,6 +642,9 @@ button.button { font-family: inherit; cursor: pointer; }
 .verwaltung-tabelle td.zahl { text-align: right; white-space: nowrap; }
 /* Ausgeblendete Produkte: grau hinterlegt, Text bleibt gut lesbar */
 .verwaltung-tabelle tr.inaktiv td { background: #f2f2f2; }
+/* Chat-Fragen (15.12.2026): lange Fragen umbrechen, auch lange Wörter ohne Leerzeichen */
+.verwaltung-tabelle td.chat-frage-text { min-width: 16rem; max-width: 32rem; overflow-wrap: anywhere; }
+.chat-fragen-tabelle td:first-child { white-space: nowrap; }
 
 /* ===== 23. NEU: Einwilligungsbanner (Statistik, js/einwilligung.js) =====
    Steht im Seitenfluss unter der Kopfzeile, nicht schwebend:

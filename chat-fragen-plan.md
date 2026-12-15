@@ -130,4 +130,13 @@ verwaltung.html → js/verwaltung.js → verbindung.rpc("chat_fragen_lesen")
 
 ## 9. Testergebnisse
 
-*(wird nach dem Bau ausgefüllt)*
+| Nr. | Datum | Ergebnis |
+|---|---|---|
+| T1 | 15.12.2026 | **ok:** `chat_fragen.sql` im SQL Editor ausgeführt, Prüfabfrage 7 von 7 „ok“ |
+| Vorschau | 15.12.2026 | Echte Seite und echtes `js/verwaltung.js` in der lokalen Vorschau, Datenbank durch einen Platzhalter mit 4 erfundenen Fragen ersetzt (nichts an Supabase gesendet): |
+| T5 (Vorschau) | 15.12.2026 | **ok:** `<b>Test</b><img src=x onerror=…>` erscheint als Text, kein fettes Wort, kein Bild, kein Skript |
+| T7 | 15.12.2026 | **ok:** 375 px breit: Seite ragt nicht heraus, Tabelle seitlich verschiebbar; lange Wörter brechen um |
+| T8 | 15.12.2026 | **ok:** Fehler der Datenbank: ruhige Meldung, andere Karten bleiben; leere Liste: „In den letzten 30 Tagen wurden keine Fragen gestellt.“ |
+| Sonst | 15.12.2026 | **ok:** neueste zuerst, Gesprächsnummer und Nr., Seite/Gerät „–“ wenn leer, Status „Fehler“/„abgeschnitten“, keine Fehler in der Konsole |
+| T2, T3, T4 | 15.12.2026 | **ok** (Test durch die Betreiberin in der lokalen Vorschau mit echter Anmeldung): Als Admin erscheinen die echten Chat-Fragen in der Karte, ohne Antworten; Rückmeldung „Alles geklappt, Fragen werden angezeigt“ |
+| T6 | – | nicht eigens getestet: Fragen über 30 Tage gibt es noch nicht; abgesichert doppelt (Funktion filtert auf 30 Tage, Lösch-Job leert die Texte) |
