@@ -174,4 +174,11 @@ Gerät `unavailable`, deshalb lief der Server-Modus.
 | T9 | ok: nur der bekannte Eintrag „alma-pure-einwilligung“ im Browser-Speicher |
 | Zusatz | ok: zweiter Klick ohne Hinweis; Meldung „Ich habe nichts gehört“; Link `datenschutz.html#spracheingabe` springt zum Absatz |
 
-**Test 2, echtes Mikrofon (Chrome/Edge, Handy, Firefox):** *(noch offen, Ergebnis hier eintragen)*
+**Test 2, 15.12.2026, echtes Mikrofon in Microsoft Edge (Computer, lokale Vorschau Port 8010):**
+
+| Nr. | Ergebnis |
+|---|---|
+| T1 | **ok:** Hinweis erschien, Mikrofon freigegeben, gesprochene Frage stand als Text im Feld, nach „Senden“ kam eine Antwort des Chat-Assistenten |
+
+Nicht festgehalten wurde, ob der Hinweis „auf dem Gerät“ oder den Server-Modus anzeigte.
+**Noch offen (optional):** T4 (Firefox ohne Knopf) und T5 (echtes Handy), nach dem Veröffentlichen auch im Live-Shop.
