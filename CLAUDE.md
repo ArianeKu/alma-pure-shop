@@ -41,7 +41,7 @@
   - Rechtliches (im Fuß jeder Seite verlinkt): impressum.html (nach § 5 DDG, Platzhalter in
     eckigen Klammern, kein OS-Link), datenschutz.html (Datenschutzerklärung nach Art. 13 DSGVO
     seit 11.12.2026: Überblick-Tabelle, je Verarbeitung ein Abschnitt, Tabelle "Was dein Browser
-    speichert", Kasten Widerspruchsrecht; Anker #chat-titel und #kontaktanfragen-titel nutzt js/chat.js),
+    speichert", Kasten Widerspruchsrecht; Anker #chat-titel, #kontaktanfragen-titel und #spracheingabe nutzt js/chat.js),
     bildnachweis.html (Herkunft und Lizenz aller Bilder). Im Fuß jeder Seite außerdem der Link
     "Datenschutz-Einstellungen" (öffnet den Einwilligungsbanner wieder).
   - css/style.css (das gesamte CSS für alle Seiten)
@@ -76,7 +76,8 @@
     "chat", Adresse aus SUPABASE_URL; Verlauf nur im Arbeitsspeicher, nichts im Browser-Speicher;
     ausgeblendet, solange der Einwilligungsbanner offen ist; CSS in Abschnitt 27 von style.css;
     zeigt bei aktion "kontaktformular" ein Formular im Chat, das als art "anfrage" an dieselbe
-    Funktion geht und in der Tabelle kontaktanfragen landet)
+    Funktion geht und in der Tabelle kontaktanfragen landet; seit 15.12.2026 Knopf "Sprechen"
+    für die Spracheingabe, siehe Regel "Spracheingabe im Chat")
   - Skript-Reihenfolge auf jeder Seite: Zwei Skripte stehen OBEN, damit beim Laden nichts springt
     (Layout Shift, PageSpeed 14.12.2026): js/kopfzeile.js direkt nach </header>, js/einwilligung.js
     direkt vor <main> (baut den Banner genau dort ein; die Fußzeilen-Links verbindet es erst, wenn
@@ -101,6 +102,8 @@
     Nachweis des Einwilligungsbanners, Version 1 und 2),
     ab-test.md (Konzept des A/B-Tests "Versandvorteil am Button": Hypothese, Kennzahlen,
     Stichprobe, Prüfungen, Entscheidungsregel, Testprotokoll und Ergebnis),
+    sprachfunktion-plan.md (Plan der Spracheingabe im Chat: Wege, Entscheidungen E1 bis E4,
+    Datenschutz-Bewertung, Tests und Testergebnisse),
     supabase/ (SQL für Supabase: schema.sql = Tabellen, Prüfregeln, Rechte, RLS und
     Registrierungs-Trigger, Funktion bestellung_anlegen, Tabelle ereignisse (mit Spalte variante)
     mit Lösch-Job nach 30 Tagen, Funktion statistik_auswerten, Funktion ab_test_auswerten
@@ -207,6 +210,19 @@
   - E-Mail, Telefon und IBAN werden in der Funktion durch Platzhalter ersetzt, bevor etwas
     zu Claude geht oder gespeichert wird. Protokoll nur im Dashboard lesbar, Texte nach
     30 Tagen geleert, Zeilen nach 12 Monaten gelöscht.
+- Spracheingabe im Chat (seit 15.12.2026, Details in sprachfunktion-plan.md und
+  handbuch/26_sprachfunktion.md):
+  - Die Erkennung macht der Browser (Web Speech API, SpeechRecognition bzw.
+    webkitSpeechRecognition), kein bezahlter Dienst, kein Schlüssel, keine neue Adresse in der CSP.
+    Audio geht nie an den Shop, Supabase oder Claude. Claude kann kein Audio.
+  - Knopf "Sprechen" nur, wenn der Browser es kann und die Seite sicher ist (nicht in Firefox).
+  - Vor dem ersten Start im Besuch ein Hinweis mit zwei gleichwertigen Knöpfen ("Lieber tippen",
+    "Verstanden, Mikrofon starten"); Zustimmung nur im Arbeitsspeicher, nichts im Browser-Speicher.
+  - Erkannter Text kommt NUR ins Textfeld (höchstens 500 Zeichen), nie automatisch senden.
+  - Erkennung auf dem Gerät (processLocally) nur, wenn available() "available" meldet; kein
+    Modell-Download anstoßen. Sonst Server-Modus des Browser-Herstellers mit Hinweis.
+  - Ändert sich der Hinweis-Text oder der Ablauf: datenschutz.html (Abschnitt 9, Anker
+    #spracheingabe, Überblick-Tabelle, Stand-Datum) und handbuch/26_sprachfunktion.md nachziehen.
   - Was immer gelten muss, im Code absichern, nicht nur in der Anweisung (Beispiel:
     befehlsformAusschreiben in index.ts). Die Anweisung ist eine Bitte, keine Garantie.
   - Testfragen vorher fragen: Jede Frage kostet etwas aus dem gemeinsamen Guthaben.

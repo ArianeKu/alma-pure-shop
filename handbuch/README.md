@@ -1,7 +1,7 @@
 # Handbuch: Alma Pure – Demo-Shop mit HTML, CSS und JavaScript
 
 Dieses Handbuch beschreibt Schritt für Schritt, wie der Demo-Shop **Alma Pure** entstanden ist
-(Stand: 14.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
+(Stand: 15.12.2026). Es ist zum Nachlesen, Nachmachen und als Grundlage für die Präsentation gedacht.
 
 ## Worum geht es?
 
@@ -44,6 +44,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 23 | [Den Chatbot schärfen (Tag 54)](23_chatbot_schaerfen.md) | Wissen aus der Datenbank, Tabelle `faq`, Kontaktformular im Chat (feste Antwortform), Kosten und Anfragen in der Verwaltung, Konzept weiterer Funktionen, Antwortvorschlag, Kosten-Monitoring |
 | 24 | [Rechtstexte: Datenschutzerklärung und Impressum (Tag 55)](24_rechtstexte.md) | Datenfluss-Inventur, Art. 13 DSGVO je Verarbeitung, Widerspruchsrecht, Impressum nach § 5 DDG ohne OS-Link, Regel zum Aktuellhalten |
 | 25 | [Ein CMS für die häufigen Fragen und SEO (Tag 56)](25_cms.md) | Welche Inhalte und wer pflegt, Rechte für den Admin per RLS, Karte „Inhalte: Häufige Fragen“, `fragen.html` aus der Datenbank, Entwurf und Veröffentlichen; Bonus SEO: Beschreibung je Produkt, canonical, noindex, Sitemap |
+| 26 | [Spracheingabe im Chat (Tag 57)](26_sprachfunktion.md) | Spracherkennung des Browsers statt bezahltem Dienst, Text erst ins Textfeld, Hinweis vor dem Start, wohin das Audio geht, Datenschutz, Grenzen, Tests |
 
 ## Ablauf auf einen Blick
 
@@ -66,6 +67,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → Rechtstexte (Inventur der Datenflüsse, Datenschutzerklärung nach Art. 13 DSGVO, Impressum nach § 5 DDG)
    → CMS für die häufigen Fragen (eine Stelle für Fragen-Seite und Chat, Pflege in der Verwaltung)
    → SEO (Beschreibung je Produkt, canonical, noindex für interne Seiten, sitemap.xml)
+   → Spracheingabe im Chat (erst Plan, dann Knopf „Sprechen“ mit Browser-Spracherkennung, Datenschutz)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)
@@ -98,6 +100,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 11.12.2026 | Bonus 3 vorbereitet: Antwort per E-Mail (Brevo), bewusst nicht live geschaltet |
 | 11.12.2026 | Rechtstexte: Datenschutzerklärung nach Art. 13 DSGVO, Impressum nach § 5 DDG |
 | 11.12.2026 | Handbuch nachgezogen: Aufbau und Dateien, Spickzettel, Hinweise auf spätere Tabellen und Karten |
+| 15.12.2026 | Plan Sprachfunktion freigegeben; Spracheingabe im Chat und Ergänzung der Datenschutzerklärung |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

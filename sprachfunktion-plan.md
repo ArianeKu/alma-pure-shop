@@ -154,4 +154,24 @@ vorher absprechen, eine Testfrage reicht.
 
 ## 11. Testergebnisse
 
-*(wird nach dem Bau ausgefüllt)*
+**Umsetzung:** Code und Datenschutz am 15.12.2026 auf `develop` (Commit 4897684),
+Dokumentation in `handbuch/26_sprachfunktion.md`.
+
+**Test 1, 15.12.2026, Vorschau in Claude Code (ohne Mikrofon):** Die Erkennung wurde nur für den Test
+ersetzt, damit sie eine Frage „hört“. Der Vorschau-Browser (Chromium) meldet für die Erkennung auf dem
+Gerät `unavailable`, deshalb lief der Server-Modus.
+
+| Nr. | Ergebnis |
+|---|---|
+| T1 | Teilweise: „Was kostet der Versand“ stand im Feld, Zähler 22 / 500, nichts gesendet. **Offen:** echtes Mikrofon und Antwort von Claude |
+| T2 | ok: Hinweis verschwindet, Fokus im Textfeld |
+| T3 | ok: Meldung „Das Mikrofon ist nicht freigegeben …“ (simuliert) |
+| T4 | offen: in Firefox prüfen, dass kein Knopf erscheint |
+| T5 | Teilweise: Handy-Breite 375 px passt, alles in einer Zeile. **Offen:** echtes Handy |
+| T6 | ok: Escape beendet die Aufnahme, das Fenster bleibt offen; Knopf zeigt „Stopp“ mit `aria-pressed="true"` |
+| T7 | ok: 700 Zeichen werden auf 500 gekürzt |
+| T8 | ok: keine neue Verbindung, keine Fehler in der Konsole |
+| T9 | ok: nur der bekannte Eintrag „alma-pure-einwilligung“ im Browser-Speicher |
+| Zusatz | ok: zweiter Klick ohne Hinweis; Meldung „Ich habe nichts gehört“; Link `datenschutz.html#spracheingabe` springt zum Absatz |
+
+**Test 2, echtes Mikrofon (Chrome/Edge, Handy, Firefox):** *(noch offen, Ergebnis hier eintragen)*
