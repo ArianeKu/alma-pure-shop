@@ -112,10 +112,10 @@ verwaltung.html → js/verwaltung.js → verbindung.rpc("chat_fragen_lesen")
 ## 7. Reihenfolge der Arbeitsschritte
 
 1. Diesen Plan freigeben (Entscheidungen unten) und auf `develop` sichern. **Freigegeben 15.12.2026.**
-2. `datenmodell.md`: offene Frage 20 eintragen und **mit dir abstimmen**.
-3. `supabase/chat_fragen.sql` schreiben. **Du** führst sie im SQL Editor aus, danach Prüfabfrage (T1).
-4. Karte in `verwaltung.html` und `js/verwaltung.js` bauen, testen (T2 bis T8).
-5. `datenschutz.html`, `CLAUDE.md`, Handbuch-Kapitel 27.
+2. `datenmodell.md`: offene Frage 20 eintragen und **mit dir abstimmen**. **Erledigt 15.12.2026.**
+3. `supabase/chat_fragen.sql` schreiben. **Du** führst sie im SQL Editor aus, danach Prüfabfrage (T1). **Erledigt 15.12.2026.**
+4. Karte in `verwaltung.html` und `js/verwaltung.js` bauen, testen (T2 bis T8). **Erledigt 15.12.2026.**
+5. `datenschutz.html`, `CLAUDE.md`, Handbuch-Kapitel 27. **Erledigt 15.12.2026.**
 6. Auf `develop` sichern, danach Übernahme nach `main`.
 
 ## 8. Entscheidungen (freigegeben am 15.12.2026)

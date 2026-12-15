@@ -45,6 +45,7 @@ Online: https://arianeku.github.io/alma-pure-shop/
 | 24 | [Rechtstexte: Datenschutzerklärung und Impressum (Tag 55)](24_rechtstexte.md) | Datenfluss-Inventur, Art. 13 DSGVO je Verarbeitung, Widerspruchsrecht, Impressum nach § 5 DDG ohne OS-Link, Regel zum Aktuellhalten |
 | 25 | [Ein CMS für die häufigen Fragen und SEO (Tag 56)](25_cms.md) | Welche Inhalte und wer pflegt, Rechte für den Admin per RLS, Karte „Inhalte: Häufige Fragen“, `fragen.html` aus der Datenbank, Entwurf und Veröffentlichen; Bonus SEO: Beschreibung je Produkt, canonical, noindex, Sitemap |
 | 26 | [Spracheingabe im Chat (Tag 57)](26_sprachfunktion.md) | Spracherkennung des Browsers statt bezahltem Dienst, Text erst ins Textfeld, Hinweis vor dem Start, wohin das Audio geht, Datenschutz, Grenzen, Tests |
+| 27 | [Kundenfragen aus dem Chat in der Verwaltung](27_chat_fragen.md) | Funktion statt Leserecht, `security definer` mit Admin-Prüfung, nur Fragen ohne Antworten, Karte in der Verwaltung, Datenschutz, Tests |
 
 ## Ablauf auf einen Blick
 
@@ -68,6 +69,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
    → CMS für die häufigen Fragen (eine Stelle für Fragen-Seite und Chat, Pflege in der Verwaltung)
    → SEO (Beschreibung je Produkt, canonical, noindex für interne Seiten, sitemap.xml)
    → Spracheingabe im Chat (erst Plan, dann Knopf „Sprechen“ mit Browser-Spracherkennung, Datenschutz)
+   → Kundenfragen aus dem Chat in der Verwaltung (Plan, Funktion nur für Admins, Karte, Datenschutz)
 ```
 
 ## Meilensteine (aus der Git-Geschichte)
@@ -101,6 +103,7 @@ Konzept + Regeln (CLAUDE.md) → Startseite → Produktdaten → Produktübersic
 | 11.12.2026 | Rechtstexte: Datenschutzerklärung nach Art. 13 DSGVO, Impressum nach § 5 DDG |
 | 11.12.2026 | Handbuch nachgezogen: Aufbau und Dateien, Spickzettel, Hinweise auf spätere Tabellen und Karten |
 | 15.12.2026 | Plan Sprachfunktion freigegeben; Spracheingabe im Chat und Ergänzung der Datenschutzerklärung |
+| 15.12.2026 | Kundenfragen aus dem Chat in der Verwaltung: Plan, Funktion `chat_fragen_lesen`, Karte, Datenschutz |
 
 > **Hinweis zu Daten:** Alle Namen, Bewertungen, Bestellnummern und Adressen im Shop und in diesem
 > Handbuch sind erfunden. Für Tests nie echte personenbezogene Daten verwenden.

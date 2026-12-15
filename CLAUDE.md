@@ -27,7 +27,9 @@
   - Verwaltung (nur Admins, profiles.rolle = 'admin'): verwaltung.html (Statistik mit Kennzahlen,
     Trichter und Zahlen je Produkt; Karte "A/B-Test" mit Zuteilung, Kennzahlen je Fassung und
     Ergebnis; Karte "Chat-Assistent: Kosten und Nutzung" (Funktion chat_auswerten, Budget 5 $
-    im Monat, nur Summen, keine Texte, Antwortvorschläge getrennt); Karte "Kontaktanfragen"
+    im Monat, nur Summen, keine Texte, Antwortvorschläge getrennt); Karte "Chat: Fragen der
+    letzten 30 Tage" (seit 15.12.2026, Funktion chat_fragen_lesen, nur Fragen ohne Antworten
+    und Kosten, höchstens 50, Gesprächsnummer gekürzt; Plan: chat-fragen-plan.md); Karte "Kontaktanfragen"
     (Status neu/erledigt umschalten; Knopf "Antwort vorschlagen": KI-Entwurf im Textfeld;
     Knopf "Antwort senden" über die Funktion chat, vorbereitet, aber nicht eingerichtet, siehe
     Chat-Assistent, Bonus 3);
@@ -104,6 +106,8 @@
     Stichprobe, Prüfungen, Entscheidungsregel, Testprotokoll und Ergebnis),
     sprachfunktion-plan.md (Plan der Spracheingabe im Chat: Wege, Entscheidungen E1 bis E4,
     Datenschutz-Bewertung, Tests und Testergebnisse),
+    chat-fragen-plan.md (Plan der Karte "Chat: Fragen der letzten 30 Tage": Funktion statt
+    Leserecht, Entscheidungen E1 bis E5, Datenschutz-Bewertung, Tests und Testergebnisse),
     supabase/ (SQL für Supabase: schema.sql = Tabellen, Prüfregeln, Rechte, RLS und
     Registrierungs-Trigger, Funktion bestellung_anlegen, Tabelle ereignisse (mit Spalte variante)
     mit Lösch-Job nach 30 Tagen, Funktion statistik_auswerten, Funktion ab_test_auswerten
@@ -126,6 +130,10 @@
     chat_auswertung.sql = Funktion chat_auswerten() für die Verwaltung (Kosten, Tokens, Fehler,
     Versionen aus chat_protokoll; security definer mit ist_admin()-Prüfung in der ersten Zeile;
     Budget 5 $ steht in der Funktion), darf mehrfach laufen;
+    chat_fragen.sql = Funktion chat_fragen_lesen() für die Verwaltung (seit 15.12.2026: nur
+    Fragen mit art 'chat' der letzten 30 Tage, höchstens 50, ohne antwort_text und Kosten;
+    security definer mit ist_admin()-Prüfung in der ersten Zeile; chat_protokoll bleibt ohne
+    Tabellenrechte), darf mehrfach laufen;
     functions/chat/index.ts = Edge Function "chat" für den Chat-Assistenten, wird im
     Supabase-Dashboard eingefügt und deployt),
     chatbot-regeln.md (Original der Systemanweisung mit Versionsnummer, Kundenfragen,
@@ -208,8 +216,12 @@
   - Vor der ersten Frage sichtbar: KI-Hinweis, keine persönlichen Daten, 30 Tage, Link zum
     Datenschutz. Antworten nur mit textContent anzeigen.
   - E-Mail, Telefon und IBAN werden in der Funktion durch Platzhalter ersetzt, bevor etwas
-    zu Claude geht oder gespeichert wird. Protokoll nur im Dashboard lesbar, Texte nach
-    30 Tagen geleert, Zeilen nach 12 Monaten gelöscht.
+    zu Claude geht oder gespeichert wird. Das ganze Protokoll ist nur im Dashboard lesbar;
+    die Website hat keine Rechte auf die Tabelle chat_protokoll. In der Verwaltung sieht der
+    Admin nur, was die Funktionen chat_auswerten() (Summen) und chat_fragen_lesen() (Fragen
+    der letzten 30 Tage, ohne Antworten) herausgeben. Mehr nur nach Absprache, zuerst in
+    datenmodell.md und datenschutz.html (Abschnitt 9, "Was speichern wir?").
+    Texte nach 30 Tagen geleert, Zeilen nach 12 Monaten gelöscht.
 - Spracheingabe im Chat (seit 15.12.2026, Details in sprachfunktion-plan.md und
   handbuch/26_sprachfunktion.md):
   - Die Erkennung macht der Browser (Web Speech API, SpeechRecognition bzw.
